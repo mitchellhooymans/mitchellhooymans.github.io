@@ -69,13 +69,11 @@
             overlay.innerHTML =
                 '<div class="lab-gate-card">' +
                 '<h1>Restricted lab</h1>' +
-                '<p>This section is private. Sign in with your site credentials to continue.</p>' +
-                '<form id="lab-gate-form" autocomplete="username">' +
-                '<div class="lab-gate-field"><label for="lab-gate-user">Username</label>' +
-                '<input id="lab-gate-user" name="username" type="text" autocapitalize="none" autocomplete="username" required></div>' +
-                '<div class="lab-gate-field"><label for="lab-gate-pass">Password</label>' +
-                '<input id="lab-gate-pass" name="password" type="password" autocomplete="current-password" required></div>' +
-                '<button type="submit">Sign in</button>' +
+                '<p>This section is private. Enter the lab passcode to continue.</p>' +
+                '<form id="lab-gate-form">' +
+                '<div class="lab-gate-field"><label for="lab-gate-pass">Passcode</label>' +
+                '<input id="lab-gate-pass" name="passcode" type="password" inputmode="numeric" autocomplete="off" required></div>' +
+                '<button type="submit">Unlock</button>' +
                 '</form>' +
                 '<p class="lab-gate-status" id="lab-gate-status"></p>' +
                 '<a class="lab-gate-home" href="' + homeHref() + '">Return to the public site</a>' +
@@ -84,7 +82,6 @@
 
             const form = document.getElementById('lab-gate-form');
             const status = document.getElementById('lab-gate-status');
-            const userEl = document.getElementById('lab-gate-user');
             const passEl = document.getElementById('lab-gate-pass');
             const submit = form.querySelector('button[type="submit"]');
 
@@ -94,14 +91,14 @@
                 status.textContent = 'Authenticating...';
                 submit.disabled = true;
                 try {
-                    const ok = await LabAuth.login(userEl.value, passEl.value);
+                    const ok = await LabAuth.login(LabAuth.USERNAME, passEl.value);
                     if (ok) {
                         status.className = 'lab-gate-status is-ok';
                         status.textContent = 'Access granted.';
                         setTimeout(unlock, 250);
                     } else {
                         status.className = 'lab-gate-status is-error';
-                        status.textContent = 'Access denied: invalid credentials.';
+                        status.textContent = 'Access denied: invalid passcode.';
                         passEl.value = '';
                         passEl.focus();
                     }
@@ -113,7 +110,7 @@
                 }
             });
 
-            userEl.focus();
+            passEl.focus();
         };
 
         mount();

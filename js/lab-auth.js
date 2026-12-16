@@ -3,7 +3,7 @@
 (function (global) {
     const USERNAME = 'mitchellhooymans';
     const STORAGE_KEY = 'astroShellAuth.v1';
-    const CREDENTIAL_HASH = '150ed49ed1999faa0bbb627eff2e991fd93149cf9bc713a581f5f5933dcda4e3';
+    const CREDENTIAL_HASH = 'b4aed899e3c88b7902b97eb9bb9cd7a2d3e5d30250056072fe828044c65ce87b';
 
     function toHex(buffer) {
         return Array.from(new Uint8Array(buffer))

@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milky Way Globular Cluster Explorer</title>
+<style>
+:root {
+  --bg: #0b0f18;
+  --bg-elev: #111726;
+  --bg-card: #141c2e;
+  --bg-input: #0e1422;
+  --bg-hover: #1c2740;
+  --border: #212e47;
+  --border-strong: #324364;
+  --text: #eaf0f8;
+  --text-dim: #9aa8c2;
+  --text-muted: #6c7b96;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.12);
+  --accent-2: #a78bfa;
+  --warm: #f59e0b;
+  --coral: #fb7185;
+  --green: #34d399;
+  --grid: rgba(148, 163, 184, 0.11);
+  --grid-strong: rgba(148, 163, 184, 0.24);
+  --radius: 10px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+[data-theme="light"] {
+  --bg: #f4f6fa;
+  --bg-elev: #ffffff;
+  --bg-card: #ffffff;
+  --bg-input: #f8fafc;
+  --bg-hover: #edf2f7;
+  --border: #dfe6f0;
+  --border-strong: #c2cedf;
+  --text: #0f172a;
+  --text-dim: #475569;
+  --text-muted: #64748b;
+  --accent: #0284c7;
+  --accent-soft: rgba(2, 132, 199, 0.09);
+  --accent-2: #7c3aed;
+  --warm: #d97706;
+  --coral: #e11d48;
+  --green: #059669;
+  --grid: rgba(15, 23, 42, 0.07);
+  --grid-strong: rgba(15, 23, 42, 0.16);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 13px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+/* Header */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px; height: 52px;
+  display: flex; align-items: center; gap: 20px;
+}
+.brand { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.brand-dot {
+  width: 24px; height: 24px; border-radius: 7px;
+  background: radial-gradient(circle at 35% 35%, #7dd3fc, #2563eb 60%, #1e1b4b);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.brand h1 { font-size: 14.5px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+
+.tabs { display: flex; gap: 2px; height: 100%; align-items: stretch; }
+.tab-btn {
+  background: transparent; color: var(--text-dim); border: none; border-bottom: 2px solid transparent;
+  padding: 0 13px; font: 500 13px var(--sans); cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.search-wrap { position: relative; }
+.search-wrap input {
+  background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+  border-radius: 6px; padding: 5px 10px 5px 28px; width: 175px; font: 12.5px var(--sans);
+}
+.search-wrap input:focus { outline: none; border-color: var(--accent); }
+.search-wrap svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+
+.btn {
+  background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+  border-radius: 6px; padding: 5px 10px; font: 500 12px var(--sans);
+  cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  transition: all 0.14s;
+}
+.btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--bg-hover); }
+.btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.btn-sm { padding: 4px 9px; font-size: 12px; }
+.link-btn {
+  background: none; border: none; padding: 0; color: var(--text-muted);
+  font: 500 11.5px var(--sans); cursor: pointer;
+}
+.link-btn:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Collapsible Filter Drawer */
+.filter-drawer {
+  display: none;
+  background: var(--bg-elev); border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+}
+.filter-drawer.open { display: block; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.f-item { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-dim); }
+.f-item input[type=number], .f-item input[type=text], select {
+  background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+  border-radius: 6px; padding: 4px 7px; font: 12px var(--sans);
+}
+.f-item input[type=number] { width: 64px; font-variant-numeric: tabular-nums; }
+select:focus, input:focus { outline: none; border-color: var(--accent); }
+
+/* Main Workspace */
+.workspace { padding: 16px 20px 30px; max-width: 1640px; margin: 0 auto; }
+.view { display: none; }
+.view.active { display: block; }
+
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+}
+.card-header {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 8px; margin-bottom: 12px;
+}
+.card-title { font-size: 14px; font-weight: 600; margin: 0; }
+.card-sub { font-size: 12px; color: var(--text-muted); }
+
+/* Explore Grid */
+.explore-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+@media (max-width: 1120px) { .explore-grid { grid-template-columns: 1fr; } }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.ctrl { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-dim); }
+.ctrl label { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.meta-line {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 8px; margin-bottom: 8px; font-size: 12px; color: var(--text-muted);
+}
+.meta-stats { font-family: var(--mono); color: var(--text-dim); font-size: 12px; }
+.meta-stats b { color: var(--text); font-weight: 600; }
+
+canvas { display: block; width: 100%; border-radius: 6px; }
+
+/* Inspector */
+.inspector { position: sticky; top: 68px; max-height: calc(100vh - 86px); overflow-y: auto; }
+.cl-summary { font-size: 12px; color: var(--text-dim); margin: 2px 0 8px; }
+.cmp-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cmp-row input {
+  flex: 1; min-width: 0; background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+  border-radius: 6px; padding: 4px 8px; font: 12px var(--sans);
+}
+.cmp-list {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+  font-size: 12px; color: var(--text-dim); margin: 0 0 10px;
+}
+.cmp-item { display: inline-flex; align-items: center; gap: 5px; }
+.cmp-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+.cmp-rm {
+  background: none; border: none; padding: 0; color: var(--text-muted); cursor: pointer;
+  font-size: 13px; line-height: 1;
+}
+.cmp-rm:hover { color: var(--coral); }
+
+.mini-vis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.mini-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 7px; }
+.mini-box .lbl { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+
+.prop-group { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 12px 0 4px; }
+.prop-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.prop-table td { padding: 3.5px 4px; border-bottom: 1px solid var(--grid); }
+.prop-table td.val { text-align: right; font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+.prop-table td.pbar { width: 64px; }
+.bar-track { height: 5px; background: var(--bg-input); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 3px; opacity: 0.85; }
+
+.twins-line { font-size: 12px; color: var(--text-dim); margin-top: 8px; line-height: 1.7; }
+.twin-link {
+  background: none; border: none; padding: 0; margin: 0 8px 0 0;
+  color: var(--accent); font: 500 12px var(--sans); cursor: pointer; text-decoration: underline;
+  text-underline-offset: 2px; text-decoration-color: transparent;
+}
+.twin-link:hover { text-decoration-color: var(--accent); }
+
+/* Orbits Tab */
+.orbit-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 1080px) { .orbit-grid { grid-template-columns: 1fr; } }
+.orbit-stack { display: flex; flex-direction: column; gap: 16px; }
+.orbit-readout {
+  font-size: 12px; color: var(--text-dim); font-family: var(--mono);
+  margin: -2px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.orbit-readout b { color: var(--coral); font-family: var(--sans); }
+
+/* Distributions Tab */
+.dist-top { display: grid; grid-template-columns: minmax(0, 1.6fr) 340px; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 1020px) { .dist-top { grid-template-columns: 1fr; } }
+.sm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
+.sm-card {
+  background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+  padding: 9px 10px; cursor: pointer; transition: border-color 0.14s;
+}
+.sm-card:hover { border-color: var(--border-strong); }
+.sm-card.active { border-color: var(--accent); }
+.sm-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.sm-title { font-size: 12px; font-weight: 600; }
+.sm-med { font-size: 11px; font-family: var(--mono); color: var(--text-muted); }
+
+/* Correlations & Table Tab */
+.corr-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 16px; margin-bottom: 16px; }
+@media (max-width: 1080px) { .corr-grid { grid-template-columns: 1fr; } }
+.rank-item {
+  display: grid; grid-template-columns: 155px 1fr 52px; align-items: center; gap: 8px;
+  padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 12px;
+}
+.rank-item:hover { background: var(--bg-hover); }
+.rank-bar-wrap { height: 8px; background: var(--bg-input); border-radius: 4px; position: relative; overflow: hidden; }
+.rank-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+
+.data-table-wrap { overflow-x: auto; max-height: 420px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.data-table th {
+  position: sticky; top: 0; background: var(--bg-elev); color: var(--text-dim);
+  text-align: right; padding: 7px 9px; border-bottom: 1px solid var(--border-strong);
+  cursor: pointer; user-select: none; white-space: nowrap; font-weight: 600;
+}
+.data-table th:first-child, .data-table td:first-child { text-align: left; position: sticky; left: 0; background: var(--bg-elev); z-index: 2; }
+.data-table th:first-child { z-index: 3; }
+.data-table td { padding: 5px 9px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+.data-table tr:hover td { background: var(--bg-hover); cursor: pointer; }
+.data-table tr.is-sel td { background: var(--accent-soft); }
+
+/* Tooltip */
+#tip {
+  position: fixed; pointer-events: none; z-index: 999; display: none;
+  background: color-mix(in srgb, var(--bg-elev) 96%, transparent);
+  color: var(--text); border: 1px solid var(--border-strong);
+  padding: 8px 11px; border-radius: 8px; font-size: 12px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.4); backdrop-filter: blur(8px);
+  max-width: 260px; line-height: 1.45;
+}
+#tip .t-title { font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+#tip .t-row { display: flex; justify-content: space-between; gap: 14px; font-family: var(--mono); font-size: 11.5px; }
+#tip .t-row span:first-child { color: var(--text-dim); font-family: var(--sans); }
+#err { color: var(--coral); font-weight: 600; font-size: 12px; }
+.muted { color: var(--text-muted); font-size: 12px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.seg button { border: none; border-radius: 0; background: transparent; padding: 4px 10px; font: 500 12px var(--sans); color: var(--text-dim); cursor: pointer; }
+.seg button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-dot">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+        <circle cx="12" cy="12" r="3" fill="#fff"/>
+        <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)" stroke-opacity="0.85"/>
+      </svg>
+    </div>
+    <h1>MW Globular Clusters</h1>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="explore">Explore</button>
+    <button class="tab-btn" data-tab="orbits">Orbits</button>
+    <button class="tab-btn" data-tab="dist">Distributions</button>
+    <button class="tab-btn" data-tab="corr">Correlations</button>
+  </nav>
+
+  <div class="topbar-right">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="find" list="names" placeholder="Find cluster…" autocomplete="off">
+      <datalist id="names"></datalist>
+    </div>
+    <button class="btn" id="filterToggle">Filters (<span id="selCount">172</span>)</button>
+    <button class="btn" id="themeBtn">Light</button>
+    <span id="err"></span>
+  </div>
+</header>
+
+<section class="filter-drawer" id="filterDrawer">
+  <div class="filter-row">
+    <span class="f-item">Population
+      <select id="popSelect">
+        <option value="all">All Milky Way (172)</option>
+        <option value="mp">Metal-Poor ([Fe/H] &lt; -1.0)</option>
+        <option value="mr">Metal-Rich ([Fe/H] ≥ -1.0)</option>
+        <option value="bulge">Bulge / Inner (R_circ &lt; 4 kpc)</option>
+        <option value="halo">Outer Halo (R_circ &gt; 15 kpc)</option>
+        <option value="radial">Radial Orbits (e &gt; 0.7)</option>
+        <option value="cc">Core-Collapsed (r_c/r_h &lt; 0.1)</option>
+      </select>
+    </span>
+    <span id="filters" style="display:contents"></span>
+    <span class="f-item" style="margin-left:auto">Model grid X <input id="gx" type="text" placeholder="2, 8, 20" style="width:76px"> Y <input id="gy" type="text" placeholder="1, 2, 4" style="width:76px"></span>
+    <button class="btn btn-sm" id="csv">Export CSV</button>
+    <button class="btn btn-sm" id="reset">Reset</button>
+  </div>
+</section>
+
+<main class="workspace">
+
+  <!-- ==================== TAB 1: EXPLORE ==================== -->
+  <section class="view active" id="view-explore">
+    <div class="explore-grid">
+      <div class="card">
+        <div class="toolbar">
+          <span class="ctrl">Preset <select id="presetSel"></select></span>
+          <span class="ctrl">X <select id="x"></select></span>
+          <span class="ctrl">Y <select id="y"></select></span>
+          <span class="ctrl">Color <select id="c"></select></span>
+          <span class="ctrl"><label><input type="checkbox" id="logx"> log X</label></span>
+          <span class="ctrl"><label><input type="checkbox" id="logy"> log Y</label></span>
+          <span class="ctrl"><label><input type="checkbox" id="med" checked> median + IQR</label></span>
+          <button class="link-btn" id="saveScatter" style="margin-left:auto" title="Save plot as PNG">Save PNG</button>
+        </div>
+
+        <div class="meta-line">
+          <span id="presetNote">Click to inspect · Shift+Click to compare · Drag to zoom · Double-click to reset</span>
+          <span class="meta-stats" id="statsLine"></span>
+        </div>
+
+        <canvas id="main" height="580"></canvas>
+      </div>
+
+      <aside class="card inspector">
+        <div class="card-header" style="margin-bottom:2px">
+          <h2 class="card-title" id="who">Cluster</h2>
+          <button class="btn btn-sm" id="orbitJumpBtn" style="display:none">View orbit →</button>
+        </div>
+        <div id="detail" class="muted">Click any cluster in a plot or search above.</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: ORBITS ==================== -->
+  <section class="view" id="view-orbits">
+    <div class="orbit-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Galactocentric Orbit Map</h2>
+            <span class="card-sub">Ellipses from pericentre R<sub>p</sub> to apocentre R<sub>a</sub> · hover any plot to highlight · Shift+Click to compare</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <button class="link-btn" id="saveOrbit" title="Save orbit map as PNG">Save PNG</button>
+            <button class="btn btn-sm" id="playOrbit">▶ Animate</button>
+          </div>
+        </div>
+        <div class="toolbar" style="padding-bottom:10px">
+          <span class="ctrl"><label><input type="checkbox" id="orbLog" checked> Log radius</label></span>
+          <span class="ctrl" id="orbMaxWrap" style="display:none">Max R
+            <select id="orbMaxR">
+              <option value="12">12 kpc</option>
+              <option value="25" selected>25 kpc</option>
+              <option value="60">60 kpc</option>
+              <option value="150">150 kpc</option>
+              <option value="510">510 kpc</option>
+            </select>
+          </span>
+          <span class="ctrl"><label><input type="checkbox" id="orbPop" checked> Population orbits</label></span>
+          <span class="ctrl">Color by <select id="orbColor"></select></span>
+          <span class="muted" id="orbitSummary" style="margin-left:auto"></span>
+        </div>
+        <div class="orbit-readout" id="orbitReadout"></div>
+        <canvas id="orbitCanvas" height="535"></canvas>
+      </div>
+
+      <div class="orbit-stack">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Pericentre vs Apocentre</h2>
+              <span class="card-sub">Dashed diagonals show constant eccentricity (e = 0 circular → 0.85 radial)</span>
+            </div>
+          </div>
+          <canvas id="rpRaCanvas" height="272"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Radial Excursion (R<sub>p</sub> ↔ R<sub>a</sub>)</h2>
+              <span class="card-sub">Orbital radial span per cluster; dot marks current R<sub>GC</sub></span>
+            </div>
+            <span class="ctrl">Sort
+              <select id="excSort">
+                <option value="R_mean">R_circ</option>
+                <option value="R_Per">Pericentre R_p</option>
+                <option value="R_Apo">Apocentre R_a</option>
+                <option value="ecc">Eccentricity</option>
+                <option value="feh">[Fe/H]</option>
+                <option value="m5">Mass M</option>
+              </select>
+            </span>
+          </div>
+          <canvas id="excursionCanvas" height="272"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: DISTRIBUTIONS ==================== -->
+  <section class="view" id="view-dist">
+    <div class="dist-top">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Distribution Explorer</h2>
+            <span class="card-sub">Drag across the plot to filter by range · double-click to clear</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <button class="link-btn" id="clearBrush" style="display:none;color:var(--accent)">Clear brush</button>
+            <button class="link-btn" id="saveDist" title="Save distribution as PNG">Save PNG</button>
+            <div class="seg">
+              <button class="active" id="modePdf">Density</button>
+              <button id="modeCdf">Cumulative</button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar" style="padding-bottom:10px">
+          <span class="ctrl">Property <select id="distVar"></select></span>
+          <span class="ctrl">Compare
+            <select id="distSplit">
+              <option value="selection">Selection vs Full MW</option>
+              <option value="feh_bimodal">Metal-Poor vs Metal-Rich ([Fe/H] = -1)</option>
+              <option value="zone">Galactic Zone (Bulge / Disk / Halo)</option>
+              <option value="ecc_grp">Orbit Shape (Circular / Mid / Radial)</option>
+              <option value="core_grp">Core State (Collapsed / Mid / Fluffy)</option>
+              <option value="mu_grp">Mass Survival (Stripped / Mid / Intact)</option>
+            </select>
+          </span>
+          <span class="ctrl"><label><input type="checkbox" id="distLog"> log scale</label></span>
+          <span class="muted" id="brushStatus" style="margin-left:auto"></span>
+        </div>
+        <canvas id="distCanvas" height="360" style="cursor:crosshair"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Summary Statistics</h2>
+        </div>
+        <div id="distStatsBox" class="muted"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">All Properties Overview</h2>
+          <span class="card-sub">Grey = Full MW · Blue = Active Selection · Click any card to inspect above</span>
+        </div>
+      </div>
+      <div class="sm-grid" id="smGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: CORRELATIONS & TABLE ==================== -->
+  <section class="view" id="view-corr">
+    <div class="corr-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Spearman Correlation Matrix</h2>
+            <span class="card-sub">Click any cell to plot that pair in Explore</span>
+          </div>
+        </div>
+        <canvas id="corrCanvas" height="500"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Strongest Connections</h2>
+            <span class="card-sub">Ranked by |r<sub>s</sub>| in current selection · click to plot</span>
+          </div>
+          <select id="corrFocus"></select>
+        </div>
+        <div id="topCorrList" style="max-height:460px;overflow-y:auto"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Cluster Table</h2>
+          <span class="card-sub">Click headers to sort · click a row to select</span>
+        </div>
+        <input id="tblFilter" type="text" placeholder="Filter by name…" style="width:170px;background:var(--bg-input);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 8px;font:12px var(--sans)">
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table" id="dataTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="tip"></div>
+
+<script>
+window.onerror = (m, s, l) => { const e = document.getElementById('err'); if (e) e.textContent = 'Error: ' + m + ' (L' + l + ')'; };
+
+const DATA = [{"Cluster":"2MASS-GC01","R_mean":4.38,"R_Per":3.61,"R_Apo":5.15,"R_GC":4.9,"ecc":0.1758,"m5":3.37,"mini5":7.58578,"mu":0.44425,"M_L_V":2.51,"rc":1.13,"rh_m":6.53,"rJ_mean":66.59192,"fill":0.09806,"core":0.17305,"rho_h":165.95869,"trh":3.63078,"n_relax":null,"T_Diss":38.5,"sig0":7.5,"vesc":28.2,"feh":-1.19,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"2MASS-GC02","R_mean":1.93,"R_Per":0.68,"R_Apo":3.18,"R_GC":2.91,"ecc":0.64767,"m5":3.06,"mini5":13.18257,"mu":0.23212,"M_L_V":4.19,"rc":0.21,"rh_m":2.88,"rJ_mean":48.96797,"fill":0.05881,"core":0.07292,"rho_h":1513.56125,"trh":0.93325,"n_relax":null,"T_Diss":9.3,"sig0":10.9,"vesc":46.4,"feh":-1.08,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"AM_1","R_mean":98.7,"R_Per":71.61,"R_Apo":125.79,"R_GC":120.27,"ecc":0.27447,"m5":0.194,"mini5":0.50119,"mu":0.38708,"M_L_V":0.82,"rc":6.85,"rh_m":20.23,"rJ_mean":240.09695,"fill":0.08426,"core":0.33861,"rho_h":0.2884,"trh":5.49541,"n_relax":null,"T_Diss":52.5,"sig0":0.9,"vesc":3.3,"feh":-1.7,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"AM_4","R_mean":27.455,"R_Per":21.07,"R_Apo":33.84,"R_GC":24.58,"ecc":0.23256,"m5":0.00753,"mini5":0.08511,"mu":0.08847,"M_L_V":3.62,"rc":2.62,"rh_m":10.5,"rJ_mean":31.1015,"fill":0.3376,"core":0.24952,"rho_h":0.07762,"trh":0.50119,"n_relax":null,"T_Diss":2.0,"sig0":0.3,"vesc":1.0,"feh":-1.3,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Arp_2","R_mean":34.56,"R_Per":17.74,"R_Apo":51.38,"R_GC":21.39,"ecc":0.48669,"m5":0.396,"mini5":0.89125,"mu":0.44432,"M_L_V":1.93,"rc":8.42,"rh_m":19.38,"rJ_mean":138.03673,"fill":0.1404,"core":0.43447,"rho_h":0.64565,"trh":7.24436,"n_relax":1.71168,"T_Diss":51.6,"sig0":1.3,"vesc":4.6,"feh":-1.74,"age_gyr":12.4,"alpha_tot":-0.75,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"BH_140","R_mean":5.975,"R_Per":2.01,"R_Apo":9.94,"R_GC":6.86,"ecc":0.6636,"m5":0.412,"mini5":2.63027,"mu":0.15664,"M_L_V":1.71,"rc":4.87,"rh_m":10.11,"rJ_mean":39.13539,"fill":0.25833,"core":0.4817,"rho_h":4.7863,"trh":2.88403,"n_relax":null,"T_Diss":4.8,"sig0":1.9,"vesc":6.7,"feh":-0.81,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"BH_261","R_mean":2.385,"R_Per":1.47,"R_Apo":3.3,"R_GC":2.2,"ecc":0.38365,"m5":0.253,"mini5":4.0738,"mu":0.0621,"M_L_V":9.09,"rc":0.44,"rh_m":4.04,"rJ_mean":22.61901,"fill":0.17861,"core":0.10891,"rho_h":45.70882,"trh":0.51286,"n_relax":null,"T_Diss":1.7,"sig0":2.5,"vesc":10.6,"feh":-1.3,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Crater","R_mean":182.96,"R_Per":138.32,"R_Apo":227.6,"R_GC":147.0,"ecc":0.24399,"m5":0.116,"mini5":0.23442,"mu":0.49483,"M_L_V":1.24,"rc":13.39,"rh_m":27.14,"rJ_mean":331.70654,"fill":0.08182,"core":0.49337,"rho_h":0.06918,"trh":7.94328,"n_relax":null,"T_Diss":111.0,"sig0":0.6,"vesc":2.0,"feh":-1.7,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Djor_1","R_mean":5.235,"R_Per":1.19,"R_Apo":9.28,"R_GC":1.82,"ecc":0.77268,"m5":0.857,"mini5":5.62341,"mu":0.1524,"M_L_V":1.96,"rc":0.82,"rh_m":5.66,"rJ_mean":46.25725,"fill":0.12236,"core":0.14488,"rho_h":56.23413,"trh":1.34896,"n_relax":null,"T_Diss":5.2,"sig0":3.8,"vesc":15.4,"feh":-1.51,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Djor_2","R_mean":0.76,"R_Per":0.66,"R_Apo":0.86,"R_GC":0.8,"ecc":0.13158,"m5":2.0,"mini5":14.4544,"mu":0.13837,"M_L_V":5.82,"rc":1.9,"rh_m":6.73,"rJ_mean":28.89007,"fill":0.23295,"core":0.28232,"rho_h":102.3293,"trh":2.39883,"n_relax":null,"T_Diss":4.4,"sig0":4.7,"vesc":19.2,"feh":-0.65,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"ESO_280-SC06","R_mean":7.605,"R_Per":1.41,"R_Apo":13.8,"R_GC":13.41,"ecc":0.8146,"m5":0.0954,"mini5":2.75423,"mu":0.03464,"M_L_V":1.12,"rc":0.12,"rh_m":5.12,"rJ_mean":28.10023,"fill":0.1822,"core":0.02344,"rho_h":8.51138,"trh":0.33884,"n_relax":null,"T_Diss":0.7,"sig0":1.7,"vesc":7.2,"feh":-1.8,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"ESO_452-SC11","R_mean":1.36,"R_Per":0.38,"R_Apo":2.34,"R_GC":2.12,"ecc":0.72059,"m5":0.023,"mini5":12.30269,"mu":0.00187,"M_L_V":0.67,"rc":0.22,"rh_m":2.09,"rJ_mean":8.54531,"fill":0.24458,"core":0.10526,"rho_h":30.19952,"trh":0.0389,"n_relax":null,"T_Diss":0.0,"sig0":1.1,"vesc":4.3,"feh":-1.5,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"E_3","R_mean":10.56,"R_Per":9.0,"R_Apo":12.12,"R_GC":9.1,"ecc":0.14773,"m5":0.026,"mini5":0.39811,"mu":0.06531,"M_L_V":1.15,"rc":1.23,"rh_m":5.59,"rJ_mean":23.04719,"fill":0.24255,"core":0.22004,"rho_h":1.77828,"trh":0.24547,"n_relax":49.29301,"T_Diss":1.7,"sig0":0.6,"vesc":2.5,"feh":-0.73,"age_gyr":12.1,"alpha_tot":0.88,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Eridanus","R_mean":104.665,"R_Per":89.94,"R_Apo":119.39,"R_GC":89.76,"ecc":0.14069,"m5":0.089,"mini5":0.33113,"mu":0.26878,"M_L_V":0.71,"rc":5.65,"rh_m":19.24,"rJ_mean":193.89186,"fill":0.09923,"core":0.29366,"rho_h":0.14791,"trh":4.0738,"n_relax":null,"T_Diss":14.3,"sig0":0.6,"vesc":2.4,"feh":-1.43,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"FSR_1716","R_mean":3.63,"R_Per":2.3,"R_Apo":4.96,"R_GC":4.14,"ecc":0.36639,"m5":0.845,"mini5":3.80189,"mu":0.22226,"M_L_V":12.08,"rc":1.43,"rh_m":5.8,"rJ_mean":38.70259,"fill":0.14986,"core":0.24655,"rho_h":51.28614,"trh":1.25893,"n_relax":null,"T_Diss":8.3,"sig0":3.5,"vesc":13.6,"feh":-1.5,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"FSR_1735","R_mean":2.625,"R_Per":1.14,"R_Apo":4.11,"R_GC":3.25,"ecc":0.56571,"m5":1.01,"mini5":6.0256,"mu":0.16762,"M_L_V":2.08,"rc":0.51,"rh_m":2.72,"rJ_mean":36.86089,"fill":0.07379,"core":0.1875,"rho_h":602.55959,"trh":0.38905,"n_relax":null,"T_Diss":5.4,"sig0":5.8,"vesc":22.9,"feh":-0.8,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"FSR_1758","R_mean":8.42,"R_Per":3.62,"R_Apo":13.22,"R_GC":3.46,"ecc":0.57007,"m5":4.89,"mini5":10.47129,"mu":0.46699,"M_L_V":2.43,"rc":10.1,"rh_m":16.22,"rJ_mean":112.0468,"fill":0.14476,"core":0.62269,"rho_h":13.80384,"trh":12.30269,"n_relax":null,"T_Diss":66.3,"sig0":5.2,"vesc":16.3,"feh":-1.4,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Garro_1","R_mean":11.0,"R_Per":8.97,"R_Apo":13.03,"R_GC":11.82,"ecc":0.18455,"m5":0.119,"mini5":0.56234,"mu":0.21162,"M_L_V":0.8,"rc":5.84,"rh_m":13.44,"rJ_mean":39.44128,"fill":0.34076,"core":0.43452,"rho_h":0.58884,"trh":2.51189,"n_relax":null,"T_Diss":7.1,"sig0":0.9,"vesc":3.1,"feh":-0.3,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Gran_1","R_mean":0.855,"R_Per":0.6,"R_Apo":1.11,"R_GC":0.6,"ecc":0.29825,"m5":0.132,"mini5":13.48963,"mu":0.00979,"M_L_V":0.93,"rc":0.06,"rh_m":2.47,"rJ_mean":12.40733,"fill":0.19908,"core":0.02429,"rho_h":104.71285,"trh":0.12589,"n_relax":null,"T_Diss":0.3,"sig0":2.5,"vesc":9.9,"feh":-1.19,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Gran_2","R_mean":6.035,"R_Per":3.76,"R_Apo":8.31,"R_GC":7.85,"ecc":0.37697,"m5":0.0865,"mini5":1.12202,"mu":0.07709,"M_L_V":0.49,"rc":1.89,"rh_m":9.64,"rJ_mean":23.40211,"fill":0.41193,"core":0.19606,"rho_h":1.14815,"trh":1.14815,"n_relax":null,"T_Diss":2.1,"sig0":0.9,"vesc":3.5,"feh":-2.07,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Gran_3","R_mean":3.665,"R_Per":3.46,"R_Apo":3.87,"R_GC":3.43,"ecc":0.05593,"m5":0.294,"mini5":3.0903,"mu":0.09514,"M_L_V":1.59,"rc":1.58,"rh_m":7.99,"rJ_mean":27.32435,"fill":0.29241,"core":0.19775,"rho_h":6.91831,"trh":1.69824,"n_relax":null,"T_Diss":7.5,"sig0":1.8,"vesc":7.1,"feh":-1.7,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Gran_4","R_mean":19.49,"R_Per":7.45,"R_Apo":31.53,"R_GC":13.91,"ecc":0.61775,"m5":0.553,"mini5":1.44544,"mu":0.38258,"M_L_V":1.73,"rc":10.93,"rh_m":19.38,"rJ_mean":101.04114,"fill":0.1918,"core":0.56398,"rho_h":0.91201,"trh":8.91251,"n_relax":null,"T_Diss":28.9,"sig0":1.6,"vesc":5.5,"feh":-1.72,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Gran_5","R_mean":1.58,"R_Per":0.37,"R_Apo":2.79,"R_GC":3.31,"ecc":0.76582,"m5":0.116,"mini5":56.23413,"mu":0.00206,"M_L_V":0.95,"rc":0.4,"rh_m":2.85,"rJ_mean":15.46529,"fill":0.18428,"core":0.14035,"rho_h":60.25596,"trh":0.15136,"n_relax":null,"T_Diss":0.1,"sig0":2.0,"vesc":7.9,"feh":-1.02,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"HP_1","R_mean":1.2,"R_Per":0.63,"R_Apo":1.77,"R_GC":1.26,"ecc":0.475,"m5":1.41,"mini5":12.8825,"mu":0.10945,"M_L_V":3.76,"rc":0.93,"rh_m":4.2,"rJ_mean":32.03334,"fill":0.13111,"core":0.22143,"rho_h":229.08677,"trh":1.04713,"n_relax":null,"T_Diss":3.2,"sig0":5.5,"vesc":21.2,"feh":-1.0,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"IC_1257","R_mean":10.43,"R_Per":1.01,"R_Apo":19.85,"R_GC":19.27,"ecc":0.90316,"m5":0.122,"mini5":4.7863,"mu":0.02549,"M_L_V":1.8,"rc":1.04,"rh_m":5.64,"rJ_mean":38.23301,"fill":0.14752,"core":0.1844,"rho_h":8.12831,"trh":0.57544,"n_relax":null,"T_Diss":0.7,"sig0":1.4,"vesc":5.5,"feh":-1.7,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"IC_1276","R_mean":5.305,"R_Per":3.69,"R_Apo":6.92,"R_GC":4.34,"ecc":0.30443,"m5":0.722,"mini5":2.63027,"mu":0.2745,"M_L_V":1.76,"rc":0.75,"rh_m":4.95,"rJ_mean":44.01323,"fill":0.11247,"core":0.15152,"rho_h":70.79458,"trh":1.04713,"n_relax":null,"T_Diss":11.9,"sig0":3.7,"vesc":14.8,"feh":-0.75,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"IC_4499","R_mean":17.685,"R_Per":6.69,"R_Apo":28.68,"R_GC":15.75,"ecc":0.62171,"m5":1.51,"mini5":3.31131,"mu":0.45601,"M_L_V":2.22,"rc":5.25,"rh_m":14.7,"rJ_mean":131.33451,"fill":0.11193,"core":0.35714,"rho_h":5.88844,"trh":8.91251,"n_relax":1.35764,"T_Diss":56.7,"sig0":3.0,"vesc":11.2,"feh":-1.62,"age_gyr":12.1,"alpha_tot":-1.23,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Laevens_3","R_mean":49.705,"R_Per":17.68,"R_Apo":81.73,"R_GC":58.85,"ecc":0.6443,"m5":0.0493,"mini5":0.15488,"mu":0.31831,"M_L_V":4.16,"rc":1.76,"rh_m":9.76,"rJ_mean":90.17249,"fill":0.10824,"core":0.18033,"rho_h":0.63096,"trh":1.09648,"n_relax":null,"T_Diss":7.0,"sig0":0.7,"vesc":3.0,"feh":-1.8,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Liller_1","R_mean":0.47,"R_Per":0.09,"R_Apo":0.85,"R_GC":0.74,"ecc":0.80851,"m5":5.1,"mini5":57.54399,"mu":0.08863,"M_L_V":1.52,"rc":0.19,"rh_m":2.37,"rJ_mean":30.31905,"fill":0.07817,"core":0.08017,"rho_h":4677.35141,"trh":0.6166,"n_relax":null,"T_Diss":3.5,"sig0":14.1,"vesc":63.5,"feh":-0.33,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Lynga_7","R_mean":3.095,"R_Per":1.77,"R_Apo":4.42,"R_GC":4.35,"ecc":0.42811,"m5":0.746,"mini5":4.57088,"mu":0.16321,"M_L_V":1.56,"rc":1.31,"rh_m":4.87,"rJ_mean":35.05099,"fill":0.13894,"core":0.26899,"rho_h":77.62471,"trh":0.95499,"n_relax":13.8221,"T_Diss":5.5,"sig0":3.7,"vesc":13.8,"feh":-1.01,"age_gyr":13.2,"alpha_tot":0.3,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Mer_5","R_mean":null,"R_Per":null,"R_Apo":null,"R_GC":null,"ecc":null,"m5":1.92,"mini5":6.16595,"mu":0.31139,"M_L_V":0.71,"rc":0.42,"rh_m":4.44,"rJ_mean":null,"fill":null,"core":0.09459,"rho_h":263.0268,"trh":1.1749,"n_relax":null,"T_Diss":16.0,"sig0":6.7,"vesc":27.7,"feh":-0.86,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Mercer_5","R_mean":null,"R_Per":2.08,"R_Apo":5.82,"R_GC":3.4,"ecc":null,"m5":null,"mini5":null,"mu":null,"M_L_V":null,"rc":null,"rh_m":null,"rJ_mean":null,"fill":null,"core":null,"rho_h":null,"trh":null,"n_relax":null,"T_Diss":null,"sig0":null,"vesc":null,"feh":null,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":null},{"Cluster":"NGC_104","R_mean":6.485,"R_Per":5.46,"R_Apo":7.51,"R_GC":7.52,"ecc":0.15806,"m5":8.9,"mini5":16.98244,"mu":0.52407,"M_L_V":1.95,"rc":0.59,"rh_m":6.24,"rJ_mean":114.69646,"fill":0.0544,"core":0.09455,"rho_h":446.68359,"trh":4.89779,"n_relax":2.53176,"T_Diss":116.1,"sig0":12.4,"vesc":51.0,"feh":-0.76,"age_gyr":12.4,"alpha_tot":-0.65,"bh_dick":0.04719,"bh_weath":0.117,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_1261","R_mean":11.335,"R_Per":1.61,"R_Apo":21.06,"R_GC":18.28,"ecc":0.85796,"m5":1.73,"mini5":5.62341,"mu":0.30764,"M_L_V":1.55,"rc":0.88,"rh_m":5.07,"rJ_mean":98.43383,"fill":0.05151,"core":0.17357,"rho_h":158.48932,"trh":1.7378,"n_relax":6.32984,"T_Diss":14.2,"sig0":5.6,"vesc":22.1,"feh":-1.27,"age_gyr":11.0,"alpha_tot":-0.61,"bh_dick":0.17341,"bh_weath":0.506,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_1851","R_mean":10.365,"R_Per":0.87,"R_Apo":19.86,"R_GC":16.69,"ecc":0.91606,"m5":2.78,"mini5":9.77237,"mu":0.28448,"M_L_V":1.45,"rc":0.13,"rh_m":3.11,"rJ_mean":107.89379,"fill":0.02882,"core":0.0418,"rho_h":1096.4782,"trh":0.95499,"n_relax":11.83255,"T_Diss":12.0,"sig0":10.3,"vesc":42.7,"feh":-1.18,"age_gyr":11.3,"alpha_tot":-0.7,"bh_dick":0.07194,"bh_weath":0.139,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_1904","R_mean":10.005,"R_Per":0.49,"R_Apo":19.52,"R_GC":19.09,"ecc":0.95102,"m5":1.88,"mini5":10.71519,"mu":0.17545,"M_L_V":1.88,"rc":0.51,"rh_m":4.39,"rJ_mean":92.27215,"fill":0.04758,"core":0.11617,"rho_h":263.0268,"trh":1.44544,"n_relax":null,"T_Diss":5.6,"sig0":6.8,"vesc":28.4,"feh":-1.6,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_2298","R_mean":8.745,"R_Per":1.03,"R_Apo":16.46,"R_GC":15.07,"ecc":0.88222,"m5":0.507,"mini5":5.01187,"mu":0.10116,"M_L_V":1.74,"rc":0.47,"rh_m":3.28,"rJ_mean":54.07386,"fill":0.06066,"core":0.14329,"rho_h":169.82437,"trh":0.40738,"n_relax":32.15669,"T_Diss":3.0,"sig0":3.8,"vesc":15.5,"feh":-1.96,"age_gyr":13.1,"alpha_tot":0.17,"bh_dick":null,"bh_weath":0.177,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_2419","R_mean":55.04,"R_Per":13.23,"R_Apo":96.85,"R_GC":95.93,"ecc":0.75963,"m5":9.37,"mini5":18.19701,"mu":0.51492,"M_L_V":1.92,"rc":7.67,"rh_m":27.34,"rJ_mean":559.45814,"fill":0.04887,"core":0.28054,"rho_h":5.49541,"trh":48.97788,"n_relax":null,"T_Diss":544.3,"sig0":5.5,"vesc":20.1,"feh":-2.15,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_2808","R_mean":7.805,"R_Per":0.96,"R_Apo":14.65,"R_GC":11.58,"ecc":0.877,"m5":8.02,"mini5":21.37962,"mu":0.37512,"M_L_V":1.4,"rc":0.71,"rh_m":3.8,"rJ_mean":125.31388,"fill":0.03032,"core":0.18684,"rho_h":1737.80083,"trh":2.13796,"n_relax":5.23863,"T_Diss":24.6,"sig0":13.9,"vesc":54.5,"feh":-1.14,"age_gyr":11.2,"alpha_tot":-0.6,"bh_dick":0.08728,"bh_weath":0.212,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_288","R_mean":7.19,"R_Per":2.04,"R_Apo":12.34,"R_GC":12.21,"ecc":0.71627,"m5":0.96,"mini5":3.54813,"mu":0.27056,"M_L_V":2.22,"rc":3.35,"rh_m":8.56,"rJ_mean":58.4066,"fill":0.14656,"core":0.39136,"rho_h":18.19701,"trh":3.0903,"n_relax":3.78605,"T_Diss":11.1,"sig0":3.1,"vesc":11.1,"feh":-1.32,"age_gyr":11.7,"alpha_tot":-0.66,"bh_dick":0.08333,"bh_weath":0.512,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_3201","R_mean":17.075,"R_Per":8.33,"R_Apo":25.82,"R_GC":8.93,"ecc":0.51215,"m5":1.8,"mini5":3.80189,"mu":0.47345,"M_L_V":2.42,"rc":1.87,"rh_m":8.37,"rJ_mean":135.64142,"fill":0.06171,"core":0.22342,"rho_h":36.30781,"trh":4.2658,"n_relax":2.62554,"T_Diss":73.4,"sig0":4.6,"vesc":18.6,"feh":-1.51,"age_gyr":11.2,"alpha_tot":-1.02,"bh_dick":0.00556,"bh_weath":0.602,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_362","R_mean":6.29,"R_Per":0.71,"R_Apo":11.87,"R_GC":9.62,"ecc":0.88712,"m5":2.53,"mini5":9.33254,"mu":0.27109,"M_L_V":1.29,"rc":0.45,"rh_m":3.4,"rJ_mean":73.97476,"fill":0.04596,"core":0.13235,"rho_h":776.24712,"trh":0.97724,"n_relax":11.25622,"T_Diss":10.5,"sig0":8.5,"vesc":34.6,"feh":-1.3,"age_gyr":11.0,"alpha_tot":-0.76,"bh_dick":0.0751,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_4147","R_mean":13.295,"R_Per":1.35,"R_Apo":25.24,"R_GC":20.74,"ecc":0.89846,"m5":0.446,"mini5":3.46737,"mu":0.12863,"M_L_V":1.87,"rc":0.44,"rh_m":3.49,"rJ_mean":70.59528,"fill":0.04944,"core":0.12607,"rho_h":125.89254,"trh":0.40738,"n_relax":30.68386,"T_Diss":3.9,"sig0":3.5,"vesc":14.3,"feh":-1.78,"age_gyr":12.5,"alpha_tot":-0.05,"bh_dick":null,"bh_weath":0.166,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_4372","R_mean":5.08,"R_Per":2.9,"R_Apo":7.26,"R_GC":7.22,"ecc":0.42913,"m5":1.91,"mini5":5.49541,"mu":0.34756,"M_L_V":2.0,"rc":3.61,"rh_m":8.31,"rJ_mean":59.43412,"fill":0.13982,"core":0.43442,"rho_h":39.81072,"trh":4.2658,"n_relax":3.0475,"T_Diss":22.9,"sig0":4.5,"vesc":16.3,"feh":-2.19,"age_gyr":13.0,"alpha_tot":-0.86,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_4590","R_mean":19.175,"R_Per":8.94,"R_Apo":29.41,"R_GC":10.35,"ecc":0.53377,"m5":1.23,"mini5":2.69153,"mu":0.45699,"M_L_V":1.81,"rc":1.93,"rh_m":7.25,"rJ_mean":130.30042,"fill":0.05564,"core":0.26621,"rho_h":38.90451,"trh":2.95121,"n_relax":4.1339,"T_Diss":59.9,"sig0":4.0,"vesc":15.7,"feh":-2.27,"age_gyr":12.2,"alpha_tot":-1.18,"bh_dick":null,"bh_weath":0.275,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_4833","R_mean":4.25,"R_Per":0.85,"R_Apo":7.65,"R_GC":7.13,"ecc":0.8,"m5":1.84,"mini5":11.74898,"mu":0.15661,"M_L_V":1.55,"rc":1.01,"rh_m":4.64,"rJ_mean":53.66269,"fill":0.08647,"core":0.21767,"rho_h":218.77616,"trh":1.44544,"n_relax":8.92462,"T_Diss":5.2,"sig0":6.0,"vesc":23.2,"feh":-1.89,"age_gyr":12.9,"alpha_tot":-0.34,"bh_dick":null,"bh_weath":0.547,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_5024","R_mean":15.89,"R_Per":9.14,"R_Apo":22.64,"R_GC":19.0,"ecc":0.4248,"m5":5.11,"mini5":10.0,"mu":0.511,"M_L_V":1.98,"rc":2.38,"rh_m":9.65,"rJ_mean":181.97272,"fill":0.05303,"core":0.24663,"rho_h":67.6083,"trh":8.12831,"n_relax":1.56244,"T_Diss":170.9,"sig0":7.4,"vesc":29.2,"feh":-2.06,"age_gyr":12.7,"alpha_tot":-1.2,"bh_dick":0.11742,"bh_weath":0.277,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_5053","R_mean":14.36,"R_Per":10.77,"R_Apo":17.95,"R_GC":18.01,"ecc":0.25,"m5":0.674,"mini5":1.62181,"mu":0.41559,"M_L_V":2.31,"rc":9.42,"rh_m":16.81,"rJ_mean":85.84345,"fill":0.19582,"core":0.56038,"rho_h":1.69824,"trh":7.4131,"n_relax":1.72667,"T_Diss":37.9,"sig0":1.9,"vesc":6.4,"feh":-2.3,"age_gyr":12.8,"alpha_tot":-1.09,"bh_dick":null,"bh_weath":2.443,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_5139","R_mean":4.21,"R_Per":1.47,"R_Apo":6.95,"R_GC":6.5,"ecc":0.65083,"m5":33.2,"mini5":72.4436,"mu":0.45829,"M_L_V":2.36,"rc":3.67,"rh_m":9.85,"rJ_mean":140.13737,"fill":0.07029,"core":0.37259,"rho_h":416.86938,"trh":17.78279,"n_relax":0.74229,"T_Diss":139.2,"sig0":17.2,"vesc":61.9,"feh":-1.64,"age_gyr":13.2,"alpha_tot":-0.8,"bh_dick":5.48193,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_5272","R_mean":10.52,"R_Per":5.26,"R_Apo":15.78,"R_GC":12.09,"ecc":0.5,"m5":4.11,"mini5":8.51138,"mu":0.48288,"M_L_V":1.63,"rc":1.17,"rh_m":5.46,"rJ_mean":124.26697,"fill":0.04394,"core":0.21429,"rho_h":301.99517,"trh":3.16228,"n_relax":3.82636,"T_Diss":85.2,"sig0":8.5,"vesc":34.4,"feh":-1.5,"age_gyr":12.1,"alpha_tot":-1.01,"bh_dick":0.36496,"bh_weath":0.149,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_5286","R_mean":6.895,"R_Per":1.01,"R_Apo":12.78,"R_GC":8.46,"ecc":0.85352,"m5":4.1,"mini5":13.48963,"mu":0.30394,"M_L_V":1.72,"rc":0.36,"rh_m":3.56,"rJ_mean":92.16636,"fill":0.03863,"core":0.10112,"rho_h":1096.4782,"trh":1.38038,"n_relax":9.27278,"T_Diss":16.0,"sig0":10.9,"vesc":44.4,"feh":-1.7,"age_gyr":12.8,"alpha_tot":-0.73,"bh_dick":null,"bh_weath":0.123,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_5466","R_mean":26.925,"R_Per":6.24,"R_Apo":47.61,"R_GC":16.48,"ecc":0.76825,"m5":0.54,"mini5":1.47911,"mu":0.36508,"M_L_V":1.3,"rc":6.37,"rh_m":13.65,"rJ_mean":127.37179,"fill":0.10717,"core":0.46667,"rho_h":2.51189,"trh":5.24807,"n_relax":2.40088,"T_Diss":24.9,"sig0":1.9,"vesc":6.6,"feh":-2.31,"age_gyr":12.6,"alpha_tot":-0.86,"bh_dick":null,"bh_weath":0.928,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_5634","R_mean":12.605,"R_Per":2.94,"R_Apo":22.27,"R_GC":21.84,"ecc":0.76676,"m5":2.57,"mini5":6.16595,"mu":0.41681,"M_L_V":2.46,"rc":1.06,"rh_m":7.25,"rJ_mean":121.5996,"fill":0.05962,"core":0.14621,"rho_h":81.28305,"trh":3.71535,"n_relax":null,"T_Diss":38.2,"sig0":6.3,"vesc":26.2,"feh":-1.88,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_5694","R_mean":30.85,"R_Per":2.55,"R_Apo":59.15,"R_GC":29.16,"ecc":0.91734,"m5":3.19,"mini5":7.24436,"mu":0.44034,"M_L_V":2.11,"rc":0.05,"rh_m":4.78,"rJ_mean":254.52633,"fill":0.01878,"core":0.01046,"rho_h":354.81339,"trh":1.8197,"n_relax":null,"T_Diss":46.6,"sig0":9.7,"vesc":38.0,"feh":-1.98,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_5824","R_mean":24.455,"R_Per":13.97,"R_Apo":34.94,"R_GC":25.42,"ecc":0.42875,"m5":8.05,"mini5":15.13561,"mu":0.53186,"M_L_V":2.15,"rc":0.67,"rh_m":6.65,"rJ_mean":291.98215,"fill":0.02278,"core":0.10075,"rho_h":323.59366,"trh":4.89779,"n_relax":null,"T_Diss":375.6,"sig0":11.4,"vesc":46.8,"feh":-1.91,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_5897","R_mean":5.695,"R_Per":2.5,"R_Apo":8.89,"R_GC":7.41,"ecc":0.56102,"m5":1.66,"mini5":4.89779,"mu":0.33893,"M_L_V":2.35,"rc":5.08,"rh_m":10.88,"rJ_mean":60.50995,"fill":0.17981,"core":0.46691,"rho_h":15.48817,"trh":6.0256,"n_relax":2.04129,"T_Diss":19.7,"sig0":3.7,"vesc":12.9,"feh":-1.9,"age_gyr":12.3,"alpha_tot":-1.01,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_5904","R_mean":13.13,"R_Per":2.8,"R_Apo":23.46,"R_GC":6.27,"ecc":0.78675,"m5":3.84,"mini5":8.70964,"mu":0.44089,"M_L_V":1.77,"rc":1.23,"rh_m":5.65,"rJ_mean":143.33985,"fill":0.03942,"core":0.2177,"rho_h":251.18864,"trh":3.16228,"n_relax":3.69986,"T_Diss":48.3,"sig0":8.0,"vesc":32.0,"feh":-1.33,"age_gyr":11.7,"alpha_tot":-0.76,"bh_dick":0.05208,"bh_weath":0.243,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_5927","R_mean":4.755,"R_Per":4.03,"R_Apo":5.48,"R_GC":4.77,"ecc":0.15247,"m5":2.94,"mini5":7.07946,"mu":0.41529,"M_L_V":1.75,"rc":1.41,"rh_m":5.93,"rJ_mean":66.27013,"fill":0.08948,"core":0.23777,"rho_h":169.82437,"trh":2.75423,"n_relax":4.21171,"T_Diss":36.1,"sig0":6.6,"vesc":25.3,"feh":-0.29,"age_gyr":11.6,"alpha_tot":-0.99,"bh_dick":null,"bh_weath":0.706,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_5946","R_mean":2.825,"R_Per":0.49,"R_Apo":5.16,"R_GC":5.2,"ecc":0.82655,"m5":1.12,"mini5":12.58925,"mu":0.08896,"M_L_V":1.9,"rc":0.31,"rh_m":2.84,"rJ_mean":38.99009,"fill":0.07284,"core":0.10915,"rho_h":588.84366,"trh":0.46774,"n_relax":25.65555,"T_Diss":2.5,"sig0":6.2,"vesc":24.9,"feh":-1.29,"age_gyr":12.0,"alpha_tot":-0.64,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_5986","R_mean":2.795,"R_Per":0.56,"R_Apo":5.03,"R_GC":4.85,"ecc":0.79964,"m5":2.99,"mini5":12.58925,"mu":0.2375,"M_L_V":1.7,"rc":0.53,"rh_m":4.52,"rJ_mean":53.91401,"fill":0.08384,"core":0.11726,"rho_h":389.04514,"trh":1.8197,"n_relax":6.86926,"T_Diss":9.4,"sig0":8.1,"vesc":32.3,"feh":-1.63,"age_gyr":12.5,"alpha_tot":-0.59,"bh_dick":0.02676,"bh_weath":0.613,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6093","R_mean":2.465,"R_Per":0.86,"R_Apo":4.07,"R_GC":3.95,"ecc":0.65112,"m5":3.19,"mini5":11.22018,"mu":0.28431,"M_L_V":1.96,"rc":0.26,"rh_m":2.84,"rJ_mean":53.12898,"fill":0.05345,"core":0.09155,"rho_h":1659.58691,"trh":0.81283,"n_relax":15.99349,"T_Diss":13.7,"sig0":10.9,"vesc":45.0,"feh":-1.75,"age_gyr":13.0,"alpha_tot":-0.45,"bh_dick":0.56426,"bh_weath":0.143,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6101","R_mean":22.935,"R_Per":10.18,"R_Apo":35.69,"R_GC":10.36,"ecc":0.55614,"m5":2.12,"mini5":4.36516,"mu":0.48566,"M_L_V":3.06,"rc":6.06,"rh_m":13.35,"rJ_mean":178.47489,"fill":0.0748,"core":0.45393,"rho_h":10.71519,"trh":9.12011,"n_relax":1.38156,"T_Diss":104.7,"sig0":3.7,"vesc":13.2,"feh":-1.98,"age_gyr":12.6,"alpha_tot":-0.9,"bh_dick":null,"bh_weath":2.402,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6121","R_mean":3.56,"R_Per":0.64,"R_Apo":6.48,"R_GC":6.45,"ecc":0.82022,"m5":0.888,"mini5":8.91251,"mu":0.09964,"M_L_V":1.62,"rc":0.39,"rh_m":3.81,"rJ_mean":39.05143,"fill":0.09756,"core":0.10236,"rho_h":194.98446,"trh":0.75858,"n_relax":15.81908,"T_Diss":2.7,"sig0":4.8,"vesc":19.5,"feh":-1.18,"age_gyr":12.0,"alpha_tot":-0.34,"bh_dick":0.09009,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6139","R_mean":2.455,"R_Per":1.32,"R_Apo":3.59,"R_GC":3.51,"ecc":0.46232,"m5":3.2,"mini5":10.47129,"mu":0.3056,"M_L_V":1.71,"rc":0.32,"rh_m":2.54,"rJ_mean":53.1243,"fill":0.04781,"core":0.12598,"rho_h":2344.22882,"trh":0.60256,"n_relax":null,"T_Diss":15.6,"sig0":11.1,"vesc":45.2,"feh":-1.65,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6144","R_mean":2.51,"R_Per":1.9,"R_Apo":3.12,"R_GC":2.5,"ecc":0.24303,"m5":0.853,"mini5":5.24807,"mu":0.16254,"M_L_V":2.68,"rc":0.97,"rh_m":5.07,"rJ_mean":34.4018,"fill":0.14738,"core":0.19132,"rho_h":79.43282,"trh":1.14815,"n_relax":11.49672,"T_Diss":5.6,"sig0":3.9,"vesc":15.4,"feh":-1.82,"age_gyr":13.2,"alpha_tot":0.07,"bh_dick":null,"bh_weath":0.659,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6171","R_mean":2.355,"R_Per":1.02,"R_Apo":3.69,"R_GC":3.56,"ecc":0.56688,"m5":0.699,"mini5":5.62341,"mu":0.1243,"M_L_V":1.81,"rc":0.56,"rh_m":3.77,"rJ_mean":31.62862,"fill":0.1192,"core":0.14854,"rho_h":154.88166,"trh":0.63096,"n_relax":21.23757,"T_Diss":3.9,"sig0":4.2,"vesc":16.6,"feh":-1.03,"age_gyr":13.4,"alpha_tot":-0.29,"bh_dick":0.05722,"bh_weath":0.589,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6205","R_mean":5.115,"R_Per":1.51,"R_Apo":8.72,"R_GC":8.64,"ecc":0.70479,"m5":4.86,"mini5":12.58925,"mu":0.38604,"M_L_V":2.06,"rc":1.65,"rh_m":5.22,"rJ_mean":81.44381,"fill":0.06409,"core":0.31609,"rho_h":407.38028,"trh":2.95121,"n_relax":4.26944,"T_Diss":29.7,"sig0":8.9,"vesc":33.2,"feh":-1.58,"age_gyr":12.6,"alpha_tot":-0.94,"bh_dick":0.37037,"bh_weath":0.615,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6218","R_mean":3.43,"R_Per":2.15,"R_Apo":4.71,"R_GC":4.57,"ecc":0.37318,"m5":1.01,"mini5":4.46684,"mu":0.22611,"M_L_V":1.81,"rc":1.15,"rh_m":3.85,"rJ_mean":40.19576,"fill":0.09578,"core":0.2987,"rho_h":213.79621,"trh":0.72444,"n_relax":18.35911,"T_Diss":9.3,"sig0":4.8,"vesc":17.9,"feh":-1.33,"age_gyr":13.3,"alpha_tot":-0.31,"bh_dick":0.13861,"bh_weath":0.588,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6229","R_mean":15.735,"R_Per":1.13,"R_Apo":30.34,"R_GC":29.45,"ecc":0.92819,"m5":2.6,"mini5":8.51138,"mu":0.30547,"M_L_V":1.76,"rc":1.15,"rh_m":4.89,"rJ_mean":144.20927,"fill":0.03391,"core":0.23517,"rho_h":263.0268,"trh":1.99526,"n_relax":null,"T_Diss":16.1,"sig0":6.9,"vesc":26.8,"feh":-1.47,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6235","R_mean":5.49,"R_Per":3.49,"R_Apo":7.49,"R_GC":4.42,"ecc":0.3643,"m5":0.971,"mini5":2.81838,"mu":0.34452,"M_L_V":2.33,"rc":1.24,"rh_m":5.06,"rJ_mean":49.5369,"fill":0.10215,"core":0.24506,"rho_h":89.12509,"trh":1.31826,"n_relax":null,"T_Diss":16.1,"sig0":4.1,"vesc":15.0,"feh":-1.28,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6254","R_mean":3.255,"R_Per":1.92,"R_Apo":4.59,"R_GC":4.35,"ecc":0.41014,"m5":1.92,"mini5":6.45654,"mu":0.29737,"M_L_V":1.74,"rc":0.67,"rh_m":4.91,"rJ_mean":48.86544,"fill":0.10048,"core":0.13646,"rho_h":194.98446,"trh":1.77828,"n_relax":6.80433,"T_Diss":14.6,"sig0":6.2,"vesc":24.5,"feh":-1.57,"age_gyr":12.1,"alpha_tot":-0.6,"bh_dick":0.10417,"bh_weath":0.338,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6256","R_mean":1.795,"R_Per":1.42,"R_Apo":2.17,"R_GC":1.94,"ecc":0.20891,"m5":1.13,"mini5":6.76083,"mu":0.16714,"M_L_V":1.9,"rc":0.07,"rh_m":4.26,"rJ_mean":34.393,"fill":0.12386,"core":0.01643,"rho_h":173.78008,"trh":1.07152,"n_relax":null,"T_Diss":5.7,"sig0":5.5,"vesc":21.7,"feh":-1.02,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6266","R_mean":1.875,"R_Per":1.07,"R_Apo":2.68,"R_GC":2.46,"ecc":0.42933,"m5":5.52,"mini5":15.84893,"mu":0.34829,"M_L_V":2.04,"rc":0.26,"rh_m":2.62,"rJ_mean":59.11434,"fill":0.04432,"core":0.09924,"rho_h":3715.35229,"trh":0.93325,"n_relax":13.17969,"T_Diss":20.9,"sig0":14.8,"vesc":61.2,"feh":-1.18,"age_gyr":12.3,"alpha_tot":-1.14,"bh_dick":0.19203,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6273","R_mean":2.255,"R_Per":1.21,"R_Apo":3.3,"R_GC":1.43,"ecc":0.46341,"m5":7.57,"mini5":20.89296,"mu":0.36232,"M_L_V":2.44,"rc":1.09,"rh_m":4.87,"rJ_mean":69.15019,"fill":0.07043,"core":0.22382,"rho_h":776.24712,"trh":3.23594,"n_relax":3.83197,"T_Diss":24.6,"sig0":11.8,"vesc":46.5,"feh":-1.76,"age_gyr":12.4,"alpha_tot":-1.33,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6284","R_mean":3.745,"R_Per":1.0,"R_Apo":6.49,"R_GC":6.32,"ecc":0.73298,"m5":1.89,"mini5":8.12831,"mu":0.23252,"M_L_V":1.74,"rc":0.23,"rh_m":4.03,"rJ_mean":51.24938,"fill":0.07864,"core":0.05707,"rho_h":338.84416,"trh":1.09648,"n_relax":10.76173,"T_Diss":8.5,"sig0":7.3,"vesc":30.0,"feh":-1.31,"age_gyr":11.8,"alpha_tot":-0.05,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6287","R_mean":2.545,"R_Per":0.89,"R_Apo":4.2,"R_GC":1.57,"ecc":0.65029,"m5":1.32,"mini5":9.77237,"mu":0.13507,"M_L_V":2.57,"rc":0.33,"rh_m":2.72,"rJ_mean":39.94695,"fill":0.06809,"core":0.12132,"rho_h":794.32823,"trh":0.47863,"n_relax":29.04122,"T_Diss":4.6,"sig0":6.9,"vesc":27.7,"feh":-2.12,"age_gyr":13.9,"alpha_tot":-0.57,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6293","R_mean":1.585,"R_Per":0.45,"R_Apo":2.72,"R_GC":1.6,"ecc":0.71609,"m5":1.74,"mini5":11.48154,"mu":0.15155,"M_L_V":2.16,"rc":0.17,"rh_m":3.25,"rJ_mean":38.18104,"fill":0.08512,"core":0.05231,"rho_h":616.595,"trh":0.75858,"n_relax":16.87369,"T_Diss":5.0,"sig0":7.5,"vesc":30.3,"feh":-2.01,"age_gyr":12.8,"alpha_tot":-0.5,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6304","R_mean":2.11,"R_Per":1.54,"R_Apo":2.68,"R_GC":2.19,"ecc":0.27014,"m5":1.52,"mini5":6.76083,"mu":0.22482,"M_L_V":1.89,"rc":0.54,"rh_m":4.52,"rJ_mean":39.76197,"fill":0.11368,"core":0.11947,"rho_h":194.98446,"trh":1.41254,"n_relax":8.49535,"T_Diss":8.4,"sig0":5.7,"vesc":23.0,"feh":-0.37,"age_gyr":12.0,"alpha_tot":-0.4,"bh_dick":null,"bh_weath":0.262,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6316","R_mean":2.39,"R_Per":0.89,"R_Apo":3.89,"R_GC":3.16,"ecc":0.62762,"m5":3.72,"mini5":13.48963,"mu":0.27577,"M_L_V":3.03,"rc":0.66,"rh_m":6.03,"rJ_mean":55.44534,"fill":0.10876,"core":0.10945,"rho_h":204.17379,"trh":2.88403,"n_relax":null,"T_Diss":13.8,"sig0":7.9,"vesc":32.1,"feh":-0.45,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6325","R_mean":1.175,"R_Per":1.05,"R_Apo":1.3,"R_GC":1.28,"ecc":0.10638,"m5":0.632,"mini5":8.51138,"mu":0.07425,"M_L_V":2.25,"rc":0.13,"rh_m":2.45,"rJ_mean":24.29579,"fill":0.10084,"core":0.05306,"rho_h":512.86138,"trh":0.26915,"n_relax":null,"T_Diss":2.0,"sig0":5.2,"vesc":20.9,"feh":-1.25,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6333","R_mean":3.685,"R_Per":1.22,"R_Apo":6.15,"R_GC":1.73,"ecc":0.66893,"m5":3.01,"mini5":10.0,"mu":0.301,"M_L_V":1.99,"rc":0.72,"rh_m":3.91,"rJ_mean":59.46081,"fill":0.06576,"core":0.18414,"rho_h":602.55959,"trh":1.31826,"n_relax":9.55808,"T_Diss":15.6,"sig0":8.5,"vesc":33.2,"feh":-1.79,"age_gyr":12.6,"alpha_tot":-0.39,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6341","R_mean":5.83,"R_Per":1.06,"R_Apo":10.6,"R_GC":9.85,"ecc":0.81818,"m5":2.7,"mini5":10.0,"mu":0.27,"M_L_V":1.66,"rc":0.39,"rh_m":3.44,"rJ_mean":72.15879,"fill":0.04767,"core":0.11337,"rho_h":794.32823,"trh":1.14815,"n_relax":11.32253,"T_Diss":12.8,"sig0":9.4,"vesc":39.3,"feh":-2.35,"age_gyr":13.0,"alpha_tot":-0.83,"bh_dick":0.22222,"bh_weath":0.161,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6342","R_mean":1.25,"R_Per":0.84,"R_Apo":1.66,"R_GC":1.54,"ecc":0.328,"m5":0.54,"mini5":7.58578,"mu":0.07119,"M_L_V":2.34,"rc":0.46,"rh_m":2.66,"rJ_mean":23.6625,"fill":0.11241,"core":0.17293,"rho_h":346.73685,"trh":0.27542,"n_relax":45.38476,"T_Diss":1.9,"sig0":4.3,"vesc":17.0,"feh":-0.49,"age_gyr":12.5,"alpha_tot":0.65,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6352","R_mean":3.515,"R_Per":3.09,"R_Apo":3.94,"R_GC":3.51,"ecc":0.12091,"m5":0.584,"mini5":2.95121,"mu":0.19788,"M_L_V":1.99,"rc":0.72,"rh_m":4.69,"rJ_mean":33.79551,"fill":0.13878,"core":0.15352,"rho_h":67.6083,"trh":0.89125,"n_relax":13.23982,"T_Diss":6.7,"sig0":3.4,"vesc":13.4,"feh":-0.62,"age_gyr":11.8,"alpha_tot":-0.37,"bh_dick":0.0976,"bh_weath":0.318,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6355","R_mean":1.14,"R_Per":0.79,"R_Apo":1.49,"R_GC":0.93,"ecc":0.30702,"m5":0.965,"mini5":12.30269,"mu":0.07844,"M_L_V":1.56,"rc":0.19,"rh_m":3.25,"rJ_mean":27.61168,"fill":0.1177,"core":0.05846,"rho_h":338.84416,"trh":0.54954,"n_relax":24.02005,"T_Diss":2.2,"sig0":5.6,"vesc":22.2,"feh":-1.33,"age_gyr":13.2,"alpha_tot":-0.5,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6356","R_mean":6.23,"R_Per":3.54,"R_Apo":8.92,"R_GC":7.86,"ecc":0.43178,"m5":6.27,"mini5":13.48963,"mu":0.4648,"M_L_V":2.87,"rc":1.52,"rh_m":7.52,"rJ_mean":99.50965,"fill":0.07557,"core":0.20213,"rho_h":186.20871,"trh":6.0256,"n_relax":null,"T_Diss":73.9,"sig0":8.6,"vesc":33.5,"feh":-0.4,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6362","R_mean":3.94,"R_Per":2.64,"R_Apo":5.24,"R_GC":5.2,"ecc":0.32995,"m5":1.18,"mini5":4.2658,"mu":0.27662,"M_L_V":1.74,"rc":2.69,"rh_m":7.33,"rJ_mean":44.74033,"fill":0.16383,"core":0.36698,"rho_h":35.48134,"trh":2.51189,"n_relax":5.05596,"T_Diss":12.9,"sig0":3.7,"vesc":13.5,"feh":-1.07,"age_gyr":12.7,"alpha_tot":-0.49,"bh_dick":0.02542,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6366","R_mean":3.965,"R_Per":2.22,"R_Apo":5.71,"R_GC":5.23,"ecc":0.4401,"m5":0.463,"mini5":2.81838,"mu":0.16428,"M_L_V":2.1,"rc":2.33,"rh_m":6.44,"rJ_mean":32.84333,"fill":0.19608,"core":0.3618,"rho_h":20.89296,"trh":1.38038,"n_relax":8.4759,"T_Diss":5.0,"sig0":2.5,"vesc":9.2,"feh":-0.59,"age_gyr":11.7,"alpha_tot":-0.32,"bh_dick":0.0432,"bh_weath":0.267,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6380","R_mean":1.195,"R_Per":0.29,"R_Apo":2.1,"R_GC":2.15,"ecc":0.75732,"m5":3.18,"mini5":23.98833,"mu":0.13256,"M_L_V":2.76,"rc":0.83,"rh_m":4.21,"rJ_mean":41.93423,"fill":0.1004,"core":0.19715,"rho_h":512.86138,"trh":1.41254,"n_relax":null,"T_Diss":4.1,"sig0":8.2,"vesc":32.3,"feh":-0.75,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6388","R_mean":2.595,"R_Per":1.15,"R_Apo":4.04,"R_GC":3.99,"ecc":0.55684,"m5":13.2,"mini5":29.51209,"mu":0.44727,"M_L_V":2.31,"rc":0.33,"rh_m":5.63,"rJ_mean":86.5403,"fill":0.06506,"core":0.05861,"rho_h":870.96359,"trh":4.7863,"n_relax":2.27733,"T_Diss":48.8,"sig0":16.8,"vesc":63.7,"feh":-0.45,"age_gyr":10.9,"alpha_tot":-1.01,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6397","R_mean":4.455,"R_Per":2.61,"R_Apo":6.3,"R_GC":6.01,"ecc":0.41414,"m5":0.901,"mini5":3.71535,"mu":0.24251,"M_L_V":1.55,"rc":0.23,"rh_m":3.17,"rJ_mean":43.25083,"fill":0.07329,"core":0.07256,"rho_h":338.84416,"trh":0.51286,"n_relax":25.93293,"T_Diss":10.7,"sig0":5.6,"vesc":23.4,"feh":-1.99,"age_gyr":13.3,"alpha_tot":-0.32,"bh_dick":0.02331,"bh_weath":0.081,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6401","R_mean":1.27,"R_Per":0.45,"R_Apo":2.09,"R_GC":1.03,"ecc":0.64567,"m5":1.2,"mini5":14.12538,"mu":0.08495,"M_L_V":1.81,"rc":0.41,"rh_m":3.17,"rJ_mean":31.07938,"fill":0.102,"core":0.12934,"rho_h":446.68359,"trh":0.60256,"n_relax":21.90655,"T_Diss":2.6,"sig0":6.0,"vesc":24.0,"feh":-1.01,"age_gyr":13.2,"alpha_tot":-0.37,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6402","R_mean":2.41,"R_Per":0.54,"R_Apo":4.28,"R_GC":3.97,"ecc":0.77593,"m5":5.82,"mini5":17.37801,"mu":0.33491,"M_L_V":2.08,"rc":1.85,"rh_m":5.0,"rJ_mean":64.51448,"fill":0.0775,"core":0.37,"rho_h":562.34133,"trh":2.69153,"n_relax":4.45842,"T_Diss":18.5,"sig0":10.0,"vesc":35.9,"feh":-1.28,"age_gyr":12.0,"alpha_tot":-0.81,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6426","R_mean":10.25,"R_Per":3.59,"R_Apo":16.91,"R_GC":14.45,"ecc":0.64976,"m5":0.723,"mini5":2.45471,"mu":0.29454,"M_L_V":2.01,"rc":2.73,"rh_m":8.03,"rJ_mean":68.30553,"fill":0.11756,"core":0.33998,"rho_h":16.59587,"trh":2.5704,"n_relax":5.09649,"T_Diss":15.5,"sig0":2.9,"vesc":11.0,"feh":-2.36,"age_gyr":13.1,"alpha_tot":-1.07,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6440","R_mean":0.74,"R_Per":0.21,"R_Apo":1.27,"R_GC":1.23,"ecc":0.71622,"m5":5.51,"mini5":35.48134,"mu":0.15529,"M_L_V":1.75,"rc":0.31,"rh_m":2.64,"rJ_mean":39.93479,"fill":0.06611,"core":0.11742,"rho_h":3630.78055,"trh":0.89125,"n_relax":null,"T_Diss":5.2,"sig0":14.3,"vesc":56.7,"feh":-0.36,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6441","R_mean":3.16,"R_Per":1.62,"R_Apo":4.7,"R_GC":4.78,"ecc":0.48734,"m5":13.7,"mini5":30.90295,"mu":0.44332,"M_L_V":1.84,"rc":0.58,"rh_m":4.27,"rJ_mean":93.12174,"fill":0.04585,"core":0.13583,"rho_h":2089.29613,"trh":3.0903,"n_relax":null,"T_Diss":58.5,"sig0":17.6,"vesc":70.4,"feh":-0.46,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6453","R_mean":1.505,"R_Per":0.46,"R_Apo":2.55,"R_GC":2.1,"ecc":0.69435,"m5":1.67,"mini5":13.80384,"mu":0.12098,"M_L_V":1.48,"rc":0.09,"rh_m":3.78,"rJ_mean":37.00016,"fill":0.10216,"core":0.02381,"rho_h":371.53523,"trh":0.95499,"n_relax":null,"T_Diss":3.8,"sig0":7.2,"vesc":29.0,"feh":-1.5,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6496","R_mean":3.59,"R_Per":2.61,"R_Apo":4.57,"R_GC":2.81,"ecc":0.27298,"m5":0.744,"mini5":3.23594,"mu":0.22992,"M_L_V":1.76,"rc":2.57,"rh_m":7.04,"rJ_mean":36.93451,"fill":0.19061,"core":0.36506,"rho_h":25.70396,"trh":1.8197,"n_relax":6.26477,"T_Diss":8.1,"sig0":3.0,"vesc":10.9,"feh":-0.44,"age_gyr":11.4,"alpha_tot":-0.25,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6517","R_mean":1.9,"R_Per":0.43,"R_Apo":3.37,"R_GC":3.24,"ecc":0.77368,"m5":2.36,"mini5":12.8825,"mu":0.18319,"M_L_V":2.84,"rc":0.16,"rh_m":2.97,"rJ_mean":44.70465,"fill":0.06644,"core":0.05387,"rho_h":1071.51931,"trh":0.83176,"n_relax":null,"T_Diss":6.1,"sig0":9.4,"vesc":39.8,"feh":-1.23,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6522","R_mean":0.87,"R_Per":0.44,"R_Apo":1.3,"R_GC":1.04,"ecc":0.49425,"m5":2.3,"mini5":14.12538,"mu":0.16283,"M_L_V":2.65,"rc":0.44,"rh_m":3.32,"rJ_mean":32.44978,"fill":0.10231,"core":0.13253,"rho_h":758.57758,"trh":0.81283,"n_relax":null,"T_Diss":5.5,"sig0":8.2,"vesc":33.0,"feh":-1.34,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6528","R_mean":0.66,"R_Per":0.43,"R_Apo":0.89,"R_GC":0.7,"ecc":0.34848,"m5":0.866,"mini5":11.74898,"mu":0.07371,"M_L_V":2.73,"rc":0.26,"rh_m":4.97,"rJ_mean":20.27029,"fill":0.24519,"core":0.05231,"rho_h":87.09636,"trh":1.0,"n_relax":null,"T_Diss":1.7,"sig0":4.5,"vesc":19.0,"feh":-0.11,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6535","R_mean":2.745,"R_Per":0.97,"R_Apo":4.52,"R_GC":4.04,"ecc":0.64663,"m5":0.199,"mini5":5.01187,"mu":0.03971,"M_L_V":2.4,"rc":0.28,"rh_m":3.38,"rJ_mean":21.73119,"fill":0.15554,"core":0.08284,"rho_h":61.6595,"trh":0.26303,"n_relax":47.90386,"T_Diss":1.0,"sig0":2.5,"vesc":10.4,"feh":-1.79,"age_gyr":12.6,"alpha_tot":1.13,"bh_dick":null,"bh_weath":0.122,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6539","R_mean":2.755,"R_Per":2.11,"R_Apo":3.4,"R_GC":3.09,"ecc":0.23412,"m5":2.17,"mini5":7.07946,"mu":0.30652,"M_L_V":1.99,"rc":1.32,"rh_m":5.28,"rJ_mean":48.24165,"fill":0.10945,"core":0.25,"rho_h":177.82794,"trh":1.90546,"n_relax":null,"T_Diss":15.5,"sig0":6.0,"vesc":22.9,"feh":-0.63,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6540","R_mean":1.705,"R_Per":1.07,"R_Apo":2.34,"R_GC":2.34,"ecc":0.37243,"m5":0.515,"mini5":5.62341,"mu":0.09158,"M_L_V":2.08,"rc":0.13,"rh_m":4.33,"rJ_mean":26.053,"fill":0.1662,"core":0.03002,"rho_h":75.85776,"trh":0.75858,"n_relax":null,"T_Diss":2.4,"sig0":3.7,"vesc":15.6,"feh":-1.35,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6541","R_mean":2.565,"R_Per":1.55,"R_Apo":3.58,"R_GC":2.19,"ecc":0.39571,"m5":2.51,"mini5":8.70964,"mu":0.28819,"M_L_V":1.5,"rc":0.22,"rh_m":3.67,"rJ_mean":49.5998,"fill":0.07399,"core":0.05995,"rho_h":616.595,"trh":1.14815,"n_relax":11.23543,"T_Diss":14.3,"sig0":9.3,"vesc":39.0,"feh":-1.82,"age_gyr":12.9,"alpha_tot":-0.75,"bh_dick":0.05179,"bh_weath":0.155,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6544","R_mean":3.07,"R_Per":0.59,"R_Apo":5.55,"R_GC":5.62,"ecc":0.80782,"m5":0.863,"mini5":8.91251,"mu":0.09683,"M_L_V":2.43,"rc":0.13,"rh_m":2.23,"rJ_mean":36.69682,"fill":0.06077,"core":0.0583,"rho_h":933.2543,"trh":0.25119,"n_relax":44.1899,"T_Diss":2.4,"sig0":6.3,"vesc":27.7,"feh":-1.47,"age_gyr":11.1,"alpha_tot":-0.49,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6553","R_mean":3.225,"R_Per":2.83,"R_Apo":3.62,"R_GC":2.93,"ecc":0.12248,"m5":3.38,"mini5":9.12011,"mu":0.37061,"M_L_V":3.81,"rc":0.92,"rh_m":4.82,"rJ_mean":58.81334,"fill":0.08195,"core":0.19087,"rho_h":363.07805,"trh":2.0893,"n_relax":null,"T_Diss":26.0,"sig0":8.0,"vesc":30.9,"feh":-0.18,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6558","R_mean":0.81,"R_Per":0.55,"R_Apo":1.07,"R_GC":0.93,"ecc":0.32099,"m5":0.313,"mini5":19.95262,"mu":0.01569,"M_L_V":1.26,"rc":0.18,"rh_m":1.93,"rJ_mean":16.09388,"fill":0.11992,"core":0.09326,"rho_h":512.86138,"trh":0.12023,"n_relax":102.30694,"T_Diss":0.4,"sig0":4.1,"vesc":16.9,"feh":-1.37,"age_gyr":12.3,"alpha_tot":1.53,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6569","R_mean":2.2,"R_Per":1.69,"R_Apo":2.71,"R_GC":2.59,"ecc":0.23182,"m5":2.08,"mini5":7.94328,"mu":0.26186,"M_L_V":1.98,"rc":0.67,"rh_m":3.35,"rJ_mean":44.65305,"fill":0.07502,"core":0.2,"rho_h":660.69345,"trh":0.81283,"n_relax":null,"T_Diss":12.0,"sig0":7.4,"vesc":29.0,"feh":-0.76,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6584","R_mean":10.99,"R_Per":2.26,"R_Apo":19.72,"R_GC":6.99,"ecc":0.79436,"m5":1.3,"mini5":4.0738,"mu":0.31911,"M_L_V":1.71,"rc":1.17,"rh_m":5.56,"rJ_mean":87.45602,"fill":0.06357,"core":0.21043,"rho_h":91.20108,"trh":1.8197,"n_relax":6.59449,"T_Diss":16.6,"sig0":4.6,"vesc":17.7,"feh":-1.5,"age_gyr":12.0,"alpha_tot":-0.8,"bh_dick":null,"bh_weath":0.255,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6624","R_mean":0.835,"R_Per":0.31,"R_Apo":1.36,"R_GC":1.2,"ecc":0.62874,"m5":1.37,"mini5":13.80384,"mu":0.09925,"M_L_V":1.84,"rc":0.32,"rh_m":3.2,"rJ_mean":26.74012,"fill":0.11967,"core":0.1,"rho_h":501.18723,"trh":0.52481,"n_relax":22.67498,"T_Diss":2.6,"sig0":6.8,"vesc":27.3,"feh":-0.42,"age_gyr":11.9,"alpha_tot":0.66,"bh_dick":0.35766,"bh_weath":0.008,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6626","R_mean":1.785,"R_Per":0.58,"R_Apo":2.99,"R_GC":3.02,"ecc":0.67507,"m5":2.83,"mini5":14.4544,"mu":0.19579,"M_L_V":2.02,"rc":0.31,"rh_m":2.25,"rJ_mean":46.62746,"fill":0.04825,"core":0.13778,"rho_h":2951.20923,"trh":0.47863,"n_relax":26.53406,"T_Diss":7.0,"sig0":10.9,"vesc":43.5,"feh":-1.46,"age_gyr":12.7,"alpha_tot":-0.18,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6637","R_mean":1.22,"R_Per":0.39,"R_Apo":2.05,"R_GC":1.71,"ecc":0.68033,"m5":1.47,"mini5":9.77237,"mu":0.15042,"M_L_V":1.63,"rc":0.61,"rh_m":3.23,"rJ_mean":32.70835,"fill":0.09875,"core":0.18885,"rho_h":524.80746,"trh":0.64565,"n_relax":18.27604,"T_Diss":4.4,"sig0":6.4,"vesc":25.3,"feh":-0.59,"age_gyr":11.8,"alpha_tot":0.1,"bh_dick":null,"bh_weath":0.577,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6638","R_mean":1.31,"R_Per":0.3,"R_Apo":2.32,"R_GC":2.3,"ecc":0.77099,"m5":1.26,"mini5":18.19701,"mu":0.06924,"M_L_V":1.58,"rc":0.48,"rh_m":2.34,"rJ_mean":31.98415,"fill":0.07316,"core":0.20513,"rho_h":1174.89755,"trh":0.32359,"n_relax":37.08355,"T_Diss":1.8,"sig0":7.0,"vesc":27.0,"feh":-0.99,"age_gyr":12.0,"alpha_tot":0.71,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6642","R_mean":1.05,"R_Per":0.28,"R_Apo":1.82,"R_GC":1.66,"ecc":0.73333,"m5":0.398,"mini5":21.87762,"mu":0.01819,"M_L_V":1.41,"rc":0.15,"rh_m":1.7,"rJ_mean":19.80534,"fill":0.08584,"core":0.08824,"rho_h":977.23722,"trh":0.10715,"n_relax":118.5233,"T_Diss":0.4,"sig0":5.1,"vesc":20.5,"feh":-1.19,"age_gyr":12.7,"alpha_tot":1.0,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6652","R_mean":1.73,"R_Per":0.34,"R_Apo":3.12,"R_GC":2.18,"ecc":0.80347,"m5":0.416,"mini5":7.76247,"mu":0.05359,"M_L_V":1.55,"rc":0.18,"rh_m":1.89,"rJ_mean":24.37375,"fill":0.07754,"core":0.09524,"rho_h":741.31024,"trh":0.13183,"n_relax":90.27073,"T_Diss":1.3,"sig0":4.8,"vesc":19.6,"feh":-0.76,"age_gyr":11.9,"alpha_tot":0.84,"bh_dick":null,"bh_weath":0.112,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6656","R_mean":6.275,"R_Per":2.96,"R_Apo":9.59,"R_GC":5.0,"ecc":0.52829,"m5":4.47,"mini5":10.23293,"mu":0.43683,"M_L_V":1.93,"rc":0.98,"rh_m":5.08,"rJ_mean":89.2956,"fill":0.05689,"core":0.19291,"rho_h":407.38028,"trh":2.88403,"n_relax":4.43823,"T_Diss":49.3,"sig0":9.3,"vesc":37.9,"feh":-1.7,"age_gyr":12.8,"alpha_tot":-0.9,"bh_dick":null,"bh_weath":0.303,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6681","R_mean":2.915,"R_Per":0.84,"R_Apo":4.99,"R_GC":2.29,"ecc":0.71184,"m5":1.03,"mini5":7.94328,"mu":0.12967,"M_L_V":1.65,"rc":0.07,"rh_m":2.96,"rJ_mean":38.28478,"fill":0.07732,"core":0.02365,"rho_h":478.63009,"trh":0.45709,"n_relax":28.4409,"T_Diss":4.0,"sig0":6.5,"vesc":27.0,"feh":-1.62,"age_gyr":13.0,"alpha_tot":-0.17,"bh_dick":0.0534,"bh_weath":0.256,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6712","R_mean":2.625,"R_Per":0.44,"R_Apo":4.81,"R_GC":3.55,"ecc":0.83238,"m5":0.974,"mini5":11.48154,"mu":0.08483,"M_L_V":1.6,"rc":0.7,"rh_m":3.54,"rJ_mean":36.41763,"fill":0.09721,"core":0.19774,"rho_h":263.0268,"trh":0.66069,"n_relax":16.95189,"T_Diss":2.2,"sig0":5.0,"vesc":19.6,"feh":-1.02,"age_gyr":11.2,"alpha_tot":-0.24,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6715","R_mean":30.715,"R_Per":14.69,"R_Apo":46.74,"R_GC":18.51,"ecc":0.52173,"m5":18.1,"mini5":33.88442,"mu":0.53417,"M_L_V":2.14,"rc":0.69,"rh_m":5.66,"rJ_mean":452.50873,"fill":0.01251,"core":0.12191,"rho_h":1174.89755,"trh":5.88844,"n_relax":2.03789,"T_Diss":765.2,"sig0":19.1,"vesc":78.7,"feh":-1.44,"age_gyr":12.0,"alpha_tot":-1.43,"bh_dick":null,"bh_weath":0.117,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6717","R_mean":1.64,"R_Per":0.74,"R_Apo":2.54,"R_GC":2.38,"ecc":0.54878,"m5":0.284,"mini5":5.7544,"mu":0.04935,"M_L_V":1.23,"rc":0.22,"rh_m":3.27,"rJ_mean":21.10156,"fill":0.15496,"core":0.06728,"rho_h":97.72372,"trh":0.302,"n_relax":42.38478,"T_Diss":1.3,"sig0":3.1,"vesc":13.0,"feh":-1.26,"age_gyr":12.8,"alpha_tot":1.47,"bh_dick":null,"bh_weath":0.106,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6723","R_mean":2.445,"R_Per":2.07,"R_Apo":2.82,"R_GC":2.47,"ecc":0.15337,"m5":2.0,"mini5":7.94328,"mu":0.25179,"M_L_V":2.28,"rc":1.28,"rh_m":5.25,"rJ_mean":45.36915,"fill":0.11572,"core":0.24381,"rho_h":165.95869,"trh":1.8197,"n_relax":7.03412,"T_Diss":10.9,"sig0":5.8,"vesc":22.3,"feh":-1.1,"age_gyr":12.8,"alpha_tot":-0.33,"bh_dick":0.045,"bh_weath":0.792,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6749","R_mean":3.19,"R_Per":1.43,"R_Apo":4.95,"R_GC":4.94,"ecc":0.55172,"m5":5.83,"mini5":14.12538,"mu":0.41273,"M_L_V":3.85,"rc":1.62,"rh_m":7.13,"rJ_mean":70.26893,"fill":0.10147,"core":0.22721,"rho_h":204.17379,"trh":4.36516,"n_relax":null,"T_Diss":29.4,"sig0":8.3,"vesc":30.4,"feh":-1.6,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6752","R_mean":4.425,"R_Per":3.37,"R_Apo":5.48,"R_GC":5.3,"ecc":0.23842,"m5":2.71,"mini5":6.91831,"mu":0.39171,"M_L_V":2.29,"rc":0.43,"rh_m":4.8,"rJ_mean":62.22906,"fill":0.07713,"core":0.08958,"rho_h":295.12092,"trh":1.99526,"n_relax":6.4152,"T_Diss":30.3,"sig0":8.0,"vesc":33.4,"feh":-1.55,"age_gyr":12.8,"alpha_tot":-0.67,"bh_dick":0.33948,"bh_weath":0.107,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6760","R_mean":3.83,"R_Per":1.84,"R_Apo":5.82,"R_GC":5.17,"ecc":0.51958,"m5":2.79,"mini5":8.12831,"mu":0.34324,"M_L_V":1.86,"rc":1.12,"rh_m":5.59,"rJ_mean":58.89496,"fill":0.09491,"core":0.20036,"rho_h":199.52623,"trh":2.13796,"n_relax":null,"T_Diss":20.0,"sig0":6.7,"vesc":25.8,"feh":-0.4,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6779","R_mean":7.215,"R_Per":1.28,"R_Apo":13.15,"R_GC":9.91,"ecc":0.82259,"m5":1.58,"mini5":6.45654,"mu":0.24471,"M_L_V":1.48,"rc":0.75,"rh_m":4.31,"rJ_mean":69.11935,"fill":0.06236,"core":0.17401,"rho_h":234.42288,"trh":1.20226,"n_relax":10.97928,"T_Diss":10.6,"sig0":5.8,"vesc":22.8,"feh":-2.0,"age_gyr":13.2,"alpha_tot":-0.56,"bh_dick":0.48734,"bh_weath":0.38,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6809","R_mean":3.605,"R_Per":1.59,"R_Apo":5.62,"R_GC":4.01,"ecc":0.55895,"m5":2.0,"mini5":7.4131,"mu":0.26979,"M_L_V":2.13,"rc":2.64,"rh_m":6.9,"rJ_mean":51.43863,"fill":0.13414,"core":0.38261,"rho_h":72.4436,"trh":3.23594,"n_relax":4.11009,"T_Diss":12.5,"sig0":5.1,"vesc":19.5,"feh":-1.93,"age_gyr":13.3,"alpha_tot":-0.93,"bh_dick":0.045,"bh_weath":0.823,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6838","R_mean":5.965,"R_Per":4.81,"R_Apo":7.12,"R_GC":6.86,"ecc":0.19363,"m5":0.409,"mini5":1.69824,"mu":0.24084,"M_L_V":1.07,"rc":0.91,"rh_m":4.93,"rJ_mean":39.00046,"fill":0.12641,"core":0.18458,"rho_h":40.73803,"trh":0.85114,"n_relax":13.98128,"T_Diss":9.2,"sig0":2.7,"vesc":10.9,"feh":-0.82,"age_gyr":11.9,"alpha_tot":-0.17,"bh_dick":null,"bh_weath":0.74,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6864","R_mean":8.9,"R_Per":1.22,"R_Apo":16.58,"R_GC":14.61,"ecc":0.86292,"m5":3.82,"mini5":10.23293,"mu":0.3733,"M_L_V":1.65,"rc":0.58,"rh_m":3.42,"rJ_mean":107.34952,"fill":0.03186,"core":0.16959,"rho_h":1148.15362,"trh":1.1749,"n_relax":null,"T_Diss":22.2,"sig0":10.2,"vesc":38.1,"feh":-1.29,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"NGC_6934","R_mean":22.51,"R_Per":2.95,"R_Apo":42.07,"R_GC":12.83,"ecc":0.86895,"m5":1.52,"mini5":4.0738,"mu":0.37312,"M_L_V":1.7,"rc":0.61,"rh_m":4.77,"rJ_mean":157.54046,"fill":0.03028,"core":0.12788,"rho_h":165.95869,"trh":1.47911,"n_relax":8.113,"T_Diss":25.6,"sig0":5.6,"vesc":22.4,"feh":-1.56,"age_gyr":12.0,"alpha_tot":-1.15,"bh_dick":null,"bh_weath":0.199,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_6981","R_mean":11.36,"R_Per":0.59,"R_Apo":22.13,"R_GC":12.53,"ecc":0.94806,"m5":0.797,"mini5":6.0256,"mu":0.13227,"M_L_V":1.56,"rc":2.04,"rh_m":5.86,"rJ_mean":76.14851,"fill":0.07695,"core":0.34812,"rho_h":46.77351,"trh":1.34896,"n_relax":8.82159,"T_Diss":3.8,"sig0":3.4,"vesc":12.6,"feh":-1.48,"age_gyr":11.9,"alpha_tot":-0.68,"bh_dick":null,"bh_weath":0.908,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_7006","R_mean":26.42,"R_Per":2.31,"R_Apo":50.53,"R_GC":36.67,"ecc":0.91257,"m5":1.32,"mini5":3.80189,"mu":0.3472,"M_L_V":1.54,"rc":1.48,"rh_m":6.78,"rJ_mean":169.20067,"fill":0.04007,"core":0.21829,"rho_h":50.11872,"trh":2.51189,"n_relax":4.85691,"T_Diss":21.2,"sig0":4.2,"vesc":16.1,"feh":-1.46,"age_gyr":12.2,"alpha_tot":-1.26,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_7078","R_mean":6.905,"R_Per":3.51,"R_Apo":10.3,"R_GC":10.3,"ecc":0.49167,"m5":4.22,"mini5":9.54993,"mu":0.44189,"M_L_V":1.2,"rc":0.16,"rh_m":3.29,"rJ_mean":93.14554,"fill":0.03532,"core":0.04863,"rho_h":1412.53754,"trh":1.20226,"n_relax":10.81293,"T_Diss":55.8,"sig0":6.6,"vesc":52.8,"feh":-2.33,"age_gyr":13.0,"alpha_tot":-0.97,"bh_dick":0.52133,"bh_weath":0.126,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_7089","R_mean":9.835,"R_Per":0.87,"R_Apo":18.8,"R_GC":10.54,"ecc":0.91154,"m5":6.3,"mini5":16.2181,"mu":0.38845,"M_L_V":1.78,"rc":0.72,"rh_m":4.75,"rJ_mean":136.35682,"fill":0.03484,"core":0.15158,"rho_h":707.94578,"trh":2.75423,"n_relax":4.39324,"T_Diss":28.7,"sig0":11.2,"vesc":44.3,"feh":-1.66,"age_gyr":12.1,"alpha_tot":-0.87,"bh_dick":0.36508,"bh_weath":0.124,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_7099","R_mean":5.03,"R_Per":1.51,"R_Apo":8.55,"R_GC":7.36,"ecc":0.6998,"m5":1.27,"mini5":5.12861,"mu":0.24763,"M_L_V":1.69,"rc":0.24,"rh_m":4.43,"rJ_mean":51.59875,"fill":0.08585,"core":0.05418,"rho_h":173.78008,"trh":1.23027,"n_relax":10.64808,"T_Diss":10.5,"sig0":5.7,"vesc":24.1,"feh":-2.33,"age_gyr":13.1,"alpha_tot":-0.76,"bh_dick":0.04409,"bh_weath":0.098,"feh_source":"Baumgardt+23"},{"Cluster":"NGC_7492","R_mean":14.295,"R_Per":2.6,"R_Apo":25.99,"R_GC":23.57,"ecc":0.81812,"m5":0.269,"mini5":1.65959,"mu":0.16209,"M_L_V":1.38,"rc":4.51,"rh_m":10.22,"rJ_mean":62.98782,"fill":0.16225,"core":0.44129,"rho_h":3.01995,"trh":1.94984,"n_relax":null,"T_Diss":5.2,"sig0":1.5,"vesc":5.2,"feh":-1.78,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Pal_1","R_mean":16.86,"R_Per":14.76,"R_Apo":18.96,"R_GC":17.41,"ecc":0.12456,"m5":0.00808,"mini5":0.10233,"mu":0.07896,"M_L_V":1.88,"rc":0.35,"rh_m":3.25,"rJ_mean":22.16393,"fill":0.14663,"core":0.10769,"rho_h":2.81838,"trh":0.05495,"n_relax":138.29727,"T_Diss":1.3,"sig0":0.5,"vesc":1.9,"feh":-0.51,"age_gyr":7.6,"alpha_tot":-0.51,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Pal_10","R_mean":9.59,"R_Per":6.45,"R_Apo":12.73,"R_GC":7.6,"ecc":0.32742,"m5":0.887,"mini5":2.34423,"mu":0.37838,"M_L_V":1.03,"rc":2.13,"rh_m":6.76,"rJ_mean":69.64192,"fill":0.09707,"core":0.31509,"rho_h":34.67369,"trh":1.94984,"n_relax":null,"T_Diss":27.8,"sig0":3.3,"vesc":12.5,"feh":-0.1,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Pal_11","R_mean":6.625,"R_Per":4.53,"R_Apo":8.72,"R_GC":8.7,"ecc":0.31623,"m5":0.142,"mini5":1.0,"mu":0.142,"M_L_V":1.5,"rc":3.46,"rh_m":9.51,"rJ_mean":29.27234,"fill":0.32488,"core":0.36383,"rho_h":1.94984,"trh":1.58489,"n_relax":null,"T_Diss":3.9,"sig0":1.1,"vesc":4.2,"feh":-0.4,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Pal_12","R_mean":33.115,"R_Per":15.11,"R_Apo":51.12,"R_GC":15.28,"ecc":0.54371,"m5":0.0623,"mini5":0.2138,"mu":0.2914,"M_L_V":1.26,"rc":2.76,"rh_m":10.8,"rJ_mean":72.21169,"fill":0.14956,"core":0.25556,"rho_h":0.58884,"trh":1.38038,"n_relax":6.73725,"T_Diss":10.7,"sig0":0.7,"vesc":2.6,"feh":-0.81,"age_gyr":9.3,"alpha_tot":-0.61,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Pal_13","R_mean":32.465,"R_Per":6.84,"R_Apo":58.09,"R_GC":24.57,"ecc":0.78931,"m5":0.0274,"mini5":0.36308,"mu":0.07547,"M_L_V":1.76,"rc":0.54,"rh_m":15.91,"rJ_mean":54.12024,"fill":0.29398,"core":0.03394,"rho_h":0.08128,"trh":1.69824,"n_relax":7.8905,"T_Diss":2.1,"sig0":0.5,"vesc":2.0,"feh":-1.78,"age_gyr":13.4,"alpha_tot":0.29,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Pal_14","R_mean":51.215,"R_Per":3.0,"R_Apo":99.43,"R_GC":68.55,"ecc":0.94142,"m5":0.189,"mini5":1.41254,"mu":0.1338,"M_L_V":1.69,"rc":15.95,"rh_m":38.03,"rJ_mean":144.31049,"fill":0.26353,"core":0.41941,"rho_h":0.04266,"trh":15.48817,"n_relax":null,"T_Diss":4.9,"sig0":0.7,"vesc":2.3,"feh":-1.62,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Pal_15","R_mean":25.645,"R_Per":1.52,"R_Apo":49.77,"R_GC":37.28,"ecc":0.94073,"m5":0.522,"mini5":3.23594,"mu":0.16131,"M_L_V":3.6,"rc":14.91,"rh_m":27.1,"rJ_mean":121.49516,"fill":0.22305,"core":0.55018,"rho_h":0.31623,"trh":15.13561,"n_relax":0.83908,"T_Diss":6.2,"sig0":1.3,"vesc":4.3,"feh":-2.1,"age_gyr":12.7,"alpha_tot":-1.41,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Pal_2","R_mean":19.76,"R_Per":0.84,"R_Apo":38.68,"R_GC":34.19,"ecc":0.95749,"m5":2.33,"mini5":12.02264,"mu":0.1938,"M_L_V":1.34,"rc":1.71,"rh_m":7.76,"rJ_mean":164.8782,"fill":0.04707,"core":0.22036,"rho_h":58.88437,"trh":4.2658,"n_relax":null,"T_Diss":10.0,"sig0":5.4,"vesc":21.9,"feh":-1.42,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Pal_3","R_mean":100.515,"R_Per":92.42,"R_Apo":108.61,"R_GC":98.17,"ecc":0.08054,"m5":0.166,"mini5":0.33884,"mu":0.4899,"M_L_V":1.29,"rc":14.47,"rh_m":27.56,"rJ_mean":231.2147,"fill":0.1192,"core":0.52504,"rho_h":0.0955,"trh":8.91251,"n_relax":null,"T_Diss":78.3,"sig0":0.7,"vesc":2.3,"feh":-1.63,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Pal_4","R_mean":284.905,"R_Per":69.81,"R_Apo":500.0,"R_GC":104.05,"ecc":0.75497,"m5":0.154,"mini5":0.32359,"mu":0.47591,"M_L_V":0.81,"rc":11.07,"rh_m":21.23,"rJ_mean":527.17328,"fill":0.04027,"core":0.52143,"rho_h":0.19055,"trh":5.12861,"n_relax":null,"T_Diss":110.0,"sig0":0.8,"vesc":2.7,"feh":-1.41,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Pal_5","R_mean":13.185,"R_Per":8.84,"R_Apo":17.53,"R_GC":17.27,"ecc":0.32954,"m5":0.138,"mini5":0.56234,"mu":0.2454,"M_L_V":1.71,"rc":14.96,"rh_m":27.53,"rJ_mean":47.45112,"fill":0.58018,"core":0.54341,"rho_h":0.07943,"trh":8.12831,"n_relax":1.3656,"T_Diss":9.1,"sig0":0.7,"vesc":2.2,"feh":-1.41,"age_gyr":11.1,"alpha_tot":-0.84,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Pal_6","R_mean":1.215,"R_Per":0.29,"R_Apo":2.14,"R_GC":1.19,"ecc":0.76132,"m5":0.878,"mini5":13.80384,"mu":0.06361,"M_L_V":1.42,"rc":0.64,"rh_m":2.95,"rJ_mean":27.49814,"fill":0.10728,"core":0.21695,"rho_h":407.38028,"trh":0.43652,"n_relax":null,"T_Diss":1.7,"sig0":5.1,"vesc":20.2,"feh":-0.91,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Pal_8","R_mean":2.66,"R_Per":1.13,"R_Apo":4.19,"R_GC":4.08,"ecc":0.57519,"m5":0.721,"mini5":5.24807,"mu":0.13738,"M_L_V":2.93,"rc":1.79,"rh_m":6.14,"rJ_mean":33.06993,"fill":0.18567,"core":0.29153,"rho_h":37.15352,"trh":1.58489,"n_relax":null,"T_Diss":4.2,"sig0":3.2,"vesc":12.0,"feh":-0.37,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Patchick_126","R_mean":2.745,"R_Per":2.27,"R_Apo":3.22,"R_GC":2.81,"ecc":0.17304,"m5":0.0568,"mini5":2.18776,"mu":0.02596,"M_L_V":2.67,"rc":0.17,"rh_m":3.32,"rJ_mean":14.3081,"fill":0.23204,"core":0.0512,"rho_h":19.95262,"trh":0.12589,"n_relax":null,"T_Diss":0.5,"sig0":1.4,"vesc":5.9,"feh":-0.3,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Pyxis","R_mean":66.755,"R_Per":38.61,"R_Apo":94.9,"R_GC":38.61,"ecc":0.42162,"m5":0.323,"mini5":0.70795,"mu":0.45625,"M_L_V":2.42,"rc":13.35,"rh_m":23.51,"rJ_mean":210.57635,"fill":0.11165,"core":0.56784,"rho_h":0.29512,"trh":9.77237,"n_relax":1.14609,"T_Diss":57.8,"sig0":1.1,"vesc":3.6,"feh":-1.2,"age_gyr":11.2,"alpha_tot":-1.44,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"RLGC_1","R_mean":null,"R_Per":null,"R_Apo":null,"R_GC":null,"ecc":null,"m5":0.528,"mini5":null,"mu":null,"M_L_V":0.34,"rc":1.82,"rh_m":5.29,"rJ_mean":null,"fill":null,"core":0.34405,"rho_h":42.65795,"trh":0.91201,"n_relax":null,"T_Diss":0.0,"sig0":2.9,"vesc":10.8,"feh":-2.2,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"RLGC_2","R_mean":null,"R_Per":null,"R_Apo":null,"R_GC":null,"ecc":null,"m5":1.38,"mini5":null,"mu":null,"M_L_V":1.01,"rc":0.33,"rh_m":4.24,"rJ_mean":null,"fill":null,"core":0.07783,"rho_h":223.87211,"trh":0.91201,"n_relax":null,"T_Diss":0.0,"sig0":6.0,"vesc":24.7,"feh":-2.33,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Rup_106","R_mean":19.72,"R_Per":4.64,"R_Apo":34.8,"R_GC":18.04,"ecc":0.76471,"m5":0.336,"mini5":1.14815,"mu":0.29264,"M_L_V":1.36,"rc":4.87,"rh_m":11.37,"rJ_mean":86.33132,"fill":0.1317,"core":0.42832,"rho_h":2.75423,"trh":3.16228,"n_relax":3.54175,"T_Diss":12.7,"sig0":1.6,"vesc":5.7,"feh":-1.78,"age_gyr":11.2,"alpha_tot":-0.81,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Sagittarius_II","R_mean":75.87,"R_Per":58.42,"R_Apo":93.32,"R_GC":59.54,"ecc":0.23,"m5":0.295,"mini5":0.60256,"mu":0.48958,"M_L_V":2.35,"rc":20.49,"rh_m":39.16,"rJ_mean":225.24202,"fill":0.17386,"core":0.52324,"rho_h":0.05888,"trh":20.41738,"n_relax":0.58773,"T_Diss":110.4,"sig0":0.8,"vesc":2.7,"feh":-2.28,"age_gyr":12.0,"alpha_tot":-1.51,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Ter_1","R_mean":1.61,"R_Per":0.56,"R_Apo":2.66,"R_GC":2.52,"ecc":0.65217,"m5":2.05,"mini5":11.48154,"mu":0.17855,"M_L_V":2.37,"rc":0.33,"rh_m":1.94,"rJ_mean":40.5358,"fill":0.04786,"core":0.1701,"rho_h":3388.44156,"trh":0.302,"n_relax":null,"T_Diss":5.9,"sig0":9.9,"vesc":38.9,"feh":-1.03,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Ter_10","R_mean":3.22,"R_Per":1.02,"R_Apo":5.42,"R_GC":2.17,"ecc":0.68323,"m5":3.07,"mini5":10.47129,"mu":0.29318,"M_L_V":5.63,"rc":0.3,"rh_m":4.64,"rJ_mean":56.92681,"fill":0.08151,"core":0.06466,"rho_h":363.07805,"trh":1.58489,"n_relax":null,"T_Diss":14.5,"sig0":8.7,"vesc":36.0,"feh":-1.0,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Ter_12","R_mean":2.755,"R_Per":1.79,"R_Apo":3.72,"R_GC":3.17,"ecc":0.35027,"m5":0.393,"mini5":3.63078,"mu":0.10824,"M_L_V":1.66,"rc":0.75,"rh_m":3.18,"rJ_mean":27.29395,"fill":0.11651,"core":0.23585,"rho_h":147.91084,"trh":0.46774,"n_relax":null,"T_Diss":3.0,"sig0":3.2,"vesc":13.5,"feh":-0.5,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Ter_2","R_mean":0.525,"R_Per":0.16,"R_Apo":0.89,"R_GC":0.74,"ecc":0.69524,"m5":0.764,"mini5":24.54709,"mu":0.03112,"M_L_V":1.28,"rc":0.4,"rh_m":4.12,"rJ_mean":17.13636,"fill":0.24042,"core":0.09709,"rho_h":128.82496,"trh":0.89125,"n_relax":null,"T_Diss":0.8,"sig0":4.5,"vesc":18.7,"feh":-0.69,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Ter_3","R_mean":2.645,"R_Per":2.39,"R_Apo":2.9,"R_GC":2.46,"ecc":0.09641,"m5":0.332,"mini5":3.0903,"mu":0.10743,"M_L_V":1.44,"rc":2.38,"rh_m":6.31,"rJ_mean":25.49505,"fill":0.2475,"core":0.37718,"rho_h":15.84893,"trh":0.97724,"n_relax":null,"T_Diss":2.9,"sig0":2.1,"vesc":7.7,"feh":-0.74,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Ter_4","R_mean":0.51,"R_Per":0.19,"R_Apo":0.83,"R_GC":0.82,"ecc":0.62745,"m5":1.69,"mini5":25.11886,"mu":0.06728,"M_L_V":2.38,"rc":0.71,"rh_m":5.16,"rJ_mean":21.96832,"fill":0.23488,"core":0.1376,"rho_h":147.91084,"trh":1.86209,"n_relax":null,"T_Diss":1.8,"sig0":5.9,"vesc":24.7,"feh":-1.41,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Ter_5","R_mean":0.975,"R_Per":0.27,"R_Apo":1.68,"R_GC":1.65,"ecc":0.72308,"m5":11.1,"mini5":39.81072,"mu":0.27882,"M_L_V":3.0,"rc":0.63,"rh_m":3.99,"rJ_mean":58.00082,"fill":0.06879,"core":0.15789,"rho_h":2290.86765,"trh":2.63027,"n_relax":null,"T_Diss":12.4,"sig0":15.9,"vesc":60.3,"feh":-0.23,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Ter_6","R_mean":0.665,"R_Per":0.2,"R_Apo":1.13,"R_GC":0.97,"ecc":0.69925,"m5":0.756,"mini5":23.44229,"mu":0.03225,"M_L_V":1.29,"rc":0.4,"rh_m":1.81,"rJ_mean":19.45223,"fill":0.09305,"core":0.22099,"rho_h":1513.56125,"trh":0.16218,"n_relax":null,"T_Diss":0.8,"sig0":6.1,"vesc":23.3,"feh":-0.56,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Ter_7","R_mean":32.355,"R_Per":14.5,"R_Apo":50.21,"R_GC":16.85,"ecc":0.55185,"m5":0.229,"mini5":0.52481,"mu":0.43635,"M_L_V":2.05,"rc":3.94,"rh_m":12.57,"rJ_mean":109.55614,"fill":0.11474,"core":0.31344,"rho_h":1.38038,"trh":3.38844,"n_relax":2.15438,"T_Diss":29.4,"sig0":1.3,"vesc":4.7,"feh":-0.12,"age_gyr":7.3,"alpha_tot":-1.61,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Ter_8","R_mean":39.06,"R_Per":17.62,"R_Apo":60.5,"R_GC":20.43,"ecc":0.5489,"m5":0.748,"mini5":1.58489,"mu":0.47196,"M_L_V":2.16,"rc":10.24,"rh_m":20.92,"rJ_mean":186.73592,"fill":0.11203,"core":0.48948,"rho_h":0.97724,"trh":12.02264,"n_relax":1.09793,"T_Diss":86.2,"sig0":1.8,"vesc":6.2,"feh":-2.16,"age_gyr":13.2,"alpha_tot":-1.14,"bh_dick":null,"bh_weath":null,"feh_source":"Baumgardt+23"},{"Cluster":"Ter_9","R_mean":1.475,"R_Per":0.39,"R_Apo":2.56,"R_GC":2.46,"ecc":0.73559,"m5":1.78,"mini5":16.2181,"mu":0.10975,"M_L_V":4.77,"rc":0.29,"rh_m":2.5,"rJ_mean":37.52709,"fill":0.06662,"core":0.116,"rho_h":1380.38426,"trh":0.48978,"n_relax":null,"T_Diss":3.3,"sig0":8.4,"vesc":34.1,"feh":-1.05,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"Ton_2","R_mean":2.405,"R_Per":1.8,"R_Apo":3.01,"R_GC":1.76,"ecc":0.25156,"m5":0.713,"mini5":4.46684,"mu":0.15962,"M_L_V":1.56,"rc":1.03,"rh_m":4.27,"rJ_mean":32.02311,"fill":0.13334,"core":0.24122,"rho_h":109.64782,"trh":0.93325,"n_relax":null,"T_Diss":4.9,"sig0":3.9,"vesc":15.9,"feh":-0.7,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"UKS_1","R_mean":4.19,"R_Per":0.53,"R_Apo":7.85,"R_GC":7.47,"ecc":0.87351,"m5":3.98,"mini5":24.54709,"mu":0.16214,"M_L_V":1.42,"rc":1.23,"rh_m":3.99,"rJ_mean":68.9482,"fill":0.05787,"core":0.30827,"rho_h":758.57758,"trh":1.62181,"n_relax":null,"T_Diss":5.9,"sig0":9.2,"vesc":34.7,"feh":-0.64,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"},{"Cluster":"VVV-CL001","R_mean":2.235,"R_Per":0.72,"R_Apo":3.75,"R_GC":0.76,"ecc":0.67785,"m5":1.48,"mini5":13.80384,"mu":0.10722,"M_L_V":4.32,"rc":0.28,"rh_m":3.8,"rJ_mean":40.03667,"fill":0.09491,"core":0.07368,"rho_h":323.59366,"trh":1.04713,"n_relax":null,"T_Diss":3.7,"sig0":6.5,"vesc":27.8,"feh":-2.45,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"VVV-CL002","R_mean":1.545,"R_Per":0.85,"R_Apo":2.24,"R_GC":0.18,"ecc":0.44984,"m5":0.935,"mini5":7.4131,"mu":0.12613,"M_L_V":3.07,"rc":0.63,"rh_m":5.78,"rJ_mean":30.77376,"fill":0.18782,"core":0.109,"rho_h":75.85776,"trh":1.44544,"n_relax":null,"T_Diss":3.8,"sig0":3.6,"vesc":15.0,"feh":-0.54,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"VVV-CL160","R_mean":6.16,"R_Per":0.82,"R_Apo":11.5,"R_GC":1.91,"ecc":0.86688,"m5":0.528,"mini5":7.4131,"mu":0.07123,"M_L_V":2.53,"rc":0.81,"rh_m":4.5,"rJ_mean":43.31179,"fill":0.1039,"core":0.18,"rho_h":69.1831,"trh":0.79433,"n_relax":null,"T_Diss":2.0,"sig0":3.2,"vesc":12.8,"feh":-1.4,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"literature"},{"Cluster":"Whiting_1","R_mean":42.33,"R_Per":21.94,"R_Apo":62.72,"R_GC":35.15,"ecc":0.48169,"m5":0.0149,"mini5":0.05012,"mu":0.29729,"M_L_V":0.38,"rc":1.95,"rh_m":19.03,"rJ_mean":53.71653,"fill":0.35427,"core":0.10247,"rho_h":0.02692,"trh":2.0893,"n_relax":null,"T_Diss":5.8,"sig0":0.3,"vesc":1.1,"feh":-0.7,"age_gyr":null,"alpha_tot":null,"bh_dick":null,"bh_weath":null,"feh_source":"Harris2010"}];
+
+const VARS = {
+  R_mean:    ['R_circ [kpc]', true, 'Orbit', 'Mean orbital radius (R_p + R_a)/2', 'kpc'],
+  R_Per:     ['R_p [kpc]', true, 'Orbit', 'Pericentric distance', 'kpc'],
+  R_Apo:     ['R_a [kpc]', true, 'Orbit', 'Apocentric distance', 'kpc'],
+  R_GC:      ['R_GC [kpc]', true, 'Orbit', 'Current Galactocentric radius', 'kpc'],
+  ecc:       ['eccentricity', false, 'Orbit', 'Orbital eccentricity (R_a - R_p)/(R_a + R_p)', 'dim'],
+  m5:        ['M [10⁵ M☉]', true, 'Mass & Evolution', 'Present-day cluster mass', 'mass'],
+  mini5:     ['M_ini [10⁵ M☉]', true, 'Mass & Evolution', 'Inferred initial cluster mass', 'mass'],
+  mu:        ['M / M_ini', false, 'Mass & Evolution', 'Surviving mass fraction', 'dim'],
+  M_L_V:     ['M/L_V [M☉/L☉]', true, 'Mass & Evolution', 'V-band mass-to-light ratio', 'ml'],
+  T_Diss:    ['T_diss [Gyr]', true, 'Mass & Evolution', 'Remaining dissolution time', 'gyr'],
+  rc:        ['r_c [pc]', true, 'Structure', 'Core radius', 'pc'],
+  rh_m:      ['r_h,m [pc]', true, 'Structure', '3D half-mass radius', 'pc'],
+  rJ_mean:   ['r_J [pc]', true, 'Structure', 'Jacobi (tidal) radius at R_circ', 'pc'],
+  fill:      ['r_h,m / r_J', true, 'Structure', 'Tidal filling factor', 'dim'],
+  core:      ['r_c / r_h,m', false, 'Structure', 'Core-to-half-mass radius ratio', 'dim'],
+  rho_h:     ['ρ_h,m [M☉ pc⁻³]', true, 'Structure', 'Mean density within half-mass radius', 'rho'],
+  trh:       ['t_rh [Gyr]', true, 'Dynamics', 'Half-mass relaxation time', 'gyr'],
+  n_relax:   ['age / t_rh', true, 'Dynamics', 'Elapsed relaxation times', 'dim'],
+  sig0:      ['σ_0 [km/s]', false, 'Kinematics', 'Central velocity dispersion', 'vel'],
+  vesc:      ['v_esc [km/s]', false, 'Kinematics', 'Central escape velocity', 'vel'],
+  feh:       ['[Fe/H]', false, 'Chemistry & BHs', 'Metallicity', 'feh'],
+  age_gyr:   ['age [Gyr]', false, 'Chemistry & BHs', 'Cluster age', 'gyr'],
+  alpha_tot: ['MF slope α', false, 'Chemistry & BHs', 'Global stellar mass function slope', 'dim'],
+  bh_dick:   ['M_BH/M [%] (D24)', true, 'Chemistry & BHs', 'Black hole mass fraction (Dickson+24)', 'bh'],
+  bh_weath:  ['M_BH/M [%] (W20)', true, 'Chemistry & BHs', 'Black hole mass fraction (Weatherford+20)', 'bh']
+};
+const SHORT = {
+  R_mean:'R_circ', R_Per:'R_p', R_Apo:'R_a', R_GC:'R_GC', ecc:'ecc',
+  m5:'M', mini5:'M_ini', mu:'M/M_ini', M_L_V:'M/L_V', T_Diss:'T_diss',
+  rc:'r_c', rh_m:'r_h', rJ_mean:'r_J', fill:'r_h/r_J', core:'r_c/r_h',
+  rho_h:'ρ_h', trh:'t_rh', n_relax:'age/t_rh', sig0:'σ_0', vesc:'v_esc',
+  feh:'[Fe/H]', age_gyr:'age', alpha_tot:'MF α', bh_dick:'BH (D24)', bh_weath:'BH (W20)'
+};
+const KEYS = Object.keys(VARS);
+const CORR_KEYS = ['R_mean','ecc','m5','mini5','mu','feh','rh_m','rc','rJ_mean','fill','core','rho_h','trh','vesc','alpha_tot','bh_dick','bh_weath'];
+const SM_KEYS = ['feh','R_mean','ecc','m5','mini5','mu','rh_m','rc','core','fill','rho_h','trh','vesc','sig0','age_gyr','alpha_tot'];
+const TABLE_COLS = ['Cluster','R_mean','R_Per','R_Apo','R_GC','ecc','m5','mu','feh','rh_m','core','fill','trh','vesc','age_gyr','alpha_tot'];
+
+const PRESETS = [
+  ['Orbit & Size', 'R_mean', 'rh_m', 'feh', true, true, 'Outer halo clusters expand in weaker Galactic tides; metal-poor clusters dominate large R_circ and r_h.'],
+  ['Mass Loss & MF Slope', 'mu', 'alpha_tot', 'R_mean', false, false, 'Clusters that lost most of their initial mass preferentially lose low-mass stars, flattening α.'],
+  ['Initial vs Present Mass', 'mini5', 'm5', 'R_mean', true, true, 'Dashed 1:1 line shows zero mass loss; inner-Galaxy clusters drop farthest below the line.'],
+  ['Core Evolution', 'n_relax', 'core', 'm5', true, false, 'Dynamically older clusters (high age/t_rh) trend toward core collapse unless heated by BHs.'],
+  ['Black Hole Heating', 'core', 'bh_weath', 'm5', false, true, 'Fluffy cores (high r_c/r_h) correlate strongly with larger retained black hole mass fractions.'],
+  ['Escape & Retention', 'm5', 'vesc', 'rh_m', true, false, 'Massive, compact clusters have deeper potential wells (high v_esc).'],
+  ['Metallicity & Orbit', 'R_mean', 'feh', 'ecc', true, false, 'Metal-rich clusters ([Fe/H] ≥ -1) concentrate in the inner bulge/disk on lower-eccentricity orbits.'],
+  ['Tidal Filling', 'R_Per', 'fill', 'mu', true, true, 'Inner-orbit clusters near tidal overflow (high r_h/r_J) experience stronger mass loss.']
+];
+
+const FILTERS = [['feh', '[Fe/H]'], ['R_mean', 'R_circ [kpc]'], ['m5', 'M [10⁵ M☉]']];
+const POP_FNS = {
+  all: () => true,
+  mp: r => num(r.feh) && r.feh < -1.0,
+  mr: r => num(r.feh) && r.feh >= -1.0,
+  bulge: r => num(r.R_mean) && r.R_mean < 4,
+  halo: r => num(r.R_mean) && r.R_mean > 15,
+  radial: r => num(r.ecc) && r.ecc > 0.7,
+  cc: r => num(r.core) && r.core < 0.1
+};
+
+const COMPARE_COLORS = ['#f59e0b', '#34d399', '#a78bfa', '#38bdf8'];
+
+const ORBIT_ANGLES = new Map();
+DATA.forEach(r => {
+  let h = 2166136261;
+  for (let k = 0; k < r.Cluster.length; k++) { h ^= r.Cluster.charCodeAt(k); h = Math.imul(h, 16777619); }
+  ORBIT_ANGLES.set(r.Cluster, ((h >>> 0) % 3600) / 3600 * Math.PI * 2);
+});
+
+const $ = id => document.getElementById(id);
+const num = v => v != null && isFinite(v);
+const sorted = a => a.slice().sort((p, q) => p - q);
+const quant = (a, q) => { if (!a.length) return NaN; const i = (a.length - 1) * q, l = Math.floor(i); return a[l] + (a[Math.ceil(i)] - a[l]) * (i - l); };
+const fmt = v => {
+  if (v == null || !isFinite(v)) return '–';
+  if (v === 0) return '0';
+  const a = Math.abs(v);
+  if (a >= 10000 || a < 0.005) return v.toExponential(2);
+  if (a >= 100) return v.toFixed(1);
+  return +v.toPrecision(3) + '';
+};
+
+// State
+let activeTab = 'explore';
+let selected = DATA.find(r => r.Cluster === 'NGC_104') || DATA[0];
+let compared = []; // up to 4 additional clusters for multi-compare
+let hovered = null; // live cross-hover on Orbits tab
+let brush = null; // { key, lo, hi } active distribution brush filter
+let distDrag = null, distView = null;
+let zoom = null, drag = null, pts = [], view = null;
+let distMode = 'pdf';
+let tableSort = { key: 'm5', dir: -1 };
+let orbitAnim = false, orbitPhase = 0, orbitRaf = null, lastTs = 0;
+let orbitHitPts = [], rpRaHitPts = [], excHitBars = [], corrCells = null;
+
+const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const isDark = () => document.documentElement.getAttribute('data-theme') !== 'light';
+
+// Active highlighted clusters: primary selected (coral) + compared[] (amber, green, violet, sky)
+function activeClusters() {
+  const out = [];
+  if (selected) out.push([selected, cssVar('--coral'), true]);
+  compared.forEach((r, i) => {
+    if (!selected || r.Cluster !== selected.Cluster) out.push([r, COMPARE_COLORS[i % COMPARE_COLORS.length], false]);
+  });
+  return out;
+}
+
+function toggleCompare(r) {
+  if (!r || (selected && r.Cluster === selected.Cluster)) return;
+  const idx = compared.findIndex(c => c.Cluster === r.Cluster);
+  if (idx >= 0) compared.splice(idx, 1);
+  else {
+    if (compared.length >= 4) compared.shift();
+    compared.push(r);
+  }
+  showDetail(); drawAll();
+}
+
+// Perceptual colormap (Viridis)
+const VIRIDIS = [[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+function cmapColor(t, alpha = 1) {
+  const x = Math.max(0, Math.min(1, t)) * (VIRIDIS.length - 1);
+  const i = Math.min(VIRIDIS.length - 2, Math.floor(x)), f = x - i;
+  const r = Math.round(VIRIDIS[i][0] + (VIRIDIS[i+1][0] - VIRIDIS[i][0]) * f);
+  const g = Math.round(VIRIDIS[i][1] + (VIRIDIS[i+1][1] - VIRIDIS[i][1]) * f);
+  const b = Math.round(VIRIDIS[i][2] + (VIRIDIS[i+1][2] - VIRIDIS[i][2]) * f);
+  return alpha < 1 ? `rgba(${r},${g},${b},${alpha})` : `rgb(${r},${g},${b})`;
+}
+
+// PNG Export helper
+function exportCanvasPNG(canvasId, filename) {
+  const src = $(canvasId);
+  const tmp = document.createElement('canvas');
+  tmp.width = src.width; tmp.height = src.height;
+  const g = tmp.getContext('2d');
+  g.fillStyle = cssVar('--bg-card');
+  g.fillRect(0, 0, tmp.width, tmp.height);
+  g.drawImage(src, 0, 0);
+  const a = document.createElement('a');
+  a.href = tmp.toDataURL('image/png');
+  a.download = filename;
+  a.click();
+}
+
+// Statistics
+function ranks(a) {
+  const o = a.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]), r = [];
+  for (let i = 0; i < o.length;) {
+    let j = i; while (j < o.length && o[j][0] === o[i][0]) j++;
+    for (let k = i; k < j; k++) r[o[k][1]] = (i + j - 1) / 2;
+    i = j;
+  }
+  return r;
+}
+function spearman(rows, a, b) {
+  const d = rows.filter(r => num(r[a]) && num(r[b]));
+  if (d.length < 3) return [null, d.length];
+  const x = ranks(d.map(r => r[a])), y = ranks(d.map(r => r[b])), n = d.length, m = (n - 1) / 2;
+  let s = 0, sx = 0, sy = 0;
+  for (let i = 0; i < n; i++) { s += (x[i]-m)*(y[i]-m); sx += (x[i]-m)**2; sy += (y[i]-m)**2; }
+  return [sx && sy ? s / Math.sqrt(sx * sy) : null, n];
+}
+function summaryStats(vals) {
+  if (!vals.length) return null;
+  const s = sorted(vals), n = s.length;
+  const mean = s.reduce((a, b) => a + b, 0) / n;
+  const std = Math.sqrt(s.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, n - 1));
+  const skew = std > 0 ? s.reduce((a, b) => a + ((b - mean) / std) ** 3, 0) / n : 0;
+  return { n, min: s[0], q25: quant(s, 0.25), med: quant(s, 0.5), q75: quant(s, 0.75), max: s[n-1], mean, std, skew };
+}
+function ksTest(a, b) {
+  if (a.length < 3 || b.length < 3) return null;
+  const sa = sorted(a), sb = sorted(b);
+  let i = 0, j = 0, d = 0;
+  while (i < sa.length && j < sb.length) {
+    if (sa[i] <= sb[j]) i++; else j++;
+    d = Math.max(d, Math.abs(i / sa.length - j / sb.length));
+  }
+  const en = Math.sqrt(sa.length * sb.length / (sa.length + sb.length));
+  const lam = (en + 0.12 + 0.11 / en) * d;
+  let p = 0;
+  for (let k = 1; k <= 8; k++) p += 2 * ((-1) ** (k - 1)) * Math.exp(-2 * k * k * lam * lam);
+  return { D: d, p: Math.max(0, Math.min(1, p)) };
+}
+function computeKDE(vals, lo, hi, nPts = 110) {
+  if (vals.length < 2) return [];
+  const st = summaryStats(vals), iqr = st.q75 - st.q25;
+  const sigma = Math.min(st.std, iqr > 0 ? iqr / 1.34 : st.std) || (hi - lo) * 0.08 || 1;
+  const bw = Math.max((hi - lo) * 0.018, 0.9 * sigma * Math.pow(vals.length, -0.2));
+  const inv = 1 / (vals.length * bw * Math.sqrt(2 * Math.PI));
+  const out = [];
+  for (let i = 0; i < nPts; i++) {
+    const x = lo + (hi - lo) * i / (nPts - 1);
+    let sum = 0;
+    for (let j = 0; j < vals.length; j++) { const z = (x - vals[j]) / bw; if (Math.abs(z) < 4.5) sum += Math.exp(-0.5 * z * z); }
+    out.push([x, sum * inv]);
+  }
+  return out;
+}
+
+function selection(ignoreBrush = false) {
+  const popFn = POP_FNS[$('popSelect').value] || POP_FNS.all;
+  return DATA.filter(r => {
+    if (!popFn(r)) return false;
+    if (!ignoreBrush && brush) {
+      const v = r[brush.key];
+      if (!num(v) || v < brush.lo || v > brush.hi) return false;
+    }
+    return FILTERS.every(([k]) => {
+      const lo = $(k + '_lo').value, hi = $(k + '_hi').value;
+      if (lo === '' && hi === '') return true;
+      return num(r[k]) && (lo === '' || r[k] >= +lo) && (hi === '' || r[k] <= +hi);
+    });
+  });
+}
+
+function setup(cv) {
+  const d = window.devicePixelRatio || 1;
+  const w = Math.max(100, cv.clientWidth || 300);
+  const h = +(cv.dataset.h || (cv.dataset.h = cv.height));
+  cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.height = h + 'px';
+  const g = cv.getContext('2d');
+  g.setTransform(d, 0, 0, d, 0, 0);
+  g.font = '11.5px Inter, system-ui, sans-serif';
+  return [g, w, h];
+}
+function limits(vals, key, log) {
+  const a = sorted(vals);
+  let lo = a[0], hi = a[a.length - 1];
+  if (VARS[key][1] && !log && a.length > 15) hi = quant(a, 0.96);
+  if (lo === hi) { lo = log ? lo * 0.5 : lo - 1; hi = log ? hi * 2 : hi + 1; }
+  if (log) { const p = (Math.log10(hi) - Math.log10(lo)) * 0.06 || 0.15; return [lo / 10**p, hi * 10**p]; }
+  const p = (hi - lo) * 0.06 || 1; return [lo - p, hi + p];
+}
+function scaler(lo, hi, a, b, log) {
+  const f = log ? Math.log10 : (v => v);
+  const f0 = f(lo), f1 = f(hi), span = (f1 - f0) || 1;
+  const s = v => a + (f(v) - f0) / span * (b - a);
+  s.inv = p => { const t = f0 + (p - a) / (b - a) * span; return log ? 10**t : t; };
+  return s;
+}
+function ticks(lo, hi, log, maxTicks = 6) {
+  if (log) {
+    const out = [];
+    for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
+      for (const m of [1, 2, 5]) { const v = m * 10**e; if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v); }
+    if (out.length >= 3) return out;
+  }
+  const raw = (hi - lo) / maxTicks;
+  if (raw <= 0 || !isFinite(raw)) return [lo, hi];
+  const mag = 10**Math.floor(Math.log10(raw));
+  const step = mag * ([1, 2, 2.5, 5, 10].find(m => m * mag >= raw) || 10);
+  const out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) out.push(+v.toPrecision(10));
+  return out;
+}
+
+function showTip(e, title, rows) {
+  const t = $('tip');
+  t.innerHTML = `<div class="t-title">${title}</div>` + rows.map(([k, v]) => `<div class="t-row"><span>${k}</span><span>${v}</span></div>`).join('');
+  t.style.display = 'block';
+  t.style.left = Math.max(8, Math.min(window.innerWidth - 270, e.clientX + 14)) + 'px';
+  t.style.top = Math.max(8, Math.min(window.innerHeight - 170, e.clientY + 12)) + 'px';
+}
+const hideTip = () => { $('tip').style.display = 'none'; };
+
+// =========================================================================
+// TAB 1: EXPLORE (SCATTER + MARGINALS + AUTO REF LINES + MULTI-COMPARE)
+// =========================================================================
+function drawMain(rows) {
+  const [g, W, H] = setup($('main'));
+  const x = $('x').value, y = $('y').value, c = $('c').value;
+  const logx = $('logx').checked, logy = $('logy').checked;
+  const ok = r => num(r[x]) && num(r[y]) && (!logx || r[x] > 0) && (!logy || r[y] > 0);
+  const d = rows.filter(ok), all = DATA.filter(ok), rowSet = new Set(rows);
+  pts = []; view = null;
+
+  const textCol = cssVar('--text'), dimCol = cssVar('--text-dim'), mutCol = cssVar('--text-muted');
+  const gridCol = cssVar('--grid'), accent = cssVar('--accent');
+
+  g.clearRect(0, 0, W, H);
+  if (!all.length) { g.fillStyle = dimCol; g.fillText('No valid data (try unchecking log scale).', 24, 40); $('statsLine').textContent = ''; return; }
+
+  const margH = 48, margW = 48, cbarW = c ? 70 : 10;
+  const m = { l: 62, r: cbarW + margW + 8, t: 12 + margH, b: 42 };
+  const plotW = W - m.l - m.r, plotH = H - m.t - m.b;
+
+  const [x0, x1] = zoom ? zoom.x : limits((d.length ? d : all).map(r => r[x]), x, logx);
+  const [y0, y1] = zoom ? zoom.y : limits((d.length ? d : all).map(r => r[y]), y, logy);
+  const sx = scaler(x0, x1, m.l, m.l + plotW, logx), sy = scaler(y0, y1, m.t + plotH, m.t, logy);
+  view = { sx, sy, m, W, H };
+
+  g.fillStyle = isDark() ? 'rgba(9,13,22,0.5)' : 'rgba(241,245,249,0.65)';
+  g.fillRect(m.l, m.t, plotW, plotH);
+
+  g.strokeStyle = gridCol; g.fillStyle = mutCol; g.lineWidth = 1;
+  g.textAlign = 'center';
+  for (const t of ticks(x0, x1, logx)) {
+    const px = sx(t); g.beginPath(); g.moveTo(px, m.t); g.lineTo(px, m.t + plotH); g.stroke();
+    g.fillText(fmt(t), px, m.t + plotH + 17);
+  }
+  g.textAlign = 'right';
+  for (const t of ticks(y0, y1, logy)) {
+    const py = sy(t); g.beginPath(); g.moveTo(m.l, py); g.lineTo(m.l + plotW, py); g.stroke();
+    g.fillText(fmt(t), m.l - 7, py + 4);
+  }
+  g.strokeStyle = cssVar('--border-strong'); g.strokeRect(m.l, m.t, plotW, plotH);
+
+  g.fillStyle = textCol; g.font = '600 12px Inter, system-ui, sans-serif'; g.textAlign = 'center';
+  g.fillText(VARS[x][0] + (logx ? ' (log)' : ''), m.l + plotW / 2, H - 6);
+  g.save(); g.translate(14, m.t + plotH / 2); g.rotate(-Math.PI / 2);
+  g.fillText(VARS[y][0] + (logy ? ' (log)' : ''), 0, 0); g.restore();
+  g.font = '11.5px Inter, system-ui, sans-serif';
+
+  // Marginal KDEs
+  const fX = logx ? Math.log10 : (v => v), fx0 = fX(x0), fx1 = fX(x1);
+  const kAllX = computeKDE(all.map(r => fX(r[x])).filter(v => v >= fx0 && v <= fx1), fx0, fx1, 85);
+  const kSelX = computeKDE(d.map(r => fX(r[x])).filter(v => v >= fx0 && v <= fx1), fx0, fx1, 85);
+  const maxKX = Math.max(1e-9, ...kAllX.map(p => p[1]), ...kSelX.map(p => p[1]));
+  const drawMX = (kde, fill, stroke) => {
+    if (!kde.length) return;
+    g.beginPath();
+    kde.forEach(([vx, vy], i) => {
+      const px = m.l + (vx - fx0) / (fx1 - fx0) * plotW, py = m.t - 4 - (vy / maxKX) * (margH - 10);
+      if (i === 0) { g.moveTo(px, m.t - 4); g.lineTo(px, py); } else g.lineTo(px, py);
+    });
+    g.lineTo(m.l + plotW, m.t - 4); g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 1.3; g.stroke();
+  };
+  drawMX(kAllX, 'rgba(148,163,184,0.1)', 'rgba(148,163,184,0.3)');
+  drawMX(kSelX, 'rgba(56,189,248,0.2)', accent);
+
+  const fY = logy ? Math.log10 : (v => v), fy0 = fY(y0), fy1 = fY(y1);
+  const kAllY = computeKDE(all.map(r => fY(r[y])).filter(v => v >= fy0 && v <= fy1), fy0, fy1, 85);
+  const kSelY = computeKDE(d.map(r => fY(r[y])).filter(v => v >= fy0 && v <= fy1), fy0, fy1, 85);
+  const maxKY = Math.max(1e-9, ...kAllY.map(p => p[1]), ...kSelY.map(p => p[1]));
+  const baseX = m.l + plotW + 4;
+  const drawMY = (kde, fill, stroke) => {
+    if (!kde.length) return;
+    g.beginPath();
+    kde.forEach(([vy, vx], i) => {
+      const py = m.t + plotH - (vy - fy0) / (fy1 - fy0) * plotH, px = baseX + (vx / maxKY) * (margW - 10);
+      if (i === 0) { g.moveTo(baseX, py); g.lineTo(px, py); } else g.lineTo(px, py);
+    });
+    g.lineTo(baseX, m.t); g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 1.3; g.stroke();
+  };
+  drawMY(kAllY, 'rgba(148,163,184,0.1)', 'rgba(148,163,184,0.3)');
+  drawMY(kSelY, 'rgba(56,189,248,0.2)', accent);
+
+  // Highlighted cluster markers on marginals
+  const actives = activeClusters();
+  actives.forEach(([r, col]) => {
+    if (!ok(r)) return;
+    const px = sx(r[x]), py = sy(r[y]);
+    if (px >= m.l && px <= m.l + plotW) { g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(px, m.t - margH + 6); g.lineTo(px, m.t - 3); g.stroke(); }
+    if (py >= m.t && py <= m.t + plotH) { g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(baseX, py); g.lineTo(baseX + margW - 6, py); g.stroke(); }
+  });
+
+  const cv = c ? sorted(all.map(r => r[c]).filter(num)) : [];
+  const c0 = cv.length ? quant(cv, 0.04) : 0, c1 = cv.length ? quant(cv, 0.96) : 1;
+
+  g.save(); g.beginPath(); g.rect(m.l, m.t, plotW, plotH); g.clip();
+
+  // Automatic physical reference lines (zero UI controls)
+  const ux = VARS[x][4], uy = VARS[y][4];
+  g.save();
+  // 1:1 line when both axes share physical units (e.g. M vs M_ini, R_p vs R_a, r_c vs r_h)
+  if (x !== y && ux === uy && ['kpc','mass','pc','vel','bh','gyr'].includes(ux)) {
+    const vLo = Math.max(x0, y0), vHi = Math.min(x1, y1);
+    if (vHi > vLo) {
+      g.strokeStyle = isDark() ? 'rgba(148,163,184,0.38)' : 'rgba(71,85,105,0.35)';
+      g.lineWidth = 1.2; g.setLineDash([5, 4]);
+      g.beginPath(); g.moveTo(sx(vLo), sy(vLo)); g.lineTo(sx(vHi), sy(vHi)); g.stroke();
+      g.setLineDash([]);
+      const mid = logx && logy ? Math.sqrt(vLo * vHi) : (vLo + vHi) / 2;
+      g.fillStyle = mutCol; g.font = '10px ui-monospace, monospace'; g.textAlign = 'left';
+      g.fillText('1:1', sx(mid) + 5, sy(mid) - 4);
+    }
+  }
+  // Solar circle (8.18 kpc) on radial axes
+  if (ux === 'kpc' && 8.18 > x0 && 8.18 < x1) {
+    const px = sx(8.18);
+    g.strokeStyle = 'rgba(245,158,11,0.35)'; g.lineWidth = 1.1; g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(px, m.t); g.lineTo(px, m.t + plotH); g.stroke(); g.setLineDash([]);
+    g.fillStyle = cssVar('--warm'); g.font = '10px ui-monospace, monospace'; g.textAlign = 'left';
+    g.fillText('☉ 8.2', px + 4, m.t + 12);
+  }
+  if (uy === 'kpc' && 8.18 > y0 && 8.18 < y1) {
+    const py = sy(8.18);
+    g.strokeStyle = 'rgba(245,158,11,0.35)'; g.lineWidth = 1.1; g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(m.l, py); g.lineTo(m.l + plotW, py); g.stroke(); g.setLineDash([]);
+    g.fillStyle = cssVar('--warm'); g.font = '10px ui-monospace, monospace'; g.textAlign = 'right';
+    g.fillText('☉ 8.2', m.l + plotW - 6, py - 4);
+  }
+  // [Fe/H] = -1.0 bimodality boundary
+  if (x === 'feh' && -1.0 > x0 && -1.0 < x1) {
+    const px = sx(-1.0);
+    g.strokeStyle = 'rgba(148,163,184,0.32)'; g.lineWidth = 1.1; g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(px, m.t); g.lineTo(px, m.t + plotH); g.stroke(); g.setLineDash([]);
+  }
+  if (y === 'feh' && -1.0 > y0 && -1.0 < y1) {
+    const py = sy(-1.0);
+    g.strokeStyle = 'rgba(148,163,184,0.32)'; g.lineWidth = 1.1; g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(m.l, py); g.lineTo(m.l + plotW, py); g.stroke(); g.setLineDash([]);
+  }
+  g.restore();
+
+  // Unselected ghost points
+  for (const r of all) {
+    if (!rowSet.has(r)) {
+      g.fillStyle = isDark() ? 'rgba(148,163,184,0.14)' : 'rgba(100,116,139,0.16)';
+      g.beginPath(); g.arc(sx(r[x]), sy(r[y]), 3.2, 0, Math.PI * 2); g.fill();
+    }
+  }
+
+  // Running median + IQR
+  if ($('med').checked && d.length >= 20) {
+    const s = d.slice().sort((p, q) => p[x] - q[x]);
+    const nb = Math.min(9, Math.max(5, Math.floor(s.length / 12)));
+    const medPts = [], q25Pts = [], q75Pts = [];
+    for (let i = 0; i < nb; i++) {
+      const b = s.slice(Math.floor(i * s.length / nb), Math.floor((i + 1) * s.length / nb));
+      if (!b.length) continue;
+      const bx = quant(sorted(b.map(r => r[x])), 0.5), by = sorted(b.map(r => r[y]));
+      medPts.push([sx(bx), sy(quant(by, 0.5))]);
+      q25Pts.push([sx(bx), sy(quant(by, 0.25))]);
+      q75Pts.push([sx(bx), sy(quant(by, 0.75))]);
+    }
+    if (medPts.length >= 2) {
+      g.fillStyle = isDark() ? 'rgba(56,189,248,0.12)' : 'rgba(2,132,199,0.10)';
+      g.beginPath();
+      q75Pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py));
+      for (let i = q25Pts.length - 1; i >= 0; i--) g.lineTo(q25Pts[i][0], q25Pts[i][1]);
+      g.closePath(); g.fill();
+      g.strokeStyle = textCol; g.lineWidth = 2;
+      g.beginPath(); medPts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke();
+    }
+  }
+
+  const inside = r => r[x] >= x0 && r[x] <= x1 && r[y] >= y0 && r[y] <= y1;
+  for (const r of d) {
+    const px = sx(r[x]), py = sy(r[y]);
+    const col = !c ? (isDark() ? 'rgba(56,189,248,0.8)' : 'rgba(2,132,199,0.78)')
+      : num(r[c]) ? cmapColor((r[c] - c0) / (c1 - c0 || 1), 0.9) : 'rgba(148,163,184,0.45)';
+    g.fillStyle = col; g.beginPath(); g.arc(px, py, 4.6, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = isDark() ? 'rgba(9,13,22,0.5)' : 'rgba(255,255,255,0.75)'; g.lineWidth = 0.8; g.stroke();
+    if (inside(r)) pts.push([px, py, r]);
+  }
+
+  // Model grid
+  const parseNodes = id => $(id).value.split(',').filter(s => s.trim() !== '').map(Number).filter(isFinite);
+  const gxNodes = parseNodes('gx'), gyNodes = parseNodes('gy');
+  if (gxNodes.length && gyNodes.length) {
+    g.strokeStyle = cssVar('--warm'); g.lineWidth = 1.8;
+    for (const a of gxNodes) for (const b of gyNodes) {
+      if ((logx && a <= 0) || (logy && b <= 0)) continue;
+      const px = sx(a), py = sy(b);
+      g.beginPath(); g.moveTo(px - 6, py); g.lineTo(px + 6, py); g.moveTo(px, py - 6); g.lineTo(px, py + 6); g.stroke();
+    }
+  }
+
+  // Highlight selected + compared clusters
+  actives.forEach(([r, col]) => {
+    if (!ok(r)) return;
+    const px = sx(r[x]), py = sy(r[y]);
+    g.strokeStyle = col; g.lineWidth = 2.4;
+    g.beginPath(); g.arc(px, py, 8.5, 0, Math.PI * 2); g.stroke();
+    g.font = '600 11.5px Inter, system-ui, sans-serif';
+    const tw = g.measureText(r.Cluster).width;
+    const lx = px + 12 + tw > m.l + plotW ? px - tw - 15 : px + 11;
+    const ly = py - 10 < m.t + 12 ? py + 15 : py - 9;
+    g.fillStyle = isDark() ? 'rgba(11,15,24,0.88)' : 'rgba(255,255,255,0.92)';
+    g.fillRect(lx - 3, ly - 10, tw + 6, 14);
+    g.fillStyle = col; g.textAlign = 'left'; g.fillText(r.Cluster, lx, ly + 1);
+  });
+
+  if (drag && drag.x2 != null) {
+    g.fillStyle = 'rgba(56,189,248,0.12)'; g.strokeStyle = accent; g.lineWidth = 1.2;
+    g.fillRect(drag.x, drag.y, drag.x2 - drag.x, drag.y2 - drag.y);
+    g.strokeRect(drag.x, drag.y, drag.x2 - drag.x, drag.y2 - drag.y);
+  }
+  g.restore();
+
+  if (c && cv.length) {
+    const cbX = W - 62, cbY = m.t + 6, cbH = Math.min(210, plotH - 20);
+    for (let i = 0; i < 100; i++) { g.fillStyle = cmapColor(i / 99); g.fillRect(cbX, cbY + (99 - i) / 100 * cbH, 11, cbH / 98 + 1); }
+    g.strokeStyle = cssVar('--border-strong'); g.strokeRect(cbX, cbY, 11, cbH);
+    g.fillStyle = dimCol; g.textAlign = 'left'; g.font = '10.5px ui-monospace, monospace';
+    g.fillText(fmt(c1), cbX + 15, cbY + 9); g.fillText(fmt(c0), cbX + 15, cbY + cbH);
+    g.save(); g.translate(W - 9, cbY + cbH / 2); g.rotate(-Math.PI / 2);
+    g.textAlign = 'center'; g.fillStyle = textCol; g.font = '600 11px Inter, system-ui, sans-serif';
+    g.fillText(VARS[c][0], 0, 0); g.restore();
+  }
+
+  const [rs, n] = spearman(rows, x, y);
+  $('statsLine').innerHTML = `N = <b>${n}</b> · r<sub>s</sub> = <b>${rs == null ? '–' : rs.toFixed(2)}</b>`;
+}
+
+// =========================================================================
+// CLUSTER INSPECTOR (QUIET MULTI-COMPARE + MINI ORBIT & STRUCTURE)
+// =========================================================================
+function clusterSummaryText(r) {
+  const parts = [];
+  if (num(r.R_mean)) parts.push(r.R_mean < 4 ? 'Bulge / Inner' : r.R_mean < 15 ? 'Disk / Inner Halo' : 'Outer Halo');
+  if (num(r.feh)) parts.push(r.feh < -1.0 ? 'Metal-poor' : 'Metal-rich');
+  if (num(r.ecc)) parts.push(r.ecc > 0.7 ? 'Radial orbit' : r.ecc < 0.3 ? 'Near-circular' : 'Moderate ecc');
+  if (num(r.core)) { if (r.core < 0.1) parts.push('Core-collapsed'); else if (r.core > 0.32) parts.push('Fluffy core'); }
+  return parts.join(' · ');
+}
+
+function findTwins(target, k = 3) {
+  const feats = ['R_mean', 'ecc', 'm5', 'feh', 'rh_m', 'core', 'mu'], logs = new Set(['R_mean', 'm5', 'rh_m']);
+  const stats = {};
+  for (const f of feats) stats[f] = summaryStats(DATA.map(r => r[f]).filter(v => num(v) && (!logs.has(f) || v > 0)).map(v => logs.has(f) ? Math.log10(v) : v));
+  return DATA.filter(r => r.Cluster !== target.Cluster).map(r => {
+    let dist = 0, cnt = 0;
+    for (const f of feats) {
+      const a = target[f], b = r[f];
+      if (num(a) && num(b) && (!logs.has(f) || (a > 0 && b > 0))) {
+        const va = logs.has(f) ? Math.log10(a) : a, vb = logs.has(f) ? Math.log10(b) : b;
+        dist += ((va - vb) / (stats[f].std || 1)) ** 2; cnt++;
+      }
+    }
+    return [cnt >= 4 ? Math.sqrt(dist / cnt) : 999, r];
+  }).sort((a, b) => a[0] - b[0]).slice(0, k);
+}
+
+function drawMiniOrbit(cv, list) {
+  const [g, W, H] = setup(cv); g.clearRect(0, 0, W, H);
+  const valid = list.filter(([r]) => num(r.R_Per) && num(r.R_Apo));
+  if (!valid.length) { g.fillStyle = cssVar('--text-muted'); g.fillText('No orbit data', 12, H / 2); return; }
+  const maxR = Math.max(...valid.map(([r]) => r.R_Apo) * 1.15 ? [10] : [10], ...valid.map(([r]) => r.R_Apo * 1.15));
+  const cx = W / 2, cy = H / 2 - 4, scale = (Math.min(W, H) / 2 - 14) / maxR;
+  g.strokeStyle = 'rgba(245,158,11,0.35)'; g.setLineDash([3, 3]); g.lineWidth = 1;
+  g.beginPath(); g.arc(cx, cy, 8.18 * scale, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#fcd34d'; g.beginPath(); g.arc(cx, cy, 2.8, 0, Math.PI * 2); g.fill();
+  valid.slice().reverse().forEach(([r, col, isMain]) => {
+    const a = (r.R_Per + r.R_Apo) / 2, e = (r.R_Apo - r.R_Per) / (r.R_Apo + r.R_Per || 1);
+    const b = a * Math.sqrt(Math.max(0.01, 1 - e * e)), c = a * e;
+    g.strokeStyle = col; g.lineWidth = isMain ? 1.8 : 1.3;
+    g.beginPath(); g.ellipse(cx - c * scale, cy, a * scale, b * scale, 0, 0, Math.PI * 2); g.stroke();
+    if (num(r.R_GC)) {
+      const rC = Math.max(r.R_Per, Math.min(r.R_Apo, r.R_GC));
+      const nu = Math.acos(e > 1e-4 ? Math.max(-1, Math.min(1, (a * (1 - e * e) / rC - 1) / e)) : 0);
+      g.fillStyle = '#fff'; g.strokeStyle = col; g.lineWidth = 1.5;
+      g.beginPath(); g.arc(cx + rC * Math.cos(nu) * scale, cy - rC * Math.sin(nu) * scale, isMain ? 3.5 : 2.8, 0, Math.PI * 2); g.fill(); g.stroke();
+    }
+  });
+  const primary = valid[0][0];
+  g.fillStyle = cssVar('--text-muted'); g.font = '9.5px ui-monospace, monospace'; g.textAlign = 'center';
+  g.fillText(`${fmt(primary.R_Per)} – ${fmt(primary.R_Apo)} kpc`, W / 2, H - 4);
+}
+
+function drawMiniStructure(cv, r) {
+  const [g, W, H] = setup(cv); g.clearRect(0, 0, W, H);
+  if (!num(r.rh_m)) { g.fillStyle = cssVar('--text-muted'); g.fillText('No structure data', 12, H / 2); return; }
+  const cx = W / 2, cy = H / 2 - 4, maxPx = Math.min(W, H) / 2 - 14;
+  const rJ = num(r.rJ_mean) ? r.rJ_mean : r.rh_m * 8;
+  const radH = Math.max(5, maxPx * Math.sqrt(r.rh_m / rJ));
+  const radC = num(r.rc) ? Math.max(2, maxPx * Math.sqrt(r.rc / rJ)) : 3;
+  g.strokeStyle = 'rgba(148,163,184,0.45)'; g.setLineDash([4, 3]); g.lineWidth = 1.1;
+  g.beginPath(); g.arc(cx, cy, maxPx, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  g.fillStyle = 'rgba(56,189,248,0.18)'; g.strokeStyle = cssVar('--accent'); g.lineWidth = 1.4;
+  g.beginPath(); g.arc(cx, cy, radH, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(251,113,133,0.65)'; g.strokeStyle = cssVar('--coral'); g.lineWidth = 1.1;
+  g.beginPath(); g.arc(cx, cy, radC, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = cssVar('--text-muted'); g.font = '9.5px ui-monospace, monospace'; g.textAlign = 'center';
+  g.fillText(`${fmt(r.rc)} / ${fmt(r.rh_m)} / ${fmt(r.rJ_mean)} pc`, W / 2, H - 4);
+}
+
+function showDetail() {
+  if (!selected) {
+    $('who').textContent = 'Cluster'; $('orbitJumpBtn').style.display = 'none';
+    $('detail').innerHTML = '<p class="muted">Click any cluster in a plot or search above.</p>';
+    return;
+  }
+  $('who').textContent = selected.Cluster;
+  $('orbitJumpBtn').style.display = 'inline-flex';
+
+  const actives = activeClusters();
+  const isComparing = actives.length > 1;
+
+  let html = `<div class="cl-summary">${clusterSummaryText(selected)}</div>`;
+  html += `<div class="cmp-row"><input id="cmpAdd" list="names" placeholder="Compare with another cluster…" autocomplete="off"></div>`;
+  if (isComparing) {
+    html += `<div class="cmp-list">` +
+      actives.map(([r, col, isMain]) =>
+        `<span class="cmp-item"><span class="cmp-dot" style="background:${col}"></span>${r.Cluster}` +
+        (isMain ? '' : `<button class="cmp-rm" data-rm="${r.Cluster}" title="Remove">×</button>`) + `</span>`
+      ).join('') +
+      `<button class="link-btn" id="cmpClear">Clear</button></div>`;
+  }
+
+  html += `<div class="mini-vis-grid">
+    <div class="mini-box"><div class="lbl"><span>Orbit</span><span>e = ${fmt(selected.ecc)}</span></div><canvas id="miniOrb" height="110"></canvas></div>
+    <div class="mini-box"><div class="lbl"><span>Structure</span><span>r<sub>h</sub>/r<sub>J</sub> = ${fmt(selected.fill)}</span></div><canvas id="miniStr" height="110"></canvas></div>
+  </div>`;
+
+  const groups = ['Orbit', 'Mass & Evolution', 'Structure', 'Dynamics', 'Kinematics', 'Chemistry & BHs'];
+  for (const grp of groups) {
+    const gKeys = KEYS.filter(k => VARS[k][2] === grp);
+    html += `<div class="prop-group">${grp}</div><table class="prop-table">`;
+    if (isComparing) {
+      html += `<tr><td class="muted">Property</td>` + actives.map(([r, col]) =>
+        `<td class="val" style="color:${col};font-weight:600">${r.Cluster.replace('NGC_', 'N')}</td>`
+      ).join('') + `</tr>`;
+      for (const k of gKeys) {
+        html += `<tr><td title="${VARS[k][3]}">${SHORT[k]}</td>` + actives.map(([r]) => `<td class="val">${fmt(r[k])}</td>`).join('') + `</tr>`;
+      }
+    } else {
+      for (const k of gKeys) {
+        const v = selected[k];
+        const allVals = DATA.map(r => r[k]).filter(num);
+        const pct = num(v) ? Math.round(100 * allVals.filter(a => a <= v).length / allVals.length) : null;
+        html += `<tr>
+          <td title="${VARS[k][3]}">${VARS[k][0]}</td>
+          <td class="val">${fmt(v)}</td>
+          <td class="pbar">${pct != null ? `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>` : ''}</td>
+          <td class="val muted" style="width:28px">${pct != null ? pct + '%' : '–'}</td>
+        </tr>`;
+      }
+    }
+    html += `</table>`;
+  }
+
+  const twins = findTwins(selected, 3);
+  html += `<div class="twins-line"><span class="muted">Similar clusters:</span> ` +
+    twins.map(([, r]) => `<button class="twin-link" data-twin="${r.Cluster}">${r.Cluster}</button>`).join('') +
+    `<br><span class="muted">[Fe/H] source: ${selected.feh_source || '–'}</span></div>`;
+
+  $('detail').innerHTML = html;
+
+  $('cmpAdd').onchange = () => {
+    const q = $('cmpAdd').value.trim().toLowerCase();
+    const r = DATA.find(x => x.Cluster.toLowerCase() === q);
+    if (r) { $('cmpAdd').value = ''; toggleCompare(r); }
+  };
+  $('detail').querySelectorAll('[data-rm]').forEach(btn => {
+    btn.onclick = () => { compared = compared.filter(c => c.Cluster !== btn.dataset.rm); showDetail(); drawAll(); };
+  });
+  const clr = $('cmpClear');
+  if (clr) clr.onclick = () => { compared = []; showDetail(); drawAll(); };
+  $('detail').querySelectorAll('[data-twin]').forEach(btn => {
+    btn.onclick = () => { const r = DATA.find(x => x.Cluster === btn.dataset.twin); if (r) { selected = r; showDetail(); drawAll(); } };
+  });
+
+  drawMiniOrbit($('miniOrb'), actives);
+  drawMiniStructure($('miniStr'), selected);
+}
+
+// =========================================================================
+// TAB 2: ORBITS (CROSS-HOVER + INLINE READOUT + MULTI-COMPARE)
+// =========================================================================
+function mapRadius(rKpc, maxR, maxPx, isLog) {
+  return isLog ? Math.log10(1 + Math.max(0, rKpc) / 0.35) / Math.log10(1 + maxR / 0.35) * maxPx : Math.min(maxR * 1.1, rKpc) / maxR * maxPx;
+}
+
+function updateOrbitReadout() {
+  const r = hovered || selected;
+  if (!r) { $('orbitReadout').textContent = ''; return; }
+  const tag = hovered && hovered !== selected ? 'Hover: ' : '';
+  $('orbitReadout').innerHTML = `${tag}<b>${r.Cluster}</b> · R<sub>p</sub> ${fmt(r.R_Per)} – R<sub>a</sub> ${fmt(r.R_Apo)} kpc · R<sub>GC</sub> ${fmt(r.R_GC)} kpc · e = ${fmt(r.ecc)} · [Fe/H] ${fmt(r.feh)} · M/M<sub>ini</sub> ${fmt(r.mu)}`;
+}
+
+function drawOrbitCanvas(rows) {
+  updateOrbitReadout();
+  const [g, W, H] = setup($('orbitCanvas'));
+  const isLog = $('orbLog').checked, showPop = $('orbPop').checked;
+  const maxR = isLog ? 250 : +$('orbMaxR').value, colKey = $('orbColor').value;
+
+  g.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2, maxPx = Math.min(W, H) / 2 - 24;
+  const bg = g.createRadialGradient(cx, cy, 4, cx, cy, maxPx * 1.15);
+  if (isDark()) { bg.addColorStop(0, '#16223b'); bg.addColorStop(0.4, '#0d1424'); bg.addColorStop(1, '#080c14'); }
+  else { bg.addColorStop(0, '#e2e8f0'); bg.addColorStop(0.5, '#f1f5f9'); bg.addColorStop(1, '#f8fafc'); }
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+  g.fillStyle = isDark() ? 'rgba(56,189,248,0.04)' : 'rgba(2,132,199,0.04)';
+  g.beginPath(); g.arc(cx, cy, mapRadius(15, maxR, maxPx, isLog), 0, Math.PI * 2); g.fill();
+  g.fillStyle = isDark() ? 'rgba(245,158,11,0.08)' : 'rgba(217,119,6,0.06)';
+  g.beginPath(); g.arc(cx, cy, mapRadius(3, maxR, maxPx, isLog), 0, Math.PI * 2); g.fill();
+
+  const rings = isLog ? [1, 3, 8.18, 15, 40, 100, 220] : [3, 8.18, 15, 30, 50, 100, 200, 400].filter(r => r <= maxR);
+  g.font = '10.5px ui-monospace, monospace';
+  rings.forEach(r => {
+    const px = mapRadius(r, maxR, maxPx, isLog);
+    if (px < 8 || px > maxPx + 4) return;
+    const isSun = Math.abs(r - 8.18) < 0.05;
+    g.strokeStyle = isSun ? 'rgba(245,158,11,0.55)' : cssVar('--grid-strong');
+    g.lineWidth = isSun ? 1.4 : 1; g.setLineDash(isSun ? [5, 4] : [2, 4]);
+    g.beginPath(); g.arc(cx, cy, px, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    g.fillStyle = isSun ? cssVar('--warm') : cssVar('--text-muted'); g.textAlign = 'left';
+    g.fillText(isSun ? '☉ 8.2 kpc' : r + ' kpc', cx + 4, cy - px + 11);
+  });
+
+  const sunPx = mapRadius(8.18, maxR, maxPx, isLog);
+  if (sunPx <= maxPx) { g.fillStyle = cssVar('--warm'); g.beginPath(); g.arc(cx, cy - sunPx, 3.8, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#fef08a'; g.beginPath(); g.arc(cx, cy, 4.2, 0, Math.PI * 2); g.fill();
+
+  const cv = colKey ? sorted(DATA.map(r => r[colKey]).filter(num)) : [];
+  const c0 = cv.length ? quant(cv, 0.05) : 0, c1 = cv.length ? quant(cv, 0.95) : 1;
+  const colorOf = (r, a) => colKey && num(r[colKey]) ? cmapColor((r[colKey] - c0) / (c1 - c0 || 1), a) : `rgba(56,189,248,${a})`;
+
+  function traceOrbit(r, strokeStyle, lw) {
+    if (!num(r.R_Per) || !num(r.R_Apo)) return null;
+    const a = (r.R_Per + r.R_Apo) / 2, e = Math.min(0.99, (r.R_Apo - r.R_Per) / (r.R_Apo + r.R_Per || 1));
+    const phi0 = ORBIT_ANGLES.get(r.Cluster) || 0;
+    g.strokeStyle = strokeStyle; g.lineWidth = lw; g.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const nu = i / 72 * Math.PI * 2, rad = a * (1 - e * e) / (1 + e * Math.cos(nu));
+      const pr = mapRadius(rad, maxR, maxPx, isLog);
+      const px = cx + pr * Math.cos(nu + phi0), py = cy + pr * Math.sin(nu + phi0);
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.closePath(); g.stroke();
+
+    let nuPos = 0;
+    if (orbitAnim) {
+      const period = Math.pow(Math.max(0.5, a) / 8.18, 1.15);
+      const M = (orbitPhase / period + phi0) % (Math.PI * 2);
+      let E = M; for (let it = 0; it < 4; it++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      nuPos = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+    } else if (num(r.R_GC)) {
+      const rC = Math.max(r.R_Per, Math.min(r.R_Apo, r.R_GC));
+      nuPos = Math.acos(e > 1e-4 ? Math.max(-1, Math.min(1, (a * (1 - e * e) / rC - 1) / e)) : 0);
+    }
+    const rPos = a * (1 - e * e) / (1 + e * Math.cos(nuPos)), pr = mapRadius(rPos, maxR, maxPx, isLog);
+    return { x: cx + pr * Math.cos(nuPos + phi0), y: cy + pr * Math.sin(nuPos + phi0), phi0 };
+  }
+
+  function drawHighlightOrbit(r, col, lw = 2.4) {
+    const pos = traceOrbit(r, col, lw);
+    if (!pos) return;
+    const pPer = mapRadius(r.R_Per, maxR, maxPx, isLog), pApo = mapRadius(r.R_Apo, maxR, maxPx, isLog);
+    g.fillStyle = col;
+    g.beginPath(); g.arc(cx + pPer * Math.cos(pos.phi0), cy + pPer * Math.sin(pos.phi0), 3.3, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(cx - pApo * Math.cos(pos.phi0), cy - pApo * Math.sin(pos.phi0), 3.3, 0, Math.PI * 2); g.fill();
+    g.save(); g.shadowColor = col; g.shadowBlur = 10;
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(pos.x, pos.y, 5.2, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = col; g.lineWidth = 2.2; g.stroke(); g.restore();
+    g.font = '700 11.5px Inter, system-ui, sans-serif';
+    const tw = g.measureText(r.Cluster).width;
+    const lx = pos.x + 10 + tw > W - 8 ? pos.x - tw - 12 : pos.x + 9, ly = pos.y - 6;
+    g.fillStyle = isDark() ? 'rgba(9,13,22,0.85)' : 'rgba(255,255,255,0.9)';
+    g.fillRect(lx - 3, ly - 10, tw + 6, 14);
+    g.fillStyle = col; g.textAlign = 'left'; g.fillText(r.Cluster, lx, ly);
+    orbitHitPts.push([pos.x, pos.y, r]);
+  }
+
+  orbitHitPts = [];
+  const validRows = rows.filter(r => num(r.R_Per) && num(r.R_Apo));
+  for (const r of validRows) {
+    if (showPop) {
+      const pos = traceOrbit(r, colorOf(r, isDark() ? 0.14 : 0.2), 1);
+      if (pos) { g.fillStyle = colorOf(r, 0.78); g.beginPath(); g.arc(pos.x, pos.y, 2.8, 0, Math.PI * 2); g.fill(); orbitHitPts.push([pos.x, pos.y, r]); }
+    } else {
+      const phi0 = ORBIT_ANGLES.get(r.Cluster) || 0, pr = mapRadius(r.R_GC || r.R_mean, maxR, maxPx, isLog);
+      const px = cx + pr * Math.cos(phi0), py = cy + pr * Math.sin(phi0);
+      g.fillStyle = colorOf(r, 0.8); g.beginPath(); g.arc(px, py, 3.2, 0, Math.PI * 2); g.fill(); orbitHitPts.push([px, py, r]);
+    }
+  }
+
+  // Draw selected + compared orbits
+  activeClusters().slice().reverse().forEach(([r, col]) => drawHighlightOrbit(r, col, 2.3));
+  // Draw live cross-hovered orbit on top in luminous accent
+  if (hovered && (!selected || hovered.Cluster !== selected.Cluster)) {
+    drawHighlightOrbit(hovered, isDark() ? '#e0f2fe' : '#0284c7', 2.2);
+  }
+  $('orbitSummary').textContent = `${validRows.length} orbits`;
+}
+
+function drawRpRaCanvas(rows) {
+  const [g, W, H] = setup($('rpRaCanvas')); g.clearRect(0, 0, W, H);
+  const colKey = $('orbColor').value;
+  const d = rows.filter(r => num(r.R_Per) && num(r.R_Apo) && r.R_Per > 0 && r.R_Apo > 0);
+  rpRaHitPts = [];
+  if (!d.length) return;
+
+  const m = { l: 50, r: 14, t: 12, b: 34 }, plotW = W - m.l - m.r, plotH = H - m.t - m.b;
+  const sx = scaler(0.08, 200, m.l, m.l + plotW, true), sy = scaler(0.3, 600, m.t + plotH, m.t, true);
+
+  g.fillStyle = isDark() ? 'rgba(9,13,22,0.5)' : 'rgba(241,245,249,0.7)'; g.fillRect(m.l, m.t, plotW, plotH);
+  g.strokeStyle = cssVar('--grid'); g.fillStyle = cssVar('--text-muted'); g.lineWidth = 1; g.textAlign = 'center';
+  for (const t of [0.1, 0.5, 1, 5, 10, 50, 100]) {
+    const px = sx(t); if (px >= m.l && px <= m.l + plotW) { g.beginPath(); g.moveTo(px, m.t); g.lineTo(px, m.t + plotH); g.stroke(); g.fillText(fmt(t), px, m.t + plotH + 14); }
+  }
+  g.textAlign = 'right';
+  for (const t of [0.5, 1, 5, 10, 50, 100, 500]) {
+    const py = sy(t); if (py >= m.t && py <= m.t + plotH) { g.beginPath(); g.moveTo(m.l, py); g.lineTo(m.l + plotW, py); g.stroke(); g.fillText(fmt(t), m.l - 6, py + 4); }
+  }
+
+  g.save(); g.beginPath(); g.rect(m.l, m.t, plotW, plotH); g.clip();
+  for (const e of [0, 0.3, 0.6, 0.85]) {
+    const k = (1 + e) / (1 - e);
+    g.strokeStyle = e === 0 ? 'rgba(148,163,184,0.45)' : 'rgba(148,163,184,0.22)';
+    g.setLineDash(e === 0 ? [] : [4, 4]);
+    g.beginPath(); g.moveTo(sx(0.08), sy(0.08 * k)); g.lineTo(sx(200), sy(200 * k)); g.stroke(); g.setLineDash([]);
+    const lx = e === 0 ? 45 : (e === 0.3 ? 25 : (e === 0.6 ? 12 : 3.5));
+    const tx = sx(lx) + 3, ty = sy(lx * k) - 3, lbl = 'e=' + e;
+    g.font = '600 10px ui-monospace, monospace'; g.textAlign = 'left';
+    const lw = g.measureText(lbl).width;
+    g.fillStyle = isDark() ? 'rgba(9,13,22,0.8)' : 'rgba(255,255,255,0.88)'; g.fillRect(tx - 2, ty - 9, lw + 4, 12);
+    g.fillStyle = cssVar('--text-dim'); g.fillText(lbl, tx, ty);
+  }
+
+  const cv = colKey ? sorted(DATA.map(r => r[colKey]).filter(num)) : [];
+  const c0 = cv.length ? quant(cv, 0.05) : 0, c1 = cv.length ? quant(cv, 0.95) : 1;
+  for (const r of d) {
+    const px = sx(r.R_Per), py = sy(r.R_Apo);
+    g.fillStyle = colKey && num(r[colKey]) ? cmapColor((r[colKey] - c0) / (c1 - c0 || 1), 0.86) : cssVar('--accent');
+    g.beginPath(); g.arc(px, py, 3.8, 0, Math.PI * 2); g.fill(); rpRaHitPts.push([px, py, r]);
+  }
+  activeClusters().forEach(([r, col]) => {
+    if (!num(r.R_Per) || !num(r.R_Apo)) return;
+    g.strokeStyle = col; g.lineWidth = 2.2;
+    g.beginPath(); g.arc(sx(r.R_Per), sy(r.R_Apo), 7.5, 0, Math.PI * 2); g.stroke();
+  });
+  if (hovered && num(hovered.R_Per) && num(hovered.R_Apo)) {
+    g.strokeStyle = isDark() ? '#e0f2fe' : '#0284c7'; g.lineWidth = 2;
+    g.beginPath(); g.arc(sx(hovered.R_Per), sy(hovered.R_Apo), 7, 0, Math.PI * 2); g.stroke();
+  }
+  g.restore();
+
+  g.strokeStyle = cssVar('--border-strong'); g.strokeRect(m.l, m.t, plotW, plotH);
+  g.fillStyle = cssVar('--text'); g.textAlign = 'center'; g.font = '600 11px Inter, system-ui, sans-serif';
+  g.fillText('Pericentre R_p [kpc] (log)', m.l + plotW / 2, H - 4);
+  g.save(); g.translate(13, m.t + plotH / 2); g.rotate(-Math.PI / 2); g.fillText('Apocentre R_a [kpc]', 0, 0); g.restore();
+}
+
+function drawExcursionCanvas(rows) {
+  const [g, W, H] = setup($('excursionCanvas')); g.clearRect(0, 0, W, H);
+  const sortKey = $('excSort').value, colKey = $('orbColor').value;
+  const d = rows.filter(r => num(r.R_Per) && num(r.R_Apo) && r.R_Per > 0 && r.R_Apo > 0)
+    .sort((a, b) => (a[sortKey] ?? -999) - (b[sortKey] ?? -999));
+  excHitBars = []; if (!d.length) return;
+
+  const m = { l: 14, r: 14, t: 8, b: 32 }, plotW = W - m.l - m.r, plotH = H - m.t - m.b;
+  const sx = scaler(0.08, 520, m.l, m.l + plotW, true);
+  g.fillStyle = isDark() ? 'rgba(9,13,22,0.5)' : 'rgba(241,245,249,0.7)'; g.fillRect(m.l, m.t, plotW, plotH);
+
+  g.textAlign = 'center';
+  for (const t of [0.1, 0.5, 1, 3, 8.18, 20, 50, 150, 500]) {
+    const px = sx(t), isSun = Math.abs(t - 8.18) < 0.05;
+    g.strokeStyle = isSun ? 'rgba(245,158,11,0.5)' : cssVar('--grid');
+    g.beginPath(); g.moveTo(px, m.t); g.lineTo(px, m.t + plotH); g.stroke();
+    g.fillStyle = isSun ? cssVar('--warm') : cssVar('--text-muted');
+    g.fillText(isSun ? '☉' : fmt(t), px, m.t + plotH + 14);
+  }
+
+  const cv = colKey ? sorted(DATA.map(r => r[colKey]).filter(num)) : [];
+  const c0 = cv.length ? quant(cv, 0.05) : 0, c1 = cv.length ? quant(cv, 0.95) : 1;
+  const activeMap = new Map(activeClusters().map(([r, col]) => [r.Cluster, col]));
+  const rowH = plotH / d.length;
+  d.forEach((r, i) => {
+    const y = m.t + (i + 0.5) * rowH;
+    const isHov = hovered && r.Cluster === hovered.Cluster;
+    const activeCol = activeMap.get(r.Cluster);
+    const col = isHov ? (isDark() ? '#e0f2fe' : '#0284c7') : (activeCol || (colKey && num(r[colKey]) ? cmapColor((r[colKey] - c0) / (c1 - c0 || 1), 0.8) : cssVar('--accent')));
+    g.strokeStyle = col; g.lineWidth = (isHov || activeCol) ? Math.max(2.6, rowH) : Math.max(1.2, rowH * 0.72);
+    g.beginPath(); g.moveTo(sx(r.R_Per), y); g.lineTo(sx(r.R_Apo), y); g.stroke();
+    if (num(r.R_GC) && r.R_GC > 0) {
+      g.fillStyle = (isHov || activeCol) ? '#fff' : col;
+      g.beginPath(); g.arc(sx(r.R_GC), y, (isHov || activeCol) ? 3.4 : Math.min(2.2, Math.max(1.2, rowH * 0.45)), 0, Math.PI * 2); g.fill();
+    }
+    excHitBars.push([y, Math.max(3, rowH / 2), r]);
+  });
+
+  g.strokeStyle = cssVar('--border-strong'); g.strokeRect(m.l, m.t, plotW, plotH);
+  g.fillStyle = cssVar('--text'); g.textAlign = 'center'; g.font = '600 11px Inter, system-ui, sans-serif';
+  g.fillText('Radius [kpc] (log) · sorted by ' + SHORT[sortKey], m.l + plotW / 2, H - 3);
+}
+
+// =========================================================================
+// TAB 3: DISTRIBUTIONS (DRAG-TO-BRUSH + REF LINES + MULTI-COMPARE)
+// =========================================================================
+function getSplitGroups(rows, splitKey) {
+  if (splitKey === 'selection') {
+    if (rows.length < DATA.length) return [
+      { name: 'Full MW', rows: DATA, color: '#94a3b8', ghost: true },
+      { name: 'Selection', rows, color: '#38bdf8', ghost: false }
+    ];
+    return [{ name: 'All Milky Way GCs', rows: DATA, color: '#38bdf8', ghost: false }];
+  }
+  if (splitKey === 'feh_bimodal') return [
+    { name: 'Metal-Poor (< -1.0)', rows: rows.filter(r => num(r.feh) && r.feh < -1.0), color: '#38bdf8' },
+    { name: 'Metal-Rich (≥ -1.0)', rows: rows.filter(r => num(r.feh) && r.feh >= -1.0), color: '#f59e0b' }
+  ];
+  if (splitKey === 'zone') return [
+    { name: 'Bulge / Inner (< 4)', rows: rows.filter(r => num(r.R_mean) && r.R_mean < 4), color: '#f59e0b' },
+    { name: 'Disk / Inner Halo', rows: rows.filter(r => num(r.R_mean) && r.R_mean >= 4 && r.R_mean <= 15), color: '#38bdf8' },
+    { name: 'Outer Halo (> 15)', rows: rows.filter(r => num(r.R_mean) && r.R_mean > 15), color: '#a78bfa' }
+  ];
+  if (splitKey === 'ecc_grp') return [
+    { name: 'Circular (< 0.35)', rows: rows.filter(r => num(r.ecc) && r.ecc < 0.35), color: '#34d399' },
+    { name: 'Moderate (0.35–0.7)', rows: rows.filter(r => num(r.ecc) && r.ecc >= 0.35 && r.ecc <= 0.7), color: '#38bdf8' },
+    { name: 'Radial (> 0.7)', rows: rows.filter(r => num(r.ecc) && r.ecc > 0.7), color: '#fb7185' }
+  ];
+  if (splitKey === 'core_grp') return [
+    { name: 'Collapsed (< 0.1)', rows: rows.filter(r => num(r.core) && r.core < 0.1), color: '#fb7185' },
+    { name: 'Intermediate', rows: rows.filter(r => num(r.core) && r.core >= 0.1 && r.core <= 0.3), color: '#38bdf8' },
+    { name: 'Fluffy / BH (> 0.3)', rows: rows.filter(r => num(r.core) && r.core > 0.3), color: '#a78bfa' }
+  ];
+  if (splitKey === 'mu_grp') return [
+    { name: 'Stripped (< 0.15)', rows: rows.filter(r => num(r.mu) && r.mu < 0.15), color: '#fb7185' },
+    { name: 'Moderate', rows: rows.filter(r => num(r.mu) && r.mu >= 0.15 && r.mu <= 0.35), color: '#f59e0b' },
+    { name: 'Intact (> 0.35)', rows: rows.filter(r => num(r.mu) && r.mu > 0.35), color: '#34d399' }
+  ];
+  return [];
+}
+
+function drawDistStudio(rows) {
+  const [g, W, H] = setup($('distCanvas')); g.clearRect(0, 0, W, H);
+  const key = $('distVar').value, splitKey = $('distSplit').value, useLog = $('distLog').checked;
+  // Use un-brushed rows for axis bounds when brushing this variable so the range stays stable
+  const baseRows = (brush && brush.key === key) ? selection(true) : rows;
+  const groups = getSplitGroups(rows, splitKey).map(gr => {
+    const raw = gr.rows.map(r => r[key]).filter(v => num(v) && (!useLog || v > 0));
+    const vals = useLog ? raw.map(Math.log10) : raw;
+    return { ...gr, raw, vals, stats: summaryStats(raw), tStats: summaryStats(vals) };
+  }).filter(gr => gr.vals.length > 0);
+
+  const boundVals = sorted(baseRows.map(r => r[key]).filter(v => num(v) && (!useLog || v > 0)).map(v => useLog ? Math.log10(v) : v));
+  distView = null;
+  if (!groups.length || !boundVals.length) {
+    g.fillStyle = cssVar('--text-muted'); g.fillText('No valid values (uncheck log scale for negative values).', 20, 40);
+    $('distStatsBox').innerHTML = ''; return;
+  }
+
+  let lo = boundVals[0], hi = boundVals[boundVals.length - 1];
+  if (!useLog && VARS[key][1] && boundVals.length > 15) hi = quant(boundVals, 0.96);
+  const pad = (hi - lo) * 0.06 || 0.5; lo -= pad; hi += pad;
+
+  const boxStripH = 14 * groups.length + 10;
+  const m = { l: 50, r: 18, t: 22, b: 34 + boxStripH }, plotW = W - m.l - m.r, plotH = H - m.t - m.b;
+  const sx = scaler(lo, hi, m.l, m.l + plotW, false);
+  distView = { sx, m, plotW, plotH, useLog, key };
+
+  g.fillStyle = isDark() ? 'rgba(9,13,22,0.5)' : 'rgba(241,245,249,0.7)'; g.fillRect(m.l, m.t, plotW, plotH);
+  g.strokeStyle = cssVar('--grid'); g.fillStyle = cssVar('--text-muted'); g.textAlign = 'center';
+  for (const t of ticks(lo, hi, false, 7)) {
+    const px = sx(t); g.beginPath(); g.moveTo(px, m.t); g.lineTo(px, m.t + plotH); g.stroke();
+    g.fillText(useLog ? fmt(10**t) : fmt(t), px, H - 14);
+  }
+
+  // Physical reference markers on Distribution Explorer
+  if (VARS[key][4] === 'kpc') {
+    const rv = useLog ? Math.log10(8.18) : 8.18;
+    if (rv > lo && rv < hi) {
+      const px = sx(rv);
+      g.strokeStyle = 'rgba(245,158,11,0.45)'; g.lineWidth = 1.2; g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(px, m.t); g.lineTo(px, m.t + plotH); g.stroke(); g.setLineDash([]);
+      g.fillStyle = cssVar('--warm'); g.font = '10px ui-monospace, monospace'; g.textAlign = 'left';
+      g.fillText('☉ 8.2 kpc', px + 4, m.t + 12);
+    }
+  } else if (key === 'feh' && !useLog && -1.0 > lo && -1.0 < hi) {
+    const px = sx(-1.0);
+    g.strokeStyle = 'rgba(148,163,184,0.4)'; g.lineWidth = 1.2; g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(px, m.t); g.lineTo(px, m.t + plotH); g.stroke(); g.setLineDash([]);
+    g.fillStyle = cssVar('--text-muted'); g.font = '10px ui-monospace, monospace'; g.textAlign = 'left';
+    g.fillText('[Fe/H] = -1', px + 4, m.t + 12);
+  }
+
+  if (distMode === 'pdf') {
+    const nBins = 24, w = (hi - lo) / nBins || 1;
+    let maxY = 1e-9;
+    const prepared = groups.map(gr => {
+      const bins = Array(nBins).fill(0); let cnt = 0;
+      for (const v of gr.vals) if (v >= lo && v <= hi) { bins[Math.min(nBins - 1, Math.floor((v - lo) / w))]++; cnt++; }
+      const dens = bins.map(b => b / (Math.max(1, cnt) * w));
+      const kde = computeKDE(gr.vals.filter(v => v >= lo && v <= hi), lo, hi, 130);
+      maxY = Math.max(maxY, ...dens, ...kde.map(p => p[1]));
+      return { ...gr, dens, kde };
+    });
+    const sy = scaler(0, maxY * 1.12, m.t + plotH, m.t, false);
+    prepared.forEach(gr => {
+      if (prepared.length <= 2) {
+        g.fillStyle = gr.color + (gr.ghost ? '22' : '32');
+        gr.dens.forEach((dVal, i) => {
+          const x1 = sx(lo + i * w), x2 = sx(lo + (i + 1) * w), y = sy(dVal);
+          g.fillRect(x1 + 0.5, y, Math.max(1, x2 - x1 - 1.5), m.t + plotH - y);
+        });
+      }
+      if (gr.kde.length) {
+        g.beginPath();
+        gr.kde.forEach(([vx, vy], i) => { const px = sx(vx), py = sy(vy); if (i === 0) { g.moveTo(px, m.t + plotH); g.lineTo(px, py); } else g.lineTo(px, py); });
+        g.lineTo(sx(hi), m.t + plotH); g.closePath();
+        g.fillStyle = gr.color + (gr.ghost ? '16' : '24'); g.fill();
+        g.strokeStyle = gr.color; g.lineWidth = gr.ghost ? 1.4 : 2.2;
+        if (gr.ghost) g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]);
+      }
+    });
+  } else {
+    const sy = scaler(0, 1, m.t + plotH, m.t, false);
+    g.strokeStyle = cssVar('--grid'); g.fillStyle = cssVar('--text-muted'); g.textAlign = 'right';
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) { const py = sy(t); g.beginPath(); g.moveTo(m.l, py); g.lineTo(m.l + plotW, py); g.stroke(); g.fillText(Math.round(t * 100) + '%', m.l - 6, py + 4); }
+    groups.forEach(gr => {
+      const s = sorted(gr.vals); g.strokeStyle = gr.color; g.lineWidth = gr.ghost ? 1.5 : 2.2;
+      if (gr.ghost) g.setLineDash([5, 4]); g.beginPath();
+      s.forEach((v, i) => { const px = sx(Math.max(lo, Math.min(hi, v))), py = sy((i + 1) / s.length); i ? g.lineTo(px, py) : g.moveTo(px, py); });
+      g.stroke(); g.setLineDash([]);
+    });
+  }
+
+  // Active brush or drag highlight band
+  if (distDrag && distDrag.x2 != null) {
+    const bx1 = Math.max(m.l, Math.min(distDrag.x1, distDrag.x2));
+    const bx2 = Math.min(m.l + plotW, Math.max(distDrag.x1, distDrag.x2));
+    g.fillStyle = 'rgba(56,189,248,0.16)'; g.fillRect(bx1, m.t, bx2 - bx1, plotH);
+    g.strokeStyle = cssVar('--accent'); g.lineWidth = 1.2; g.strokeRect(bx1, m.t, bx2 - bx1, plotH);
+  } else if (brush && brush.key === key) {
+    const bLo = useLog ? Math.log10(Math.max(1e-9, brush.lo)) : brush.lo;
+    const bHi = useLog ? Math.log10(Math.max(1e-9, brush.hi)) : brush.hi;
+    const bx1 = Math.max(m.l, sx(bLo)), bx2 = Math.min(m.l + plotW, sx(bHi));
+    g.fillStyle = 'rgba(56,189,248,0.12)'; g.fillRect(bx1, m.t, bx2 - bx1, plotH);
+    g.strokeStyle = cssVar('--accent'); g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(bx1, m.t); g.lineTo(bx1, m.t + plotH); g.moveTo(bx2, m.t); g.lineTo(bx2, m.t + plotH); g.stroke();
+  }
+
+  // Highlighted cluster markers
+  activeClusters().forEach(([r, col]) => {
+    const v = r[key];
+    if (!num(v) || (useLog && v <= 0)) return;
+    const tv = useLog ? Math.log10(v) : v;
+    if (tv < lo || tv > hi) return;
+    const px = sx(tv);
+    g.strokeStyle = col; g.lineWidth = 1.8; g.setLineDash([4, 3]);
+    g.beginPath(); g.moveTo(px, m.t); g.lineTo(px, m.t + plotH); g.stroke(); g.setLineDash([]);
+    g.fillStyle = col; g.font = '700 10.5px Inter, system-ui, sans-serif'; g.textAlign = 'center';
+    g.fillText(r.Cluster, px, m.t - 6);
+  });
+
+  // IQR box strips
+  groups.forEach((gr, idx) => {
+    const by = m.t + plotH + 10 + idx * 14, st = gr.tStats;
+    g.strokeStyle = gr.color; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(sx(Math.max(lo, st.min)), by); g.lineTo(sx(Math.min(hi, st.max)), by); g.stroke();
+    const x25 = sx(Math.max(lo, st.q25)), x75 = sx(Math.min(hi, st.q75));
+    g.fillStyle = gr.color + '55'; g.fillRect(x25, by - 4, Math.max(2, x75 - x25), 8); g.strokeRect(x25, by - 4, Math.max(2, x75 - x25), 8);
+    g.strokeStyle = '#fff'; g.lineWidth = 2; const xm = sx(Math.max(lo, Math.min(hi, st.med)));
+    g.beginPath(); g.moveTo(xm, by - 5); g.lineTo(xm, by + 5); g.stroke();
+  });
+
+  g.strokeStyle = cssVar('--border-strong'); g.strokeRect(m.l, m.t, plotW, plotH);
+  g.fillStyle = cssVar('--text'); g.textAlign = 'center'; g.font = '600 11.5px Inter, system-ui, sans-serif';
+  g.fillText(VARS[key][0] + (useLog ? ' (log spaced)' : ''), m.l + plotW / 2, H - 1);
+
+  let ly = m.t + 16;
+  groups.forEach(gr => {
+    g.fillStyle = gr.color; g.fillRect(m.l + plotW - 175, ly - 8, 9, 9);
+    g.fillStyle = cssVar('--text'); g.textAlign = 'left'; g.font = '11px Inter, system-ui, sans-serif';
+    g.fillText(`${gr.name} (${gr.vals.length})`, m.l + plotW - 161, ly); ly += 15;
+  });
+
+  $('clearBrush').style.display = brush ? 'inline' : 'none';
+  $('brushStatus').textContent = brush ? `Brushed ${SHORT[brush.key]}: ${fmt(brush.lo)} to ${fmt(brush.hi)}` : '';
+
+  let sh = `<p style="margin:0 0 10px;color:var(--text)"><b>${VARS[key][0]}</b><br><span class="muted">${VARS[key][3]}</span></p>`;
+  sh += `<table class="prop-table"><tr><td class="muted">Group</td><td class="val muted">N</td><td class="val muted">Median</td><td class="val muted">IQR</td></tr>`;
+  groups.forEach(gr => {
+    const s = gr.stats;
+    sh += `<tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${gr.color};margin-right:6px"></span>${gr.name}</td>
+      <td class="val">${s.n}</td><td class="val">${fmt(s.med)}</td><td class="val">${fmt(s.q25)}–${fmt(s.q75)}</td></tr>`;
+  });
+  sh += `</table>`;
+  if (groups.length === 2) {
+    const ks = ksTest(groups[0].raw, groups[1].raw);
+    if (ks) {
+      const pTxt = ks.p < 0.001 ? 'p < 0.001' : 'p = ' + ks.p.toFixed(3);
+      sh += `<p class="muted" style="margin-top:12px">Two-sample KS test: <b style="color:var(--text);font-family:var(--mono)">D = ${ks.D.toFixed(2)}</b> (${pTxt})</p>`;
+    }
+  }
+  $('distStatsBox').innerHTML = sh;
+}
+
+function drawSmallMultiples(rows) {
+  const grid = $('smGrid'), curKey = $('distVar').value;
+  if (!grid.children.length) {
+    SM_KEYS.forEach(k => {
+      const card = document.createElement('div'); card.className = 'sm-card'; card.dataset.key = k;
+      card.innerHTML = `<div class="sm-head"><span class="sm-title">${VARS[k][0]}</span><span class="sm-med" id="sm-med-${k}"></span></div><canvas id="sm-cv-${k}" height="64"></canvas>`;
+      card.onclick = () => {
+        $('distVar').value = k; $('distLog').checked = VARS[k][1];
+        drawDistStudio(selection());
+        grid.querySelectorAll('.sm-card').forEach(c => c.classList.toggle('active', c.dataset.key === k));
+      };
+      grid.append(card);
+    });
+  }
+  grid.querySelectorAll('.sm-card').forEach(c => c.classList.toggle('active', c.dataset.key === curKey));
+
+  SM_KEYS.forEach(k => {
+    const isLog = VARS[k][1];
+    const allV = DATA.map(r => r[k]).filter(v => num(v) && (!isLog || v > 0)).map(v => isLog ? Math.log10(v) : v);
+    const selV = rows.map(r => r[k]).filter(v => num(v) && (!isLog || v > 0)).map(v => isLog ? Math.log10(v) : v);
+    const selRaw = rows.map(r => r[k]).filter(num);
+    $('sm-med-' + k).textContent = selRaw.length ? fmt(quant(sorted(selRaw), 0.5)) : '–';
+    const [g, W, H] = setup($('sm-cv-' + k)); g.clearRect(0, 0, W, H);
+    if (allV.length < 3) return;
+    const sAll = sorted(allV), lo = sAll[0], hi = sAll[sAll.length - 1];
+    const kAll = computeKDE(allV, lo, hi, 55), kSel = selV.length >= 2 ? computeKDE(selV, lo, hi, 55) : [];
+    const maxY = Math.max(1e-9, ...kAll.map(p => p[1]), ...kSel.map(p => p[1]));
+    const drawC = (kde, fill, stroke) => {
+      if (!kde.length) return;
+      g.beginPath();
+      kde.forEach(([vx, vy], i) => { const px = (vx - lo) / (hi - lo || 1) * (W - 4) + 2, py = H - 14 - (vy / maxY) * (H - 18); if (i === 0) { g.moveTo(px, H - 14); g.lineTo(px, py); } else g.lineTo(px, py); });
+      g.lineTo(W - 2, H - 14); g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 1.3; g.stroke();
+    };
+    drawC(kAll, 'rgba(148,163,184,0.12)', 'rgba(148,163,184,0.4)');
+    drawC(kSel, 'rgba(56,189,248,0.24)', cssVar('--accent'));
+    activeClusters().forEach(([r, col]) => {
+      if (num(r[k]) && (!isLog || r[k] > 0)) {
+        const sv = isLog ? Math.log10(r[k]) : r[k], px = (sv - lo) / (hi - lo || 1) * (W - 4) + 2;
+        g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, 3); g.lineTo(px, H - 14); g.stroke();
+      }
+    });
+    g.fillStyle = cssVar('--text-muted'); g.font = '9.5px ui-monospace, monospace';
+    g.textAlign = 'left'; g.fillText(fmt(isLog ? 10**lo : lo), 2, H - 2);
+    g.textAlign = 'right'; g.fillText(fmt(isLog ? 10**hi : hi), W - 2, H - 2);
+  });
+}
+
+// =========================================================================
+// TAB 4: CORRELATIONS & TABLE
+// =========================================================================
+function drawCorrMatrix(rows) {
+  const [g, W, H] = setup($('corrCanvas')); g.clearRect(0, 0, W, H);
+  const left = 64, top = 8, bottom = 64;
+  const s = Math.min((W - left - 8) / CORR_KEYS.length, (H - top - bottom) / CORR_KEYS.length);
+  corrCells = { left, top, s, mat: [] };
+
+  g.font = '11px Inter, system-ui, sans-serif';
+  CORR_KEYS.forEach((a, i) => {
+    g.fillStyle = cssVar('--text-dim'); g.textAlign = 'right';
+    g.fillText(SHORT[a], left - 6, top + i * s + s / 2 + 4);
+    g.save(); g.translate(left + i * s + s / 2 + 3, top + CORR_KEYS.length * s + 6); g.rotate(-Math.PI / 2); g.fillText(SHORT[a], 0, 0); g.restore();
+    corrCells.mat[i] = [];
+    CORR_KEYS.forEach((b, j) => {
+      const [r, n] = spearman(rows, a, b); corrCells.mat[i][j] = [r, n];
+      const t = r == null ? 0 : Math.abs(r), base = isDark() ? [20, 28, 46] : [241, 245, 249], end = r > 0 ? [56, 189, 248] : [251, 113, 133];
+      g.fillStyle = r == null ? cssVar('--bg-input') : (a === b ? cssVar('--border') : `rgb(${base.map((c, k) => Math.round(c + (end[k] - c) * Math.pow(t, 0.85))).join(',')})`);
+      g.fillRect(left + j * s + 1, top + i * s + 1, s - 2, s - 2);
+      if (r != null && s >= 22 && a !== b) {
+        g.fillStyle = t > 0.55 ? '#06101f' : cssVar('--text'); g.textAlign = 'center'; g.font = '600 10px ui-monospace, monospace';
+        g.fillText(r.toFixed(1), left + j * s + s / 2, top + i * s + s / 2 + 3.5); g.font = '11px Inter, system-ui, sans-serif';
+      }
+    });
+  });
+}
+
+function drawTopCorrelations(rows) {
+  const focus = $('corrFocus').value, pairs = [];
+  if (focus === 'ALL') {
+    for (let i = 0; i < CORR_KEYS.length; i++) for (let j = i + 1; j < CORR_KEYS.length; j++) {
+      const [r, n] = spearman(rows, CORR_KEYS[i], CORR_KEYS[j]);
+      if (r != null && n >= 10) pairs.push({ a: CORR_KEYS[i], b: CORR_KEYS[j], r, n });
+    }
+  } else {
+    for (const k of KEYS) if (k !== focus) {
+      const [r, n] = spearman(rows, focus, k);
+      if (r != null && n >= 8) pairs.push({ a: focus, b: k, r, n });
+    }
+  }
+  pairs.sort((p, q) => Math.abs(q.r) - Math.abs(p.r));
+  const box = $('topCorrList'); box.innerHTML = '';
+  pairs.slice(0, 20).forEach(p => {
+    const el = document.createElement('div'); el.className = 'rank-item';
+    const pct = Math.abs(p.r) * 50, isPos = p.r >= 0;
+    const barStyle = isPos ? `left:50%;width:${pct}%;background:var(--accent)` : `right:50%;width:${pct}%;background:var(--coral)`;
+    el.innerHTML = `<span style="font-weight:500">${focus === 'ALL' ? SHORT[p.a] + ' ↔ ' + SHORT[p.b] : SHORT[p.b]}</span>
+      <div class="rank-bar-wrap"><div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border-strong)"></div><div class="rank-bar" style="${barStyle}"></div></div>
+      <span style="font-family:var(--mono);text-align:right;color:${isPos ? 'var(--accent)' : 'var(--coral)'}">${p.r >= 0 ? '+' : ''}${p.r.toFixed(2)}</span>`;
+    el.onclick = () => { switchTab('explore'); setAxes(p.a, p.b, $('c').value, VARS[p.a][1], VARS[p.b][1], `Spearman r_s = ${p.r.toFixed(2)} (N = ${p.n})`); };
+    box.append(el);
+  });
+}
+
+function drawDataTable(rows) {
+  const q = $('tblFilter').value.trim().toLowerCase();
+  let list = q ? rows.filter(r => r.Cluster.toLowerCase().includes(q)) : rows.slice();
+  const { key, dir } = tableSort;
+  list.sort((a, b) => key === 'Cluster' ? a.Cluster.localeCompare(b.Cluster) * dir : ((num(a[key]) ? a[key] : -1e18) - (num(b[key]) ? b[key] : -1e18)) * dir);
+
+  const thead = $('dataTable').querySelector('thead');
+  thead.innerHTML = '<tr>' + TABLE_COLS.map(c => `<th data-col="${c}">${c === 'Cluster' ? 'Cluster' : SHORT[c]}${key === c ? (dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+  thead.querySelectorAll('th').forEach(th => {
+    th.onclick = () => { const c = th.dataset.col; tableSort = { key: c, dir: tableSort.key === c ? -tableSort.dir : -1 }; drawDataTable(selection()); };
+  });
+
+  const tbody = $('dataTable').querySelector('tbody');
+  tbody.innerHTML = list.map(r => `<tr class="${selected && r.Cluster === selected.Cluster ? 'is-sel' : ''}" data-cl="${r.Cluster}">` +
+    TABLE_COLS.map(c => `<td>${c === 'Cluster' ? '<b>' + r.Cluster + '</b>' : fmt(r[c])}</td>`).join('') + '</tr>').join('');
+  tbody.querySelectorAll('tr').forEach(tr => {
+    tr.onclick = () => { const r = DATA.find(x => x.Cluster === tr.dataset.cl); if (r) { selected = r; showDetail(); drawAll(); } };
+  });
+}
+
+// =========================================================================
+// NAVIGATION & EVENTS
+// =========================================================================
+function switchTab(tab) {
+  activeTab = tab;
+  hovered = null;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+  if (tab !== 'orbits' && orbitAnim) toggleOrbitAnim(false);
+  drawAll();
+}
+
+function drawOrbits() {
+  const rows = selection();
+  drawOrbitCanvas(rows); drawRpRaCanvas(rows); drawExcursionCanvas(rows);
+}
+
+function drawAll() {
+  const rows = selection();
+  $('selCount').textContent = rows.length;
+  if (activeTab === 'explore') drawMain(rows);
+  else if (activeTab === 'orbits') drawOrbits();
+  else if (activeTab === 'dist') { drawDistStudio(rows); drawSmallMultiples(rows); }
+  else if (activeTab === 'corr') { drawCorrMatrix(rows); drawTopCorrelations(rows); drawDataTable(rows); }
+}
+
+function setAxes(x, y, c, lx, ly, note) {
+  $('x').value = x; $('y').value = y; $('c').value = c ?? '';
+  if (lx != null) $('logx').checked = lx;
+  if (ly != null) $('logy').checked = ly;
+  if (note) $('presetNote').textContent = note;
+  zoom = null; drawAll();
+}
+
+function toggleOrbitAnim(force) {
+  orbitAnim = force != null ? force : !orbitAnim;
+  $('playOrbit').textContent = orbitAnim ? '⏸ Pause' : '▶ Animate';
+  $('playOrbit').classList.toggle('active', orbitAnim);
+  if (orbitAnim) {
+    lastTs = performance.now();
+    const tick = ts => {
+      if (!orbitAnim) return;
+      orbitPhase += (ts - lastTs) / 1000 * 0.85; lastTs = ts;
+      drawOrbitCanvas(selection()); orbitRaf = requestAnimationFrame(tick);
+    };
+    orbitRaf = requestAnimationFrame(tick);
+  } else if (orbitRaf) { cancelAnimationFrame(orbitRaf); orbitRaf = null; drawOrbitCanvas(selection()); }
+}
+
+// Populate controls
+for (const k of KEYS) for (const id of ['x', 'y', 'c', 'orbColor', 'distVar', 'corrFocus']) $(id).add(new Option(VARS[k][0], k));
+$('c').add(new Option('None', ''), 0);
+$('orbColor').add(new Option('Uniform', ''), 0);
+$('corrFocus').add(new Option('All pairs', 'ALL'), 0);
+$('orbColor').value = 'feh'; $('distVar').value = 'feh'; $('corrFocus').value = 'ALL';
+
+PRESETS.forEach(([name], i) => $('presetSel').add(new Option(name, i)));
+$('presetSel').onchange = () => {
+  const [, x, y, c, lx, ly, note] = PRESETS[+$('presetSel').value];
+  setAxes(x, y, c, lx, ly, note);
+};
+
+FILTERS.forEach(([k, label]) => {
+  const s = document.createElement('span'); s.className = 'f-item';
+  s.innerHTML = `<span>${label}</span><input type="number" step="any" id="${k}_lo" placeholder="min"><span>–</span><input type="number" step="any" id="${k}_hi" placeholder="max">`;
+  $('filters').append(s);
+});
+DATA.forEach(r => $('names').append(new Option(r.Cluster)));
+
+document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+$('filterToggle').onclick = () => { $('filterDrawer').classList.toggle('open'); $('filterToggle').classList.toggle('active'); };
+$('themeBtn').onclick = () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  $('themeBtn').textContent = next === 'dark' ? 'Light' : 'Dark';
+  showDetail(); drawAll();
+};
+
+['x','y','c','logx','logy','med'].forEach(id => $(id).onchange = () => { if (id !== 'med') zoom = null; drawAll(); });
+$('popSelect').onchange = () => { zoom = null; drawAll(); };
+document.querySelectorAll('#filters input, #gx, #gy').forEach(e => e.oninput = () => { zoom = null; drawAll(); });
+$('find').onchange = () => { const r = DATA.find(x => x.Cluster.toLowerCase() === $('find').value.trim().toLowerCase()); if (r) { selected = r; showDetail(); drawAll(); } };
+$('orbitJumpBtn').onclick = () => switchTab('orbits');
+
+$('reset').onclick = () => {
+  document.querySelectorAll('#filters input, #find, #gx, #gy, #tblFilter').forEach(e => e.value = '');
+  $('popSelect').value = 'all'; $('presetSel').value = '0';
+  brush = null; compared = []; zoom = null;
+  selected = DATA.find(r => r.Cluster === 'NGC_104') || DATA[0];
+  showDetail(); setAxes('R_mean', 'rh_m', 'feh', true, true, PRESETS[0][6]);
+};
+$('csv').onclick = () => {
+  const cols = ['Cluster', ...KEYS, 'feh_source'];
+  const text = [cols.join(','), ...selection().map(r => cols.map(k => r[k] ?? '').join(','))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = 'gc_selection.csv'; a.click();
+};
+
+// PNG Exports
+$('saveScatter').onclick = () => exportCanvasPNG('main', `gc_${$('x').value}_vs_${$('y').value}.png`);
+$('saveOrbit').onclick = () => exportCanvasPNG('orbitCanvas', 'gc_orbits.png');
+$('saveDist').onclick = () => exportCanvasPNG('distCanvas', `gc_dist_${$('distVar').value}.png`);
+
+$('playOrbit').onclick = () => toggleOrbitAnim();
+$('orbLog').onchange = () => { $('orbMaxWrap').style.display = $('orbLog').checked ? 'none' : 'inline-flex'; drawAll(); };
+['orbPop', 'orbMaxR', 'orbColor', 'excSort'].forEach(id => $(id).onchange = drawAll);
+
+$('distVar').onchange = () => { $('distLog').checked = VARS[$('distVar').value][1]; drawAll(); };
+['distSplit', 'distLog'].forEach(id => $(id).onchange = drawAll);
+$('clearBrush').onclick = () => { brush = null; drawAll(); };
+$('modePdf').onclick = () => { distMode = 'pdf'; $('modePdf').classList.add('active'); $('modeCdf').classList.remove('active'); drawAll(); };
+$('modeCdf').onclick = () => { distMode = 'cdf'; $('modeCdf').classList.add('active'); $('modePdf').classList.remove('active'); drawAll(); };
+
+$('corrFocus').onchange = drawAll;
+$('tblFilter').oninput = () => drawDataTable(selection());
+
+const atCanvas = (cv, e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+const nearestIn = (arr, px, py, tol = 12) => {
+  let best = null, bd = tol;
+  for (const p of arr) { const d = Math.hypot(p[0] - px, p[1] - py); if (d < bd) { bd = d; best = p[2]; } }
+  return best;
+};
+
+// Scatter canvas interactions
+$('main').onmousedown = e => { const [x, y] = atCanvas($('main'), e); drag = { x, y }; };
+$('main').onmousemove = e => {
+  const [px, py] = atCanvas($('main'), e);
+  if (drag) { drag.x2 = px; drag.y2 = py; drawMain(selection()); return; }
+  const r = nearestIn(pts, px, py, 13);
+  if (r) showTip(e, r.Cluster, [...new Set([$('x').value, $('y').value, $('c').value].filter(Boolean))].map(k => [VARS[k][0], fmt(r[k])]));
+  else hideTip();
+};
+$('main').onmouseleave = () => { hideTip(); drag = null; };
+$('main').onmouseup = e => {
+  const [px, py] = atCanvas($('main'), e), d = drag; drag = null;
+  if (!d || !view) return;
+  if (Math.abs(px - d.x) > 10 && Math.abs(py - d.y) > 10) {
+    zoom = { x: sorted([view.sx.inv(d.x), view.sx.inv(px)]), y: sorted([view.sy.inv(d.y), view.sy.inv(py)]) }; drawMain(selection());
+  } else {
+    const r = nearestIn(pts, px, py, 13);
+    if (r) {
+      if (e.shiftKey) toggleCompare(r);
+      else { selected = r; showDetail(); drawAll(); }
+    } else drawMain(selection());
+  }
+};
+$('main').ondblclick = () => { zoom = null; drawMain(selection()); };
+
+// Orbit cross-highlighting interactions
+function setHoverOrbit(r) {
+  if (hovered !== r) { hovered = r; drawOrbits(); }
+}
+$('orbitCanvas').onmousemove = e => {
+  const [px, py] = atCanvas($('orbitCanvas'), e), r = nearestIn(orbitHitPts, px, py, 14);
+  setHoverOrbit(r);
+  if (r) showTip(e, r.Cluster, [['R_p – R_a', `${fmt(r.R_Per)} – ${fmt(r.R_Apo)} kpc`], ['R_GC', fmt(r.R_GC) + ' kpc'], ['ecc', fmt(r.ecc)], ['[Fe/H]', fmt(r.feh)]]);
+  else hideTip();
+};
+$('orbitCanvas').onmouseleave = () => { hideTip(); setHoverOrbit(null); };
+$('orbitCanvas').onclick = e => {
+  const [px, py] = atCanvas($('orbitCanvas'), e), r = nearestIn(orbitHitPts, px, py, 14);
+  if (r) { if (e.shiftKey) toggleCompare(r); else { selected = r; showDetail(); drawAll(); } }
+};
+
+$('rpRaCanvas').onmousemove = e => {
+  const [px, py] = atCanvas($('rpRaCanvas'), e), r = nearestIn(rpRaHitPts, px, py, 12);
+  setHoverOrbit(r);
+  if (r) showTip(e, r.Cluster, [['R_p', fmt(r.R_Per) + ' kpc'], ['R_a', fmt(r.R_Apo) + ' kpc'], ['ecc', fmt(r.ecc)]]);
+  else hideTip();
+};
+$('rpRaCanvas').onmouseleave = () => { hideTip(); setHoverOrbit(null); };
+$('rpRaCanvas').onclick = e => {
+  const [px, py] = atCanvas($('rpRaCanvas'), e), r = nearestIn(rpRaHitPts, px, py, 12);
+  if (r) { if (e.shiftKey) toggleCompare(r); else { selected = r; showDetail(); drawAll(); } }
+};
+
+$('excursionCanvas').onmousemove = e => {
+  const [, py] = atCanvas($('excursionCanvas'), e), hit = excHitBars.find(([y, tol]) => Math.abs(y - py) <= tol);
+  const r = hit ? hit[2] : null;
+  setHoverOrbit(r);
+  if (r) showTip(e, r.Cluster, [['R_p → R_a', `${fmt(r.R_Per)} → ${fmt(r.R_Apo)} kpc`], ['R_GC', fmt(r.R_GC) + ' kpc'], ['ecc', fmt(r.ecc)]]);
+  else hideTip();
+};
+$('excursionCanvas').onmouseleave = () => { hideTip(); setHoverOrbit(null); };
+$('excursionCanvas').onclick = e => {
+  const [, py] = atCanvas($('excursionCanvas'), e), hit = excHitBars.find(([y, tol]) => Math.abs(y - py) <= tol);
+  if (hit) { if (e.shiftKey) toggleCompare(hit[2]); else { selected = hit[2]; showDetail(); drawAll(); } }
+};
+
+// Distribution drag-to-brush filtering
+$('distCanvas').onmousedown = e => {
+  if (!distView) return;
+  const [px] = atCanvas($('distCanvas'), e);
+  if (px >= distView.m.l && px <= distView.m.l + distView.plotW) distDrag = { x1: px, x2: px };
+};
+$('distCanvas').onmousemove = e => {
+  if (!distDrag || !distView) return;
+  const [px] = atCanvas($('distCanvas'), e);
+  distDrag.x2 = Math.max(distView.m.l, Math.min(distView.m.l + distView.plotW, px));
+  drawDistStudio(selection());
+};
+$('distCanvas').onmouseup = () => {
+  if (!distDrag || !distView) { distDrag = null; return; }
+  const { x1, x2 } = distDrag; distDrag = null;
+  if (Math.abs(x2 - x1) > 8) {
+    let v1 = distView.sx.inv(Math.min(x1, x2)), v2 = distView.sx.inv(Math.max(x1, x2));
+    if (distView.useLog) { v1 = 10 ** v1; v2 = 10 ** v2; }
+    brush = { key: distView.key, lo: v1, hi: v2 };
+  }
+  drawAll();
+};
+$('distCanvas').onmouseleave = () => { if (distDrag) { distDrag = null; drawDistStudio(selection()); } };
+$('distCanvas').ondblclick = () => { if (brush) { brush = null; drawAll(); } };
+
+// Correlation matrix interactions
+$('corrCanvas').onmousemove = e => {
+  if (!corrCells) return;
+  const [px, py] = atCanvas($('corrCanvas'), e);
+  const j = Math.floor((px - corrCells.left) / corrCells.s), i = Math.floor((py - corrCells.top) / corrCells.s);
+  if (CORR_KEYS[i] && CORR_KEYS[j]) {
+    const [r, n] = corrCells.mat[i][j];
+    showTip(e, `${SHORT[CORR_KEYS[j]]} vs ${SHORT[CORR_KEYS[i]]}`, [['Spearman r_s', r == null ? '–' : r.toFixed(3)], ['N', n]]);
+  } else hideTip();
+};
+$('corrCanvas').onmouseleave = hideTip;
+$('corrCanvas').onclick = e => {
+  if (!corrCells) return;
+  const [px, py] = atCanvas($('corrCanvas'), e);
+  const j = Math.floor((px - corrCells.left) / corrCells.s), i = Math.floor((py - corrCells.top) / corrCells.s);
+  if (CORR_KEYS[i] && CORR_KEYS[j] && i !== j) {
+    const a = CORR_KEYS[j], b = CORR_KEYS[i];
+    switchTab('explore'); setAxes(a, b, $('c').value, VARS[a][1], VARS[b][1], `${VARS[a][0]} vs ${VARS[b][0]}`);
+  }
+};
+
+window.addEventListener('resize', () => drawAll());
+
+showDetail();
+setAxes('R_mean', 'rh_m', 'feh', true, true, PRESETS[0][6]);
+</script>
+</body>
+</html>

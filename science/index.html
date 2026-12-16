@@ -90,7 +90,7 @@
 
     <section class="section" style="padding-top: 0;">
         <div class="container">
-            <div class="grid" style="max-width: 560px;">
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); max-width: 1120px;">
                 <div class="card reveal">
                     <div class="card-body">
                         <h3 class="card-title">Globular Cluster Dashboard</h3>
@@ -107,6 +107,26 @@
                         <a href="bh-likelihood.html" class="btn btn-primary sim-btn">
                             <i class="fas fa-chart-area"></i>
                             Open dashboard
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card reveal">
+                    <div class="card-body">
+                        <h3 class="card-title">MW Globular Cluster Explorer</h3>
+                        <div class="lab-card-meta">
+                            <span class="category-badge astrophysics">Globular clusters</span>
+                            <span class="category-badge utility">Multi-view</span>
+                        </div>
+                        <p class="card-text">
+                            Full multi-view explorer for 172 Milky Way globular clusters: custom scatter
+                            planes with marginal KDEs and multi-cluster comparison, animated Galactocentric
+                            orbit maps, brushable distributions with KS tests, Spearman correlation matrix,
+                            and reference figures.
+                        </p>
+                        <a href="gc-explorer.html" class="btn btn-primary sim-btn">
+                            <i class="fas fa-atom"></i>
+                            Open explorer
                         </a>
                     </div>
                 </div>
