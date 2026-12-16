@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex,nofollow">
-    <title>Milky Way Globular Cluster Explorer | Science Lab</title>
+    <title>Globular Cluster Lab | Science Lab</title>
     <meta name="description"
-        content="Interactive explorer for 172 Milky Way globular clusters: scatter plots with marginal KDEs, Galactocentric orbits, distributions, and Spearman correlations.">
+        content="Unified interactive lab for 172 Milky Way globular clusters: scatter planes, Galactocentric orbits, distributions, correlations, and BH / dynamical-age diagnostics.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +25,12 @@
 
     <script src="../js/lab-auth.js"></script>
     <script src="../js/lab-gate.js"></script>
+    <script src="https://cdn.plot.ly/plotly-3.7.0.min.js" charset="utf-8"></script>
     <script src="gc-explorer-data.js"></script>
+    <script src="gc-dynamical-age-data.js"></script>
+    <script src="bh-likelihood-data.js"></script>
+    <script src="bh-likelihood-structure-data.js"></script>
+    <script src="bh-diagnostics.js"></script>
     <script src="../js/stars.js"></script>
 
     <style>
@@ -266,8 +271,14 @@
         .gce-card-sub { font-size: 0.78rem; color: var(--text-muted); display: block; margin-top: 2px; }
 
         /* ---- Explore Grid ---- */
-        .gce-explore-grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 1.1rem; align-items: start; }
-        @media (max-width: 1120px) { .gce-explore-grid { grid-template-columns: 1fr; } }
+        .gce-explore-grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 1.1rem; align-items: stretch; }
+        .gce-inspector-slot { position: relative; min-height: 0; }
+        .gce-inspector { position: absolute; inset: 0; overflow-y: auto; }
+        @media (max-width: 1120px) {
+            .gce-explore-grid { grid-template-columns: 1fr; align-items: start; }
+            .gce-inspector-slot { position: static; }
+            .gce-inspector { position: static; max-height: none; }
+        }
 
         .gce-toolbar {
             display: flex;
@@ -296,7 +307,6 @@
         .gce-shell canvas { display: block; width: 100%; border-radius: 10px; }
 
         /* ---- Inspector ---- */
-        .gce-inspector { position: sticky; top: 88px; max-height: calc(100vh - 108px); overflow-y: auto; }
         .gce-inspector::-webkit-scrollbar { width: 6px; }
         .gce-inspector::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
         .gce-cl-summary { font-size: 0.78rem; color: var(--text-dim); margin: 0.15rem 0 0.65rem; }
@@ -458,6 +468,151 @@
         #tip .t-row span:first-child { color: #94a3b8; font-family: var(--font-primary); }
         #err { color: var(--coral); font-weight: 600; font-size: 0.78rem; }
         .gce-muted { color: var(--text-muted); font-size: 0.78rem; }
+        .gce-insp-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+        .gce-baumgardt-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+            width: 100%; margin: 0 0 0.75rem; padding: 0.48rem 0.9rem; border-radius: 999px;
+            background: var(--accent); color: #07111f; font: 600 0.78rem var(--sans);
+            text-decoration: none; transition: filter 0.15s, transform 0.15s;
+        }
+        .gce-baumgardt-btn:hover { filter: brightness(1.08); transform: translateY(-1px); color: #07111f; }
+        .gce-shell[data-plot-theme="light"] .gce-baumgardt-btn { color: #ffffff; }
+        .gce-kick-badge {
+            display: inline-block; margin-left: 0.4rem; padding: 0.12rem 0.5rem; border-radius: 999px;
+            font: 600 0.66rem var(--sans); letter-spacing: 0.03em; vertical-align: middle;
+        }
+        .gce-kick-badge.main { background: rgba(143, 176, 240, 0.18); color: #8fb0f0; border: 1px solid rgba(143, 176, 240, 0.4); }
+        .gce-kick-badge.extra { background: rgba(240, 133, 138, 0.18); color: #f0858a; border: 1px solid rgba(240, 133, 138, 0.4); }
+        .gce-age-ctrl { display: none; align-items: center; gap: 0.45rem; }
+        .gce-age-ctrl.visible { display: inline-flex; }
+        .gce-age-ctrl input[type="range"] { width: 105px; accent-color: var(--accent); cursor: pointer; }
+        .gce-age-val { font-family: var(--mono); font-size: 0.76rem; color: var(--accent); min-width: 3.8em; }
+        .gce-tbl-link {
+            color: var(--accent); text-decoration: none; font-size: 0.78rem; padding: 0.1rem 0.3rem;
+            border-radius: 4px; transition: background 0.14s;
+        }
+        .gce-tbl-link:hover { background: var(--accent-soft); }
+
+        /* ---- Persistent Active-Cluster Context Strip ---- */
+        .gce-context-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem 1rem;
+            padding: 0.55rem 1.15rem;
+            background: rgba(2, 6, 23, 0.42);
+            border-top: 1px solid var(--border);
+            font-size: 0.78rem;
+        }
+        .gce-shell[data-plot-theme="light"] .gce-context-strip { background: #f8fafc; }
+        .gce-ctx-left, .gce-ctx-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.9rem; }
+        .gce-ctx-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 8px var(--coral); flex-shrink: 0; }
+        .gce-ctx-name { font-family: var(--font-heading); font-weight: 700; font-size: 0.88rem; color: var(--text); }
+        .gce-ctx-stats { font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim); }
+        .gce-ctx-link {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            padding: 0.24rem 0.7rem; border-radius: 999px;
+            background: var(--accent-soft); border: 1px solid rgba(56, 189, 248, 0.32);
+            color: var(--accent); font: 600 0.74rem var(--sans); text-decoration: none;
+            transition: background 0.15s, color 0.15s;
+        }
+        .gce-ctx-link:hover { background: var(--accent); color: #07111f; }
+        .gce-filter-pill {
+            display: none; align-items: center; gap: 0.45rem;
+            padding: 0.22rem 0.65rem; border-radius: 999px;
+            background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--warm); font: 600 0.72rem var(--mono);
+        }
+        .gce-filter-pill.visible { display: inline-flex; }
+        .gce-filter-pill button {
+            background: none; border: 0; color: inherit; cursor: pointer; font: 700 0.82rem var(--sans);
+            padding: 0 0.1rem; line-height: 1;
+        }
+        .gce-toolbar-stack { display: flex; flex-direction: column; gap: 0.55rem; padding-bottom: 0.8rem; margin-bottom: 0.65rem; border-bottom: 1px solid var(--border); }
+        .gce-toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.95rem; }
+        .gce-icon-btn {
+            background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--text-dim);
+            border-radius: 8px; padding: 0.28rem 0.52rem; cursor: pointer; font-size: 0.78rem;
+            transition: border-color 0.15s, color 0.15s;
+        }
+        .gce-icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .gce-kbd {
+            font-family: var(--mono); font-size: 0.66rem; padding: 0.08rem 0.35rem;
+            border: 1px solid var(--border-strong); border-radius: 5px; color: var(--text-muted);
+        }
+
+        /* ---- BH Diagnostics Tab (Plotly views, styled consistently with .gce-card) ---- */
+        .bh-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+        .bh-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.5rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
+        .bh-options:not(:has(.control-cluster:not(.is-hidden))) { display: none; }
+        .bh-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.25rem; padding: 0.75rem 0 0.25rem; }
+        .control-cluster { display: flex; align-items: center; gap: 0.55rem; }
+        .control-cluster.is-hidden { display: none; }
+        .control-label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+        .group-switch.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 999px; }
+        .group-switch.seg .category-btn { border: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: 0.36rem 0.88rem; font-size: 0.78rem; font-weight: 500; color: var(--text-dim); border-radius: 999px; line-height: 1.2; cursor: pointer; }
+        .group-switch.seg .category-btn:hover { background: rgba(255, 255, 255, 0.07); color: var(--text); border: 0; }
+        .group-switch.seg .category-btn.active { background: var(--accent); color: #07111f; font-weight: 600; box-shadow: 0 2px 12px rgba(56, 189, 248, 0.3); }
+        .group-switch.seg-lg .category-btn { padding: 0.45rem 1.05rem; font-size: 0.84rem; }
+        .colour-select { cursor: pointer; font: 500 0.78rem var(--sans); color: var(--text); background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: 999px; padding: 0.38rem 0.9rem; }
+        .bh-search-wrap { position: relative; display: flex; align-items: center; gap: 0.5rem; }
+        .bh-search-wrap > i { position: absolute; left: 0.8rem; font-size: 0.74rem; color: var(--text-muted); pointer-events: none; }
+        #cluster-search { width: 205px; max-width: 55vw; background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text); padding: 0.42rem 0.85rem 0.42rem 2rem; font: 0.78rem var(--sans); }
+        .search-status { font-size: 0.72rem; color: var(--text-muted); font-family: var(--mono); white-space: nowrap; }
+        .search-status:empty { display: none; }
+        .search-status.is-empty { color: var(--coral); }
+        .age-row { display: flex; align-items: center; gap: 0.6rem; }
+        .age-row input[type=range] { width: 150px; accent-color: var(--accent); }
+        .age-val { font-family: var(--mono); font-size: 0.78rem; color: var(--text); min-width: 4em; }
+        .dash-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; pointer-events: none; }
+        .legend-item { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.76rem; color: var(--text-dim); }
+        .legend-item .n { color: var(--text-muted); font-family: var(--mono); font-size: 0.72rem; }
+        .legend-swatch { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
+        .legend-mark { width: 9px; height: 9px; flex-shrink: 0; }
+        .legend-mark-circle { border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+        .legend-mark-diamond { width: 8px; height: 8px; background: #e34948; transform: rotate(45deg); }
+        .legend-mark-star { width: auto; height: auto; color: #c99a1e; font-size: 0.82rem; line-height: 1; }
+        .readout { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; }
+        .ro { display: inline-flex; align-items: baseline; gap: 0.4rem; font-size: 0.78rem; }
+        .ro-k { font-size: 0.64rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+        .ro-v { color: var(--text); font-weight: 500; }
+        .ro-v.accent { color: var(--accent); font-family: var(--mono); }
+        #gc-plot { position: relative; width: 100%; height: clamp(620px, 86dvh, 880px); }
+        #gc-plot.no-hists { height: clamp(480px, 70dvh, 720px); }
+        @media (max-width: 959px) { #gc-plot { height: 860px; } #gc-plot.no-hists { height: 540px; } }
+        .bh-lower { display: grid; grid-template-columns: 1fr; gap: 1.1rem; margin-top: 1.1rem; align-items: start; }
+        @media (min-width: 980px) { .bh-lower { grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); } .bh-inspector-panel { position: sticky; top: 88px; } }
+        .panel-kicker { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.25rem; }
+        .bh-lower p, .bh-lower li { font-size: 0.86rem; color: var(--text-dim); line-height: 1.65; }
+        .bh-lower p + p { margin-top: 0.65rem; }
+        .bh-lower strong { color: var(--text); font-weight: 600; }
+        .axis-pair { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin: 0.35rem 0 0.9rem; }
+        @media (min-width: 720px) { .axis-pair { grid-template-columns: 1fr 1fr; } }
+        .axis-card { background: var(--bg-input); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; padding: 0.8rem 0.95rem; }
+        .axis-card .axis-kicker { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.2rem; }
+        .axis-card h3 { font-family: var(--font-heading); font-size: 0.95rem; color: var(--text); margin: 0 0 0.35rem; }
+        .axis-card p { font-size: 0.8rem; line-height: 1.55; margin: 0; }
+        .hist-details { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.75rem; }
+        .hist-details summary { cursor: pointer; font-size: 0.78rem; font-weight: 600; color: var(--text); list-style: none; display: flex; align-items: center; gap: 0.45rem; }
+        .hist-details summary::-webkit-details-marker { display: none; }
+        .hist-details summary::before { content: '\25B8'; color: var(--accent); transition: transform 0.15s; }
+        .hist-details[open] summary::before { transform: rotate(90deg); }
+        .hist-glossary { display: grid; grid-template-columns: 1fr; gap: 0.45rem; margin: 0.55rem 0 0; }
+        @media (min-width: 720px) { .hist-glossary { grid-template-columns: 1fr 1fr; } }
+        .hist-glossary div { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 0.5rem 0.7rem; font-size: 0.78rem; color: var(--text-dim); line-height: 1.45; }
+        .hist-glossary dt { display: block; font-family: var(--mono); font-size: 0.72rem; color: var(--accent); margin-bottom: 0.15rem; }
+        .hist-glossary dd { display: block; margin: 0; }
+        .inspector-empty { color: var(--text-muted); font-size: 0.84rem; line-height: 1.55; }
+        .insp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem; margin-bottom: 0.8rem; }
+        .insp-name { font-family: var(--font-heading); font-size: 1.45rem; line-height: 1.1; color: var(--text); }
+        .insp-badge { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3); }
+        .insp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem; }
+        .insp-tile { background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 0.55rem 0.75rem; }
+        .insp-tile.wide { grid-column: 1 / -1; }
+        .insp-k { display: block; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.12rem; }
+        .insp-v { display: block; font-family: var(--mono); font-size: 0.86rem; color: var(--text); }
+        .baumgardt-link { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; }
     </style>
 </head>
 
@@ -485,8 +640,8 @@
                     Sign out
                 </button>
             </div>
-            <h1 class="animate-fade-in-up">Milky Way Globular Cluster Explorer</h1>
-            <p>Interactive multi-view analysis of 172 Milky Way globular clusters — scatter planes with marginal KDEs, animated Galactocentric orbits, brushable distributions, Spearman correlations, and reference figures.</p>
+            <h1 class="animate-fade-in-up">Milky Way Globular Cluster Lab</h1>
+            <p>Unified multi-view workbench for 172 Milky Way globular clusters — custom scatter planes with marginal KDEs, animated Galactocentric orbits, brushable distributions, Spearman correlations, BH &amp; dynamical-age diagnostics, and direct links to Holger Baumgardt's catalogue.</p>
         </div>
     </section>
 
@@ -502,13 +657,14 @@
                             <button type="button" class="gce-tab-btn" data-tab="orbits">Orbits</button>
                             <button type="button" class="gce-tab-btn" data-tab="dist">Distributions</button>
                             <button type="button" class="gce-tab-btn" data-tab="corr">Correlations</button>
+                            <button type="button" class="gce-tab-btn" data-tab="bh">BH Diagnostics</button>
                             <button type="button" class="gce-tab-btn" data-tab="figures">Figures</button>
                         </nav>
 
                         <div class="gce-topbar-right">
                             <div class="gce-search-wrap">
                                 <i class="fas fa-search" aria-hidden="true"></i>
-                                <input id="find" list="names" placeholder="Find cluster…" autocomplete="off" aria-label="Find globular cluster">
+                                <input id="find" list="names" placeholder="Find cluster… (press /)" autocomplete="off" aria-label="Find globular cluster">
                                 <datalist id="names"></datalist>
                             </div>
                             <button type="button" class="gce-btn" id="filterToggle">
@@ -519,6 +675,27 @@
                                 <i class="fas fa-sun" aria-hidden="true"></i> Light plots
                             </button>
                             <span id="err"></span>
+                        </div>
+                    </div>
+
+                    <!-- Persistent Active-Cluster & Filter Context Strip -->
+                    <div class="gce-context-strip" id="contextStrip">
+                        <div class="gce-ctx-left">
+                            <span class="gce-ctx-dot" aria-hidden="true"></span>
+                            <span class="gce-ctx-name" id="ctxName">NGC_104</span>
+                            <span class="gce-ctx-stats" id="ctxStats"></span>
+                        </div>
+                        <div class="gce-ctx-right">
+                            <span class="gce-filter-pill" id="ctxFilterPill">
+                                <span id="ctxFilterText">Filtered</span>
+                                <button type="button" id="ctxClearFilters" title="Clear all filters">×</button>
+                            </span>
+                            <a class="gce-ctx-link" id="ctxBaumgardt" href="#" target="_blank" rel="noopener noreferrer" style="display:none">
+                                <i class="fas fa-external-link-alt" aria-hidden="true"></i> Baumgardt catalogue
+                            </a>
+                            <span class="gce-muted" title="Keyboard shortcuts: / to search, 1-6 to switch tabs, Esc to reset zoom">
+                                <span class="gce-kbd">/</span> search · <span class="gce-kbd">1–6</span> tabs
+                            </span>
                         </div>
                     </div>
 
@@ -533,6 +710,7 @@
                                     <option value="halo">Outer Halo (R_circ &gt; 15 kpc)</option>
                                     <option value="radial">Radial Orbits (e &gt; 0.7)</option>
                                     <option value="cc">Core-Collapsed (r_c/r_h &lt; 0.1)</option>
+                                    <option value="kick">Kick-Study Sample (Full + Extra)</option>
                                 </select>
                             </span>
                             <span id="filters" style="display:contents"></span>
@@ -552,32 +730,45 @@
                 <div class="gce-view active" id="view-explore">
                     <div class="gce-explore-grid">
                         <div class="gce-card">
-                            <div class="gce-toolbar">
-                                <span class="gce-ctrl">Preset <select id="presetSel"></select></span>
-                                <span class="gce-ctrl">X <select id="x"></select></span>
-                                <span class="gce-ctrl">Y <select id="y"></select></span>
-                                <span class="gce-ctrl">Color <select id="c"></select></span>
-                                <span class="gce-ctrl"><label><input type="checkbox" id="logx"> log X</label></span>
-                                <span class="gce-ctrl"><label><input type="checkbox" id="logy"> log Y</label></span>
-                                <span class="gce-ctrl"><label><input type="checkbox" id="med" checked> median + IQR</label></span>
-                                <button type="button" class="gce-link-btn" id="saveScatter" style="margin-left:auto" title="Save plot as PNG">Save PNG</button>
+                            <div class="gce-toolbar-stack">
+                                <div class="gce-toolbar-row">
+                                    <span class="gce-ctrl">Preset <select id="presetSel"></select></span>
+                                    <span class="gce-ctrl">X <select id="x"></select></span>
+                                    <button type="button" class="gce-icon-btn" id="swapAxes" title="Swap X and Y axes" aria-label="Swap X and Y axes">⇄</button>
+                                    <span class="gce-ctrl">Y <select id="y"></select></span>
+                                    <span class="gce-ctrl">Color <select id="c"></select></span>
+                                </div>
+                                <div class="gce-toolbar-row">
+                                    <span class="gce-ctrl"><label><input type="checkbox" id="logx"> log X</label></span>
+                                    <span class="gce-ctrl"><label><input type="checkbox" id="logy"> log Y</label></span>
+                                    <span class="gce-ctrl"><label><input type="checkbox" id="med" checked> median + IQR</label></span>
+                                    <span class="gce-ctrl"><label><input type="checkbox" id="kickTags"> kick-grid tags</label></span>
+                                    <span class="gce-ctrl gce-age-ctrl" id="ageWrap">
+                                        Age <input type="range" id="ageSlider" min="1" max="14" step="0.5" value="12" aria-label="Assumed cluster age in Gyr">
+                                        <span class="gce-age-val" id="ageVal">12 Gyr</span>
+                                    </span>
+                                    <button type="button" class="gce-btn gce-btn-sm" id="resetZoom" style="display:none">Reset zoom</button>
+                                    <button type="button" class="gce-link-btn" id="saveScatter" style="margin-left:auto" title="Save plot as PNG">Save PNG</button>
+                                </div>
                             </div>
 
                             <div class="gce-meta-line">
-                                <span id="presetNote">Click to inspect · Shift+Click to compare · Drag to zoom · Double-click to reset</span>
+                                <span id="presetNote">Click to inspect · Shift+Click to compare · Ctrl+Click for Baumgardt page · Drag to zoom</span>
                                 <span class="gce-meta-stats" id="statsLine"></span>
                             </div>
 
                             <canvas id="main" height="580"></canvas>
                         </div>
 
-                        <aside class="gce-card gce-inspector">
-                            <div class="gce-card-header" style="margin-bottom:2px">
-                                <h2 class="gce-card-title" id="who">Cluster</h2>
-                                <button type="button" class="gce-btn gce-btn-sm" id="orbitJumpBtn" style="display:none">View orbit →</button>
-                            </div>
-                            <div id="detail" class="gce-muted">Click any cluster in a plot or search above.</div>
-                        </aside>
+                        <div class="gce-inspector-slot">
+                            <aside class="gce-card gce-inspector">
+                                <div class="gce-card-header" style="margin-bottom:2px">
+                                    <h2 class="gce-card-title" id="who">Cluster</h2>
+                                    <button type="button" class="gce-btn gce-btn-sm" id="orbitJumpBtn" style="display:none">View orbit →</button>
+                                </div>
+                                <div id="detail" class="gce-muted">Click any cluster in a plot or search above.</div>
+                            </aside>
+                        </div>
                     </div>
                 </div>
 
@@ -588,7 +779,7 @@
                             <div class="gce-card-header">
                                 <div>
                                     <h2 class="gce-card-title">Galactocentric Orbit Map</h2>
-                                    <span class="gce-card-sub">Ellipses from pericentre R<sub>p</sub> to apocentre R<sub>a</sub> · hover any plot to highlight · Shift+Click to compare</span>
+                                    <span class="gce-card-sub">Schematic 2D ellipses from real R<sub>p</sub> &amp; R<sub>a</sub> (arbitrary orientations) · hover any plot to highlight · Shift+Click to compare</span>
                                 </div>
                                 <div style="display:flex;align-items:center;gap:12px">
                                     <button type="button" class="gce-link-btn" id="saveOrbit" title="Save orbit map as PNG">Save PNG</button>
@@ -596,8 +787,8 @@
                                 </div>
                             </div>
                             <div class="gce-toolbar" style="padding-bottom:10px">
-                                <span class="gce-ctrl"><label><input type="checkbox" id="orbLog" checked> Log radius</label></span>
-                                <span class="gce-ctrl" id="orbMaxWrap" style="display:none">Max R
+                                <span class="gce-ctrl"><label><input type="checkbox" id="orbLog"> Log-compressed radius</label></span>
+                                <span class="gce-ctrl" id="orbMaxWrap">Max R
                                     <select id="orbMaxR">
                                         <option value="12">12 kpc</option>
                                         <option value="25" selected>25 kpc</option>
@@ -745,7 +936,82 @@
                     </div>
                 </div>
 
-                <!-- ==================== TAB 5: STATIC FIGURES ==================== -->
+                <!-- ==================== TAB 5: BH & DYNAMICAL DIAGNOSTICS (PLOTLY) ==================== -->
+                <div class="gce-view" id="view-bh">
+                    <div class="gce-card">
+                        <div class="bh-bar">
+                            <div class="group-switch seg seg-lg" id="figure-switch" role="tablist" aria-label="Diagnostic figure"></div>
+                            <div class="bh-search-wrap">
+                                <input id="cluster-search" list="cluster-name-list" type="hidden" value="">
+                                <datalist id="cluster-name-list"></datalist>
+                                <span id="search-status" class="search-status"></span>
+                            </div>
+                        </div>
+
+                        <div class="bh-options">
+                            <div class="control-cluster" id="grouping-cluster">
+                                <span class="control-label">Grouping</span>
+                                <div class="group-switch seg" id="group-switch" role="tablist" aria-label="Clustering method"></div>
+                            </div>
+                            <div class="control-cluster" id="plane-cluster">
+                                <span class="control-label">Plane</span>
+                                <div class="group-switch seg" id="plane-switch" role="tablist" aria-label="Diagnostic plane"></div>
+                            </div>
+                            <div class="control-cluster is-hidden" id="colour-cluster">
+                                <span class="control-label">Colour by</span>
+                                <select id="colour-select" class="colour-select" aria-label="Colour variable"></select>
+                            </div>
+                            <div class="control-cluster is-hidden" id="age-cluster">
+                                <span class="control-label">Cluster age</span>
+                                <div class="age-row">
+                                    <input id="age-slider" type="range" min="1" max="14" step="0.5" value="12" aria-label="Assumed cluster age in Gyr">
+                                    <span class="age-val" id="age-val">12 Gyr</span>
+                                </div>
+                            </div>
+                            <div class="control-cluster" id="hist-cluster">
+                                <span class="control-label">Histograms</span>
+                                <div class="group-switch seg">
+                                    <button type="button" class="category-btn" id="hist-btn" aria-pressed="false">Show</button>
+                                </div>
+                            </div>
+                            <div class="control-cluster is-hidden" id="tags-cluster">
+                                <span class="control-label">Labels</span>
+                                <div class="group-switch seg">
+                                    <button type="button" class="category-btn active" id="tags-btn" aria-pressed="true">Name tags</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bh-meta">
+                            <div class="dash-legend" id="dash-legend"></div>
+                            <div class="readout">
+                                <span class="ro"><span class="ro-k">Clusters</span><span class="ro-v" id="kpi-n">—</span></span>
+                                <span class="ro"><span class="ro-k" id="kpi-group-label">Grouping</span><span class="ro-v" id="kpi-group">K-Means</span></span>
+                                <span class="ro"><span class="ro-k">Target</span><span class="ro-v" id="kpi-cluster">Hover a cluster</span></span>
+                                <span class="ro"><span class="ro-k">Mass</span><span class="ro-v accent" id="kpi-mass">—</span></span>
+                            </div>
+                        </div>
+
+                        <div id="gc-plot"></div>
+                    </div>
+
+                    <div class="bh-lower">
+                        <div class="gce-card">
+                            <div class="panel-kicker">Guide</div>
+                            <h2 class="gce-card-title" id="axis-guide-heading" style="margin-bottom:0.65rem">How to read this plane</h2>
+                            <div id="axis-guide-body"></div>
+                        </div>
+                        <div class="gce-card bh-inspector-panel">
+                            <div class="panel-kicker">Inspector</div>
+                            <h2 class="gce-card-title" style="margin-bottom:0.65rem">Selected cluster</h2>
+                            <div id="inspector">
+                                <p class="inspector-empty">Hover a globular cluster on the plot. Click selects a cluster and syncs it across all tabs; click it again to open its entry in Baumgardt's GC database.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 6: STATIC FIGURES ==================== -->
                 <div class="gce-view" id="view-figures">
                     <div class="gce-fig-grid">
                         <div class="gce-fig-card">
@@ -854,6 +1120,34 @@
             return;
         }
 
+        // Merge Baumgardt catalogue URLs, King concentration c, and kick-study sample flags
+        let assumedAge = 12;
+        const normCluster = s => String(s || '').replace(/[\s_-]+/g, '').toLowerCase();
+        const dynRaw = window.GC_DYNAMICAL_AGE || {};
+        const dynByNorm = new Map();
+        Object.keys(dynRaw).forEach(k => dynByNorm.set(normCluster(k), dynRaw[k]));
+        const bhScoresRaw = (window.BHDiagnostics && window.BHDiagnostics.extractScores) ? window.BHDiagnostics.extractScores() : {};
+        const bhByNorm = new Map();
+        Object.keys(bhScoresRaw).forEach(k => bhByNorm.set(normCluster(k), bhScoresRaw[k]));
+        DATA.forEach(r => {
+            const nk = normCluster(r.Cluster);
+            const d = dynByNorm.get(nk);
+            const bh = bhByNorm.get(nk);
+            r.conc = d && d.conc != null ? d.conc : null;
+            r.url = d && d.url ? d.url : '';
+            r.kick_group = d && d.g ? d.g : 'other';
+            r.bhl = bh && bh.bhl != null ? bh.bhl : null;
+            r.bhc = bh && bh.bhc != null ? bh.bhc : null;
+            r.t_over_trh = (r.trh != null && isFinite(r.trh) && r.trh > 0) ? (assumedAge / r.trh) : null;
+        });
+        function updateAssumedAge(age) {
+            assumedAge = age;
+            $('ageVal').textContent = age + ' Gyr';
+            DATA.forEach(r => {
+                r.t_over_trh = (r.trh != null && isFinite(r.trh) && r.trh > 0) ? (assumedAge / r.trh) : null;
+            });
+        }
+
         const shell = document.getElementById('gceShell');
 
         const VARS = {
@@ -872,34 +1166,40 @@
             rJ_mean:   ['r_J [pc]', true, 'Structure', 'Jacobi (tidal) radius at R_circ', 'pc'],
             fill:      ['r_h,m / r_J', true, 'Structure', 'Tidal filling factor', 'dim'],
             core:      ['r_c / r_h,m', false, 'Structure', 'Core-to-half-mass radius ratio', 'dim'],
+            conc:      ['c [log(r_t/r_c)]', false, 'Structure', 'King concentration parameter (c > 2.5 core-collapsed)', 'dim'],
             rho_h:     ['ρ_h,m [M☉ pc⁻³]', true, 'Structure', 'Mean density within half-mass radius', 'rho'],
             trh:       ['t_rh [Gyr]', true, 'Dynamics', 'Half-mass relaxation time', 'gyr'],
-            n_relax:   ['age / t_rh', true, 'Dynamics', 'Elapsed relaxation times', 'dim'],
+            t_over_trh:['t / t_rh (assumed age)', true, 'Dynamics', 'Dynamical age using adjustable assumed cluster age', 'dim'],
+            n_relax:   ['age / t_rh (measured)', true, 'Dynamics', 'Elapsed relaxation times using measured cluster ages', 'dim'],
             sig0:      ['σ_0 [km/s]', false, 'Kinematics', 'Central velocity dispersion', 'vel'],
             vesc:      ['v_esc [km/s]', false, 'Kinematics', 'Central escape velocity', 'vel'],
             feh:       ['[Fe/H]', false, 'Chemistry & BHs', 'Metallicity', 'feh'],
             age_gyr:   ['age [Gyr]', false, 'Chemistry & BHs', 'Cluster age', 'gyr'],
             alpha_tot: ['MF slope α', false, 'Chemistry & BHs', 'Global stellar mass function slope', 'dim'],
             bh_dick:   ['M_BH/M [%] (D24)', true, 'Chemistry & BHs', 'Black hole mass fraction (Dickson+24)', 'bh'],
-            bh_weath:  ['M_BH/M [%] (W20)', true, 'Chemistry & BHs', 'Black hole mass fraction (Weatherford+20)', 'bh']
+            bh_weath:  ['M_BH/M [%] (W20)', true, 'Chemistry & BHs', 'Black hole mass fraction (Weatherford+20)', 'bh'],
+            bhl:       ['BH likelihood score', false, 'Chemistry & BHs', 'Model BH-retention likelihood score', 'dim'],
+            bhc:       ['BH candidate score', false, 'Chemistry & BHs', 'Rank-like BH-host candidate score (binned)', 'dim']
         };
         const SHORT = {
             R_mean:'R_circ', R_Per:'R_p', R_Apo:'R_a', R_GC:'R_GC', ecc:'ecc',
             m5:'M', mini5:'M_ini', mu:'M/M_ini', M_L_V:'M/L_V', T_Diss:'T_diss',
-            rc:'r_c', rh_m:'r_h', rJ_mean:'r_J', fill:'r_h/r_J', core:'r_c/r_h',
-            rho_h:'ρ_h', trh:'t_rh', n_relax:'age/t_rh', sig0:'σ_0', vesc:'v_esc',
-            feh:'[Fe/H]', age_gyr:'age', alpha_tot:'MF α', bh_dick:'BH (D24)', bh_weath:'BH (W20)'
+            rc:'r_c', rh_m:'r_h', rJ_mean:'r_J', fill:'r_h/r_J', core:'r_c/r_h', conc:'conc c',
+            rho_h:'ρ_h', trh:'t_rh', t_over_trh:'t/t_rh', n_relax:'age/t_rh', sig0:'σ_0', vesc:'v_esc',
+            feh:'[Fe/H]', age_gyr:'age', alpha_tot:'MF α', bh_dick:'BH (D24)', bh_weath:'BH (W20)', bhl:'BH lik.', bhc:'BH cand.'
         };
         const KEYS = Object.keys(VARS);
-        const CORR_KEYS = ['R_mean','ecc','m5','mini5','mu','feh','rh_m','rc','rJ_mean','fill','core','rho_h','trh','vesc','alpha_tot','bh_dick','bh_weath'];
-        const SM_KEYS = ['feh','R_mean','ecc','m5','mini5','mu','rh_m','rc','core','fill','rho_h','trh','vesc','sig0','age_gyr','alpha_tot'];
-        const TABLE_COLS = ['Cluster','R_mean','R_Per','R_Apo','R_GC','ecc','m5','mu','feh','rh_m','core','fill','trh','vesc','age_gyr','alpha_tot'];
+        const CORR_KEYS = ['R_mean','ecc','m5','mini5','mu','feh','rh_m','rc','rJ_mean','fill','core','conc','rho_h','trh','vesc','alpha_tot','bh_dick','bh_weath','bhl'];
+        const SM_KEYS = ['feh','R_mean','ecc','m5','mini5','mu','rh_m','rc','core','conc','fill','rho_h','trh','vesc','sig0','age_gyr','alpha_tot'];
+        const TABLE_COLS = ['Cluster','R_mean','R_Per','R_Apo','R_GC','ecc','m5','mu','feh','rh_m','core','conc','fill','trh','vesc','age_gyr','alpha_tot'];
 
         const PRESETS = [
             ['Orbit & Size', 'R_mean', 'rh_m', 'feh', true, true, 'Outer halo clusters expand in weaker Galactic tides; metal-poor clusters dominate large R_circ and r_h.'],
+            ['Dynamical Age (t/t_rh vs r_c/r_h)', 't_over_trh', 'core', 'm5', true, true, 'Dynamical age (assumed age ÷ t_rh) vs core puffiness (r_c/r_h). Adjust the age slider or toggle kick-grid tags above.'],
+            ['Core Puffiness vs Concentration', 'conc', 'core', 'm5', false, true, 'King concentration c vs core puffiness. Dashed line at c = 2.5 marks the conventional core-collapse threshold.'],
             ['Mass Loss & MF Slope', 'mu', 'alpha_tot', 'R_mean', false, false, 'Clusters that lost most of their initial mass preferentially lose low-mass stars, flattening α.'],
             ['Initial vs Present Mass', 'mini5', 'm5', 'R_mean', true, true, 'Dashed 1:1 line shows zero mass loss; inner-Galaxy clusters drop farthest below the line.'],
-            ['Core Evolution', 'n_relax', 'core', 'm5', true, false, 'Dynamically older clusters (high age/t_rh) trend toward core collapse unless heated by BHs.'],
+            ['Core Evolution (measured age)', 'n_relax', 'core', 'm5', true, false, 'Dynamically older clusters (high measured age/t_rh) trend toward core collapse unless heated by BHs.'],
             ['Black Hole Heating', 'core', 'bh_weath', 'm5', false, true, 'Fluffy cores (high r_c/r_h) correlate strongly with larger retained black hole mass fractions.'],
             ['Escape & Retention', 'm5', 'vesc', 'rh_m', true, false, 'Massive, compact clusters have deeper potential wells (high v_esc).'],
             ['Metallicity & Orbit', 'R_mean', 'feh', 'ecc', true, false, 'Metal-rich clusters ([Fe/H] ≥ -1) concentrate in the inner bulge/disk on lower-eccentricity orbits.'],
@@ -914,7 +1214,8 @@
             bulge: r => num(r.R_mean) && r.R_mean < 4,
             halo: r => num(r.R_mean) && r.R_mean > 15,
             radial: r => num(r.ecc) && r.ecc > 0.7,
-            cc: r => num(r.core) && r.core < 0.1
+            cc: r => num(r.core) && r.core < 0.1,
+            kick: r => r.kick_group === 'main' || r.kick_group === 'extra'
         };
 
         const COMPARE_COLORS = ['#f59e0b', '#34d399', '#a78bfa', '#38bdf8'];
@@ -1258,6 +1559,21 @@
                 g.strokeStyle = 'rgba(148,163,184,0.32)'; g.lineWidth = 1.1; g.setLineDash([4, 4]);
                 g.beginPath(); g.moveTo(m.l, py); g.lineTo(m.l + plotW, py); g.stroke(); g.setLineDash([]);
             }
+            // King concentration c = 2.5 core-collapse threshold
+            if (x === 'conc' && 2.5 > x0 && 2.5 < x1) {
+                const px = sx(2.5);
+                g.strokeStyle = 'rgba(251,113,133,0.45)'; g.lineWidth = 1.2; g.setLineDash([5, 4]);
+                g.beginPath(); g.moveTo(px, m.t); g.lineTo(px, m.t + plotH); g.stroke(); g.setLineDash([]);
+                g.fillStyle = cssVar('--coral'); g.font = '10px "Fira Code", ui-monospace, monospace'; g.textAlign = 'left';
+                g.fillText('c = 2.5', px + 4, m.t + 12);
+            }
+            if (y === 'conc' && 2.5 > y0 && 2.5 < y1) {
+                const py = sy(2.5);
+                g.strokeStyle = 'rgba(251,113,133,0.45)'; g.lineWidth = 1.2; g.setLineDash([5, 4]);
+                g.beginPath(); g.moveTo(m.l, py); g.lineTo(m.l + plotW, py); g.stroke(); g.setLineDash([]);
+                g.fillStyle = cssVar('--coral'); g.font = '10px "Fira Code", ui-monospace, monospace'; g.textAlign = 'right';
+                g.fillText('c = 2.5', m.l + plotW - 6, py - 4);
+            }
             g.restore();
 
             // Unselected ghost points
@@ -1314,6 +1630,25 @@
                 }
             }
 
+            // Kick-study sample rings & name tags (Full kick grid = sky-blue, Additional = coral)
+            if ($('kickTags').checked) {
+                const kickRows = d.filter(r => (r.kick_group === 'main' || r.kick_group === 'extra') && inside(r));
+                kickRows.forEach(r => {
+                    const px = sx(r[x]), py = sy(r[y]);
+                    const ringCol = r.kick_group === 'main' ? '#8fb0f0' : '#f0858a';
+                    g.strokeStyle = ringCol; g.lineWidth = 2.2;
+                    g.beginPath(); g.arc(px, py, 7.2, 0, Math.PI * 2); g.stroke();
+                    g.font = '600 10.5px Inter, system-ui, sans-serif';
+                    const lbl = r.Cluster.replace(/_/g, ' ');
+                    const tw = g.measureText(lbl).width;
+                    const lx = px + 10 + tw > m.l + plotW ? px - tw - 12 : px + 9;
+                    const ly = py - 8 < m.t + 12 ? py + 14 : py - 7;
+                    g.fillStyle = isDark() ? 'rgba(9,12,22,0.82)' : 'rgba(255,255,255,0.88)';
+                    g.fillRect(lx - 2, ly - 9, tw + 4, 12);
+                    g.fillStyle = ringCol; g.textAlign = 'left'; g.fillText(lbl, lx, ly + 1);
+                });
+            }
+
             // Highlight selected + compared clusters
             actives.forEach(([r, col]) => {
                 if (!ok(r)) return;
@@ -1349,6 +1684,24 @@
 
             const [rs, n] = spearman(rows, x, y);
             $('statsLine').innerHTML = `N = <b>${n}</b> · r<sub>s</sub> = <b>${rs == null ? '–' : rs.toFixed(2)}</b>`;
+            $('resetZoom').style.display = zoom ? 'inline-flex' : 'none';
+        }
+
+        function updateContextStrip(rows) {
+            if (selected) {
+                $('ctxName').textContent = selected.Cluster;
+                $('ctxStats').textContent = `M ${fmt(selected.m5)}×10⁵ M☉ · [Fe/H] ${fmt(selected.feh)} · R_circ ${fmt(selected.R_mean)} kpc · r_c/r_h ${fmt(selected.core)}`;
+                const link = $('ctxBaumgardt');
+                if (selected.url) { link.href = selected.url; link.style.display = 'inline-flex'; }
+                else link.style.display = 'none';
+            }
+            const isFiltered = rows.length < DATA.length;
+            $('ctxFilterPill').classList.toggle('visible', isFiltered);
+            if (isFiltered) {
+                const parts = [`${rows.length}/${DATA.length} shown`];
+                if (brush) parts.push(`brush: ${SHORT[brush.key]}`);
+                $('ctxFilterText').textContent = parts.join(' · ');
+            }
         }
 
         // =========================================================================
@@ -1429,13 +1782,22 @@
                 $('detail').innerHTML = '<p class="gce-muted">Click any cluster in a plot or search above.</p>';
                 return;
             }
-            $('who').textContent = selected.Cluster;
+            const kickBadge = selected.kick_group === 'main'
+                ? '<span class="gce-kick-badge main">Full kick grid</span>'
+                : selected.kick_group === 'extra'
+                    ? '<span class="gce-kick-badge extra">Additional sample</span>'
+                    : '';
+            $('who').innerHTML = selected.Cluster + kickBadge;
             $('orbitJumpBtn').style.display = 'inline-flex';
 
             const actives = activeClusters();
             const isComparing = actives.length > 1;
 
             let html = `<div class="gce-cl-summary">${clusterSummaryText(selected)}</div>`;
+            if (selected.url) {
+                html += `<a class="gce-baumgardt-btn" href="${selected.url}" target="_blank" rel="noopener noreferrer">` +
+                    `<i class="fas fa-external-link-alt" aria-hidden="true"></i> Open on Baumgardt's catalogue</a>`;
+            }
             html += `<div class="gce-cmp-row"><input id="cmpAdd" type="text" list="names" placeholder="Compare with another cluster…" autocomplete="off"></div>`;
             if (isComparing) {
                 html += `<div class="gce-cmp-list">` +
@@ -1521,7 +1883,7 @@
             updateOrbitReadout();
             const [g, W, H] = setup($('orbitCanvas'));
             const isLog = $('orbLog').checked, showPop = $('orbPop').checked;
-            const maxR = isLog ? 250 : +$('orbMaxR').value, colKey = $('orbColor').value;
+            const maxR = isLog ? 520 : +$('orbMaxR').value, colKey = $('orbColor').value;
 
             g.clearRect(0, 0, W, H);
             const cx = W / 2, cy = H / 2, maxPx = Math.min(W, H) / 2 - 24;
@@ -1531,11 +1893,17 @@
             g.fillStyle = bg; g.fillRect(0, 0, W, H);
 
             g.fillStyle = isDark() ? 'rgba(56,189,248,0.045)' : 'rgba(2,132,199,0.04)';
-            g.beginPath(); g.arc(cx, cy, mapRadius(15, maxR, maxPx, isLog), 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(cx, cy, mapRadius(Math.min(15, maxR), maxR, maxPx, isLog), 0, Math.PI * 2); g.fill();
             g.fillStyle = isDark() ? 'rgba(245,158,11,0.08)' : 'rgba(217,119,6,0.06)';
-            g.beginPath(); g.arc(cx, cy, mapRadius(3, maxR, maxPx, isLog), 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(cx, cy, mapRadius(Math.min(3, maxR), maxR, maxPx, isLog), 0, Math.PI * 2); g.fill();
 
-            const rings = isLog ? [1, 3, 8.18, 15, 40, 100, 220] : [3, 8.18, 15, 30, 50, 100, 200, 400].filter(r => r <= maxR);
+            const rings = isLog
+                ? [1, 3, 8.18, 15, 40, 100, 250, 500]
+                : (maxR <= 12 ? [3, 6, 8.18, 12]
+                    : maxR <= 25 ? [3, 8.18, 15, 25]
+                    : maxR <= 60 ? [8.18, 20, 40, 60]
+                    : maxR <= 150 ? [8.18, 40, 100, 150]
+                    : [50, 150, 300, 500]);
             g.font = '10.5px "Fira Code", ui-monospace, monospace';
             rings.forEach(r => {
                 const px = mapRadius(r, maxR, maxPx, isLog);
@@ -2029,14 +2397,15 @@
             list.sort((a, b) => key === 'Cluster' ? a.Cluster.localeCompare(b.Cluster) * dir : ((num(a[key]) ? a[key] : -1e18) - (num(b[key]) ? b[key] : -1e18)) * dir);
 
             const thead = $('dataTable').querySelector('thead');
-            thead.innerHTML = '<tr>' + TABLE_COLS.map(c => `<th data-col="${c}">${c === 'Cluster' ? 'Cluster' : SHORT[c]}${key === c ? (dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
-            thead.querySelectorAll('th').forEach(th => {
+            thead.innerHTML = '<tr>' + TABLE_COLS.map(c => `<th data-col="${c}">${c === 'Cluster' ? 'Cluster' : SHORT[c]}${key === c ? (dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '<th>Cat.</th></tr>';
+            thead.querySelectorAll('th[data-col]').forEach(th => {
                 th.onclick = () => { const c = th.dataset.col; tableSort = { key: c, dir: tableSort.key === c ? -tableSort.dir : -1 }; drawDataTable(selection()); };
             });
 
             const tbody = $('dataTable').querySelector('tbody');
             tbody.innerHTML = list.map(r => `<tr class="${selected && r.Cluster === selected.Cluster ? 'is-sel' : ''}" data-cl="${r.Cluster}">` +
-                TABLE_COLS.map(c => `<td>${c === 'Cluster' ? '<b>' + r.Cluster + '</b>' : fmt(r[c])}</td>`).join('') + '</tr>').join('');
+                TABLE_COLS.map(c => `<td>${c === 'Cluster' ? '<b>' + r.Cluster + '</b>' : fmt(r[c])}</td>`).join('') +
+                `<td>${r.url ? `<a class="gce-tbl-link" href="${r.url}" target="_blank" rel="noopener noreferrer" title="Open ${r.Cluster} on Holger Baumgardt's catalogue" onclick="event.stopPropagation()"><i class="fas fa-external-link-alt"></i></a>` : '–'}</td></tr>`).join('');
             tbody.querySelectorAll('tr').forEach(tr => {
                 tr.onclick = () => { const r = DATA.find(x => x.Cluster === tr.dataset.cl); if (r) { selected = r; showDetail(); drawAll(); } };
             });
@@ -2051,6 +2420,20 @@
             document.querySelectorAll('.gce-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
             document.querySelectorAll('.gce-view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
             if (tab !== 'orbits' && orbitAnim) toggleOrbitAnim(false);
+            if (tab === 'bh' && window.BHDiagnostics) {
+                requestAnimationFrame(() => {
+                    window.BHDiagnostics.init({
+                        onSelect: (name) => {
+                            const r = DATA.find(x => normCluster(x.Cluster) === normCluster(name));
+                            if (r && (!selected || selected.Cluster !== r.Cluster)) {
+                                selected = r;
+                                showDetail();
+                                updateContextStrip(selection());
+                            }
+                        }
+                    });
+                });
+            }
             drawAll();
         }
 
@@ -2062,10 +2445,16 @@
         function drawAll() {
             const rows = selection();
             $('selCount').textContent = rows.length;
+            updateContextStrip(rows);
             if (activeTab === 'explore') drawMain(rows);
             else if (activeTab === 'orbits') drawOrbits();
             else if (activeTab === 'dist') { drawDistStudio(rows); drawSmallMultiples(rows); }
             else if (activeTab === 'corr') { drawCorrMatrix(rows); drawTopCorrelations(rows); drawDataTable(rows); }
+        }
+
+        function syncAgeControl() {
+            const show = $('x').value === 't_over_trh' || $('y').value === 't_over_trh';
+            $('ageWrap').classList.toggle('visible', show);
         }
 
         function setAxes(x, y, c, lx, ly, note) {
@@ -2073,6 +2462,8 @@
             if (lx != null) $('logx').checked = lx;
             if (ly != null) $('logy').checked = ly;
             if (note) $('presetNote').textContent = note;
+            if (x === 't_over_trh' || y === 't_over_trh') $('kickTags').checked = true;
+            syncAgeControl();
             zoom = null; drawAll();
         }
 
@@ -2122,10 +2513,33 @@
             showDetail(); drawAll();
         };
 
-        ['x','y','c','logx','logy','med'].forEach(id => $(id).onchange = () => { if (id !== 'med') zoom = null; drawAll(); });
+        ['x','y','c','logx','logy','med','kickTags'].forEach(id => $(id).onchange = () => { if (id !== 'med' && id !== 'kickTags') zoom = null; syncAgeControl(); drawAll(); });
+        $('swapAxes').onclick = () => {
+            const tx = $('x').value, ty = $('y').value, tlx = $('logx').checked, tly = $('logy').checked;
+            $('x').value = ty; $('y').value = tx; $('logx').checked = tly; $('logy').checked = tlx;
+            zoom = null; syncAgeControl(); drawAll();
+        };
+        $('resetZoom').onclick = () => { zoom = null; drawMain(selection()); };
+        $('ctxClearFilters').onclick = () => {
+            document.querySelectorAll('#filters input').forEach(e => e.value = '');
+            $('popSelect').value = 'all'; brush = null; zoom = null; drawAll();
+        };
+        $('ageSlider').oninput = () => { updateAssumedAge(+$('ageSlider').value); showDetail(); drawAll(); };
         $('popSelect').onchange = () => { zoom = null; drawAll(); };
         document.querySelectorAll('#filters input, #gx, #gy').forEach(e => e.oninput = () => { zoom = null; drawAll(); });
-        $('find').onchange = () => { const r = DATA.find(x => x.Cluster.toLowerCase() === $('find').value.trim().toLowerCase()); if (r) { selected = r; showDetail(); drawAll(); } };
+        const handleGlobalSearch = () => {
+            const q = $('find').value.trim();
+            const r = DATA.find(x => x.Cluster.toLowerCase() === q.toLowerCase() || normCluster(x.Cluster) === normCluster(q));
+            if (r) { selected = r; showDetail(); drawAll(); }
+            if (window.BHDiagnostics) window.BHDiagnostics.setSearch(q);
+        };
+        $('find').onchange = handleGlobalSearch;
+        $('find').oninput = () => {
+            const q = $('find').value.trim();
+            if (activeTab === 'bh' && window.BHDiagnostics) window.BHDiagnostics.setSearch(q);
+            const r = DATA.find(x => x.Cluster.toLowerCase() === q.toLowerCase() || normCluster(x.Cluster) === normCluster(q));
+            if (r) { selected = r; showDetail(); drawAll(); }
+        };
         $('orbitJumpBtn').onclick = () => switchTab('orbits');
 
         $('reset').onclick = () => {
@@ -2165,7 +2579,20 @@
             el.onclick = () => { lightboxImg.src = el.dataset.lightbox; lightbox.classList.add('open'); };
         });
         lightbox.onclick = () => lightbox.classList.remove('open');
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') lightbox.classList.remove('open'); });
+        const TAB_ORDER = ['explore', 'orbits', 'dist', 'corr', 'bh', 'figures'];
+        document.addEventListener('keydown', e => {
+            const tag = (e.target && e.target.tagName) || '';
+            const inInput = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+            if (e.key === 'Escape') {
+                if (lightbox.classList.contains('open')) lightbox.classList.remove('open');
+                else if (zoom && activeTab === 'explore') { zoom = null; drawMain(selection()); }
+                else if (inInput) e.target.blur();
+            } else if (!inInput && e.key === '/') {
+                e.preventDefault(); $('find').focus(); $('find').select();
+            } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && e.key >= '1' && e.key <= '6') {
+                switchTab(TAB_ORDER[+e.key - 1]);
+            }
+        });
 
         const atCanvas = (cv, e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
         const nearestIn = (arr, px, py, tol = 12) => {
@@ -2192,7 +2619,8 @@
             } else {
                 const r = nearestIn(pts, px, py, 13);
                 if (r) {
-                    if (e.shiftKey) toggleCompare(r);
+                    if ((e.ctrlKey || e.metaKey) && r.url) window.open(r.url, '_blank', 'noopener,noreferrer');
+                    else if (e.shiftKey) toggleCompare(r);
                     else { selected = r; showDetail(); drawAll(); }
                 } else drawMain(selection());
             }
