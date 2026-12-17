@@ -129,81 +129,116 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
-    // 6. Navbar Starfield Effect
-    // A quiet field of stars twinkles across the whole navbar on hover, with the
-    // occasional shooting star gliding past. Simple, calm, and unmistakably
-    // astrophysical - no orbits or physics required.
+    // 6. Navbar Starfield Effect (Hi-DPI twinkling stars, subtle cursor constellation shimmer, shooting stars)
     const brandCanvas = document.getElementById('brand-particles');
     const brandLink = document.getElementById('navBrand');
     const navContainer = document.getElementById('nav');
 
     if (brandCanvas && brandLink && navContainer) {
         const ctx = brandCanvas.getContext('2d');
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         const starConfig = {
-            starCount: 55,             // Number of twinkling stars across the navbar
-            twinkleSpeedMin: 0.03,     // Slowest twinkle rate
-            twinkleSpeedMax: 0.09,     // Fastest twinkle rate
-            fadeSpeed: 0.05,           // Fade-out rate once the mouse leaves
-            shootingStarInterval: 130  // Average frames between shooting stars
+            starCount: 72,
+            twinkleSpeedMin: 0.025,
+            twinkleSpeedMax: 0.08,
+            fadeSpeed: 0.045,
+            shootingStarInterval: 145
         };
+
+        // Spectral tints: white, ice-blue B/A, pale gold F/G, rare soft amber K
+        const STAR_COLORS = [
+            '255, 255, 255',
+            '255, 255, 255',
+            '125, 211, 252',
+            '186, 230, 253',
+            '254, 240, 138',
+            '253, 186, 116'
+        ];
 
         let stars = [];
         let shootingStars = [];
         let animationId = null;
         let isHovering = false;
         let frameCount = 0;
-        let sceneLife = 0; // Fades the whole effect in/out on hover
+        let sceneLife = 0;
+        let cssW = 0, cssH = 0, dpr = 1;
+        let mouseX = -999, mouseY = -999;
+        let lastBrandMeteor = 0;
 
         function resizeCanvas() {
-            brandCanvas.width = navContainer.offsetWidth;
-            brandCanvas.height = navContainer.offsetHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            cssW = navContainer.offsetWidth || 300;
+            cssH = navContainer.offsetHeight || 60;
+            brandCanvas.width = Math.round(cssW * dpr);
+            brandCanvas.height = Math.round(cssH * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        // Initialize canvas size
-        setTimeout(resizeCanvas, 100); // Small delay to ensure rendering
+        setTimeout(resizeCanvas, 100);
         window.addEventListener('resize', resizeCanvas);
 
         function getArea() {
-            // The whole navbar, edge to edge
-            return { x: 0, y: 0, w: brandCanvas.width, h: brandCanvas.height };
+            return { x: 0, y: 0, w: cssW || navContainer.offsetWidth, h: cssH || navContainer.offsetHeight };
         }
 
         class Star {
             constructor(area) {
                 this.x = area.x + Math.random() * area.w;
                 this.y = area.y + Math.random() * area.h;
-                this.size = 0.6 + Math.random() * 1.3;
+                const r = Math.random();
+                this.isBright = r > 0.88;
+                this.hasCross = r > 0.965;
+                this.size = this.isBright ? (1.15 + Math.random() * 0.75) : (0.5 + Math.random() * 0.95);
                 this.phase = Math.random() * Math.PI * 2;
                 this.speed = starConfig.twinkleSpeedMin + Math.random() * (starConfig.twinkleSpeedMax - starConfig.twinkleSpeedMin);
-                this.color = Math.random() > 0.7 ? '56, 189, 248' : '255, 255, 255';
+                this.color = STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)];
             }
-            draw(alpha) {
-                const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(frameCount * this.speed + this.phase));
+            draw(alpha, boost) {
+                const twinkle = reducedMotion
+                    ? 0.65
+                    : (0.28 + 0.72 * (0.5 + 0.5 * Math.sin(frameCount * this.speed + this.phase)));
+                const a = Math.min(1, twinkle * alpha * (1 + boost * 0.55));
+                if (this.isBright && a > 0.15) {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * 3.1, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${this.color}, ${(a * 0.16).toFixed(3)})`;
+                    ctx.fill();
+                }
+                if (this.hasCross && a > 0.25) {
+                    const arm = this.size * 2.8;
+                    ctx.strokeStyle = `rgba(${this.color}, ${(a * 0.45).toFixed(3)})`;
+                    ctx.lineWidth = 0.6;
+                    ctx.beginPath();
+                    ctx.moveTo(this.x - arm, this.y); ctx.lineTo(this.x + arm, this.y);
+                    ctx.moveTo(this.x, this.y - arm); ctx.lineTo(this.x, this.y + arm);
+                    ctx.stroke();
+                }
                 ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(${this.color}, ${twinkle * alpha})`;
+                ctx.arc(this.x, this.y, this.size * (1 + boost * 0.25), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${this.color}, ${a.toFixed(3)})`;
                 ctx.fill();
             }
         }
 
         class ShootingStar {
-            constructor(area) {
-                this.x = area.x - 20;
-                this.y = area.y + Math.random() * area.h * 0.5;
-                const speed = 6 + Math.random() * 3;
-                const angle = 0.16 + Math.random() * 0.12; // Gentle downward diagonal
+            constructor(area, fromLeft) {
+                const spawnLeft = fromLeft || Math.random() < 0.45;
+                this.x = spawnLeft ? -16 : (Math.random() * area.w * 0.65);
+                this.y = spawnLeft ? (Math.random() * area.h * 0.45) : -6;
+                const speed = 6.2 + Math.random() * 3.4;
+                const angle = 0.16 + Math.random() * 0.16;
                 this.vx = Math.cos(angle) * speed;
                 this.vy = Math.sin(angle) * speed;
-                this.tailLength = 22 + Math.random() * 14;
+                this.tailLength = 34 + Math.random() * 24;
                 this.life = 1;
                 this.area = area;
             }
             update() {
                 this.x += this.vx;
                 this.y += this.vy;
-                this.life -= 0.012;
-                if (this.x > this.area.w + 30 || this.y > this.area.h + 30) {
+                this.life -= 0.014;
+                if (this.x > this.area.w + 45 || this.y > this.area.h + 40) {
                     this.life = 0;
                 }
             }
@@ -212,47 +247,83 @@ document.addEventListener('DOMContentLoaded', () => {
                 const tailX = this.x - (this.vx / mag) * this.tailLength;
                 const tailY = this.y - (this.vy / mag) * this.tailLength;
                 const a = Math.max(0, this.life) * alpha;
+                if (a <= 0.01) return;
 
                 const grad = ctx.createLinearGradient(tailX, tailY, this.x, this.y);
-                grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-                grad.addColorStop(1, `rgba(255, 255, 255, ${a})`);
+                grad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                grad.addColorStop(0.55, `rgba(125, 211, 252, ${(a * 0.52).toFixed(3)})`);
+                grad.addColorStop(1, `rgba(255, 255, 255, ${a.toFixed(3)})`);
                 ctx.strokeStyle = grad;
-                ctx.lineWidth = 1.3;
+                ctx.lineWidth = 1.45;
+                ctx.lineCap = 'round';
                 ctx.beginPath();
                 ctx.moveTo(tailX, tailY);
                 ctx.lineTo(this.x, this.y);
                 ctx.stroke();
 
+                // Soft glowing meteor head
                 ctx.beginPath();
-                ctx.arc(this.x, this.y, 1.2, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(255, 255, 255, ${a})`;
+                ctx.arc(this.x, this.y, 3.2, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(186, 230, 253, ${(a * 0.32).toFixed(3)})`;
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 1.3, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
                 ctx.fill();
             }
         }
 
         function animate() {
-            ctx.clearRect(0, 0, brandCanvas.width, brandCanvas.height);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, cssW, cssH);
             frameCount++;
 
             sceneLife = isHovering
-                ? Math.min(1, sceneLife + 0.08)
+                ? Math.min(1, sceneLife + 0.075)
                 : Math.max(0, sceneLife - starConfig.fadeSpeed);
 
             if (isHovering) {
                 const area = getArea();
-
-                if (stars.length < starConfig.starCount) {
+                while (stars.length < starConfig.starCount && stars.length < frameCount * 4) {
                     stars.push(new Star(area));
                 }
-
-                if (Math.random() < 1 / starConfig.shootingStarInterval && shootingStars.length < 2) {
-                    shootingStars.push(new ShootingStar(area));
+                if (!reducedMotion && Math.random() < 1 / starConfig.shootingStarInterval && shootingStars.length < 2) {
+                    shootingStars.push(new ShootingStar(area, false));
                 }
             }
 
             if (sceneLife > 0) {
+                // Subtle cursor-tracking ambient nebula glow
+                if (mouseX >= -80 && mouseX <= cssW + 80) {
+                    const glow = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, 120);
+                    glow.addColorStop(0, `rgba(56, 189, 248, ${(0.095 * sceneLife).toFixed(3)})`);
+                    glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = glow;
+                    ctx.fillRect(0, 0, cssW, cssH);
+                }
+
+                // Draw stars and ultra-faint constellation lines near cursor
+                const near = [];
                 for (let i = 0; i < stars.length; i++) {
-                    stars[i].draw(sceneLife);
+                    const s = stars[i];
+                    const d = Math.hypot(s.x - mouseX, s.y - mouseY);
+                    const boost = d < 72 ? (1 - d / 72) : 0;
+                    if (boost > 0.15) near.push([s, boost]);
+                    s.draw(sceneLife, boost);
+                }
+                if (near.length > 1) {
+                    ctx.lineWidth = 0.6;
+                    for (let i = 0; i < near.length; i++) {
+                        for (let j = i + 1; j < near.length; j++) {
+                            const [a, ba] = near[i], [b, bb] = near[j];
+                            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+                            if (dist < 46) {
+                                const la = (1 - dist / 46) * Math.min(ba, bb) * sceneLife * 0.22;
+                                ctx.strokeStyle = `rgba(125, 211, 252, ${la.toFixed(3)})`;
+                                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                            }
+                        }
+                    }
                 }
             }
 
@@ -267,6 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (sceneLife <= 0) {
                 stars = [];
+                mouseX = -999; mouseY = -999;
             }
 
             if (sceneLife > 0 || shootingStars.length > 0 || isHovering) {
@@ -276,16 +348,28 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        navContainer.addEventListener('mouseenter', () => {
+        navContainer.addEventListener('mouseenter', e => {
             isHovering = true;
-            resizeCanvas(); // Ensure correct size on hover
-            if (!animationId) {
-                animate();
-            }
+            resizeCanvas();
+            const r = navContainer.getBoundingClientRect();
+            mouseX = e.clientX - r.left; mouseY = e.clientY - r.top;
+            if (!animationId) animate();
         });
-
+        navContainer.addEventListener('mousemove', e => {
+            const r = navContainer.getBoundingClientRect();
+            mouseX = e.clientX - r.left; mouseY = e.clientY - r.top;
+        });
         navContainer.addEventListener('mouseleave', () => {
             isHovering = false;
+        });
+        // Reward hovering the brand name with a gentle shooting star (debounced)
+        brandLink.addEventListener('mouseenter', () => {
+            const now = performance.now();
+            if (!reducedMotion && now - lastBrandMeteor > 1800 && shootingStars.length < 2) {
+                lastBrandMeteor = now;
+                shootingStars.push(new ShootingStar(getArea(), true));
+                if (!animationId) animate();
+            }
         });
     }
 
