@@ -47,39 +47,170 @@
             font-family: var(--font-mono);
         }
 
-        .lab-card-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: var(--space-2);
-            margin-bottom: var(--space-4);
+        .lab-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.4rem;
+            max-width: 1120px;
         }
 
-        .lab-quick-links {
+        .lab-card {
+            --lab-accent: #38bdf8;
+            --lab-glow: rgba(56, 189, 248, 0.14);
+            position: relative;
             display: flex;
-            flex-wrap: wrap;
-            gap: 0.45rem;
-            margin-bottom: var(--space-5);
+            flex-direction: column;
+            gap: 1.05rem;
+            padding: 1.65rem 1.75rem 1.35rem;
+            background:
+                radial-gradient(420px circle at 100% 0%, var(--lab-glow), transparent 62%),
+                rgba(9, 13, 24, 0.86);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 20px;
+            backdrop-filter: blur(14px);
+            overflow: hidden;
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
         }
 
-        .lab-quick-link {
+        .lab-card::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--lab-accent), transparent 72%);
+            opacity: 0;
+            transition: opacity 0.22s ease;
+        }
+
+        .lab-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--lab-accent);
+            box-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.78), 0 0 0 1px var(--lab-glow);
+        }
+
+        .lab-card:hover::before {
+            opacity: 1;
+        }
+
+        .lab-card.is-gc {
+            --lab-accent: #38bdf8;
+            --lab-glow: rgba(56, 189, 248, 0.13);
+        }
+
+        .lab-card.is-sed {
+            --lab-accent: #f59e0b;
+            --lab-glow: rgba(245, 158, 11, 0.13);
+        }
+
+        .lab-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .lab-card-head {
+            min-width: 0;
+        }
+
+        .lab-card-title {
+            font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            color: #f8fafc;
+            margin: 0 0 0.28rem;
+        }
+
+        .lab-card-sub {
+            font-style: italic;
+            font-size: 0.88rem;
+            color: var(--lab-accent);
+        }
+
+        .lab-card-icon {
+            flex-shrink: 0;
+            width: 112px;
+            height: 64px;
+            margin: -4px -4px 0 0;
+            opacity: 0.92;
+            transform-origin: top right;
+            transition: transform 0.24s ease, opacity 0.24s ease;
+        }
+
+        .lab-card:hover .lab-card-icon {
+            transform: scale(1.05);
+            opacity: 1;
+        }
+
+        .lab-card-desc {
+            margin: 0;
+            font-size: 0.93rem;
+            line-height: 1.58;
+            color: #cbd5e1;
+            flex: 1;
+        }
+
+        .lab-card-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .lab-card-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .lab-card-links a:hover {
+            color: #f8fafc;
+        }
+
+        .lab-card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 0.95rem;
+            border-top: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .lab-card-stat {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: #94a3b8;
+        }
+
+        .lab-card-cta {
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
-            padding: 0.3rem 0.72rem;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 500;
-            color: #e2e8f0;
-            background: rgba(15, 23, 42, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            gap: 0.45rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--lab-accent);
             text-decoration: none;
-            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
         }
 
-        .lab-quick-link:hover {
-            border-color: #38bdf8;
-            color: #ffffff;
-            background: rgba(56, 189, 248, 0.14);
+        .lab-card-cta i {
+            transition: transform 0.18s ease;
+        }
+
+        .lab-card:hover .lab-card-cta i {
+            transform: translateX(4px);
+        }
+
+        @media (max-width: 820px) {
+            .lab-grid {
+                grid-template-columns: 1fr;
+            }
+            .lab-card-icon {
+                width: 88px;
+                height: 52px;
+            }
         }
     </style>
 </head>
@@ -118,58 +249,117 @@
 
     <section class="section" style="padding-top: 0;">
         <div class="container">
-            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); max-width: 1120px; gap: 1.4rem;">
-                <div class="card reveal">
-                    <div class="card-body">
-                        <h3 class="card-title">Milky Way Globular Cluster Lab</h3>
-                        <div class="lab-card-meta">
-                            <span class="category-badge astrophysics">Globular clusters</span>
-                            <span class="category-badge utility">Unified Workbench</span>
+            <div class="lab-grid">
+                <article class="lab-card is-gc reveal">
+                    <div class="lab-card-top">
+                        <div class="lab-card-head">
+                            <h3 class="lab-card-title">Milky Way Globular Cluster Lab</h3>
+                            <div class="lab-card-sub">Cluster dynamics, orbits &amp; structure</div>
                         </div>
-                        <p class="card-text">
-                            Twelve linked interactive apps for 171 Milky Way globular clusters sharing
-                            one live selection, filter, notes, and CSV-overlay state — plus direct
-                            links to Holger Baumgardt's catalogue.
-                        </p>
-                        <div class="lab-quick-links" aria-label="Direct sub-app links">
-                            <a href="gc-explorer.html#explore" class="lab-quick-link"><i class="fas fa-braille" aria-hidden="true"></i> Explore</a>
-                            <a href="gc-explorer.html#orbits" class="lab-quick-link"><i class="fas fa-globe" aria-hidden="true"></i> Orbits</a>
-                            <a href="gc-explorer.html#dist" class="lab-quick-link"><i class="fas fa-chart-area" aria-hidden="true"></i> Distributions</a>
-                            <a href="gc-explorer.html#corr" class="lab-quick-link"><i class="fas fa-th" aria-hidden="true"></i> Correlations</a>
-                            <a href="gc-explorer.html#bh" class="lab-quick-link"><i class="fas fa-dot-circle" aria-hidden="true"></i> BH Diagnostics</a>
-                            <a href="gc-explorer.html" class="lab-quick-link">All 12 in Hub →</a>
-                        </div>
-                        <a href="gc-explorer.html" class="btn btn-primary sim-btn">
-                            <i class="fas fa-atom"></i>
-                            Open Globular Cluster Lab
+                        <svg class="lab-card-icon" viewBox="0 0 112 64" fill="none" aria-hidden="true">
+                            <defs>
+                                <radialGradient id="gcCoreGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.85"/>
+                                    <stop offset="32%" stop-color="#38bdf8" stop-opacity="0.32"/>
+                                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                            <circle cx="62" cy="32" r="28" fill="url(#gcCoreGlow)"/>
+                            <circle cx="62" cy="32" r="24" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+                            <circle cx="62" cy="32" r="13.5" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1"/>
+                            <circle cx="62" cy="32" r="5.5" fill="#f8fafc" fill-opacity="0.92"/>
+                            <circle cx="62" cy="32" r="2.6" fill="#ffffff"/>
+                            <circle cx="57" cy="29" r="1.5" fill="#bae6fd"/>
+                            <circle cx="67" cy="28" r="1.4" fill="#fde68a"/>
+                            <circle cx="66" cy="36" r="1.5" fill="#e0f2fe"/>
+                            <circle cx="58" cy="37" r="1.3" fill="#fda4af"/>
+                            <circle cx="62" cy="24" r="1.4" fill="#ffffff"/>
+                            <circle cx="53" cy="32" r="1.4" fill="#7dd3fc"/>
+                            <circle cx="71" cy="32" r="1.3" fill="#ffffff"/>
+                            <circle cx="61" cy="41" r="1.2" fill="#bae6fd"/>
+                            <circle cx="51" cy="23" r="1.2" fill="#e2e8f0" fill-opacity="0.85"/>
+                            <circle cx="73" cy="22" r="1.3" fill="#38bdf8" fill-opacity="0.9"/>
+                            <circle cx="75" cy="41" r="1.2" fill="#fcd34d" fill-opacity="0.85"/>
+                            <circle cx="49" cy="42" r="1.1" fill="#a78bfa" fill-opacity="0.85"/>
+                            <circle cx="44" cy="29" r="1.0" fill="#cbd5e1" fill-opacity="0.65"/>
+                            <circle cx="80" cy="28" r="1.1" fill="#cbd5e1" fill-opacity="0.7"/>
+                            <circle cx="64" cy="14" r="1.1" fill="#7dd3fc" fill-opacity="0.75"/>
+                            <circle cx="60" cy="50" r="1.0" fill="#e2e8f0" fill-opacity="0.65"/>
+                            <circle cx="40" cy="18" r="0.9" fill="#94a3b8" fill-opacity="0.55"/>
+                            <circle cx="86" cy="17" r="1.0" fill="#fde68a" fill-opacity="0.6"/>
+                            <circle cx="87" cy="46" r="0.9" fill="#94a3b8" fill-opacity="0.55"/>
+                            <circle cx="38" cy="47" r="0.9" fill="#38bdf8" fill-opacity="0.5"/>
+                            <circle cx="30" cy="33" r="0.85" fill="#cbd5e1" fill-opacity="0.4"/>
+                            <circle cx="95" cy="33" r="0.9" fill="#cbd5e1" fill-opacity="0.45"/>
+                            <circle cx="52" cy="12" r="0.85" fill="#cbd5e1" fill-opacity="0.45"/>
+                            <circle cx="74" cy="52" r="0.85" fill="#fda4af" fill-opacity="0.5"/>
+                        </svg>
+                    </div>
+                    <p class="lab-card-desc">
+                        Twelve linked interactive apps for 171 Milky Way globular clusters sharing
+                        one live selection, filter, notes, and CSV-overlay state, with direct links
+                        to Holger Baumgardt's catalogue.
+                    </p>
+                    <nav class="lab-card-links" aria-label="Direct globular cluster sub-app links">
+                        <a href="gc-explorer.html#explore">Explore</a><span aria-hidden="true">·</span>
+                        <a href="gc-explorer.html#orbits">Orbits</a><span aria-hidden="true">·</span>
+                        <a href="gc-explorer.html#dist">Distributions</a><span aria-hidden="true">·</span>
+                        <a href="gc-explorer.html#corr">Correlations</a><span aria-hidden="true">·</span>
+                        <a href="gc-explorer.html#bh">BH Diagnostics</a><span aria-hidden="true">·</span>
+                        <a href="gc-explorer.html#gallery">Gallery</a><span aria-hidden="true">·</span>
+                        <a href="gc-explorer.html#mw3d">3D MW</a>
+                    </nav>
+                    <div class="lab-card-foot">
+                        <span class="lab-card-stat">171 clusters · 12 apps</span>
+                        <a href="gc-explorer.html" class="lab-card-cta">
+                            Open lab <i class="fas fa-arrow-right" aria-hidden="true"></i>
                         </a>
                     </div>
-                </div>
+                </article>
 
-                <div class="card reveal">
-                    <div class="card-body">
-                        <h3 class="card-title">GLASS — AGN &amp; Galaxy SED Lab</h3>
-                        <div class="lab-card-meta">
-                            <span class="category-badge astrophysics">AGN &amp; SEDs</span>
-                            <span class="category-badge utility">Spectral Synthesis</span>
+                <article class="lab-card is-sed reveal">
+                    <div class="lab-card-top">
+                        <div class="lab-card-head">
+                            <h3 class="lab-card-title">AGN &amp; Galaxy SED Lab</h3>
+                            <div class="lab-card-sub">Spectral synthesis &amp; dusty torus models</div>
                         </div>
-                        <p class="card-text">
-                            Interactive browser workbench for Galaxy Light &amp; AGN Spectral Synthesis.
-                            Mix 129 Brown+14 hosts with 310 SKIRTOR torus models or 113 Brown+19 AGNs,
-                            explore the 9.7 μm silicate feature, and track UVJ &amp; IRAC selection wedges.
-                        </p>
-                        <div class="lab-quick-links" aria-label="Direct GLASS sub-app links">
-                            <a href="glass-lab.html#mixer" class="lab-quick-link"><i class="fas fa-sliders-h" aria-hidden="true"></i> SED Mixer</a>
-                            <a href="glass-lab.html#torus" class="lab-quick-link"><i class="fas fa-compact-disc" aria-hidden="true"></i> SKIRTOR Torus</a>
-                            <a href="glass-lab.html#colors" class="lab-quick-link"><i class="fas fa-chart-line" aria-hidden="true"></i> Colour Wedges</a>
-                            <a href="glass-lab.html#atlas" class="lab-quick-link"><i class="fas fa-images" aria-hidden="true"></i> SED Atlas</a>
-                        </div>
-                        <a href="glass-lab.html" class="btn btn-primary sim-btn">
-                            <i class="fas fa-wave-square"></i>
-                            Open GLASS SED Lab
+                        <svg class="lab-card-icon" viewBox="0 0 112 64" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="sedFill" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/>
+                                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M12 54 H104 M12 54 V10" stroke="#94a3b8" stroke-opacity="0.3" stroke-width="1"/>
+                            <rect x="31" y="42" width="11" height="12" fill="#38bdf8" fill-opacity="0.16"/>
+                            <rect x="44" y="44" width="10" height="10" fill="#34d399" fill-opacity="0.16"/>
+                            <rect x="66" y="41" width="15" height="13" fill="#fb7185" fill-opacity="0.16"/>
+                            <path d="M16 49 C26 46 31 28 44 29 C56 30 64 42 78 39 C88 37 94 26 101 34" stroke="#34d399" stroke-width="1.35" stroke-opacity="0.82"/>
+                            <path d="M16 20 C28 24 38 34 52 33 C66 32 72 22 84 24 C92 26 97 39 101 47" stroke="#f59e0b" stroke-width="1.35" stroke-dasharray="3 2" stroke-opacity="0.88"/>
+                            <path d="M16 17 C27 20 34 19 46 19 C59 19 69 16 83 18 C92 19 97 22 101 30 L101 54 L16 54 Z" fill="url(#sedFill)"/>
+                            <path d="M16 17 C27 20 34 19 46 19 C59 19 69 16 83 18 C92 19 97 22 101 30" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="76" y1="12" x2="76" y2="54" stroke="#fb7185" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="2 2"/>
+                            <circle cx="76" cy="17.2" r="2.2" fill="#fb7185"/>
+                        </svg>
+                    </div>
+                    <p class="lab-card-desc">
+                        Interactive workbench powered by GLASS. Mix 129 Brown+14 host galaxies with
+                        310 SKIRTOR torus models or 113 Brown+19 AGNs, explore the 9.7 μm silicate
+                        feature, and track UVJ, IRAC, and ugr selection wedges.
+                    </p>
+                    <nav class="lab-card-links" aria-label="Direct SED lab sub-app links">
+                        <a href="glass-lab.html#mixer">SED Mixer</a><span aria-hidden="true">·</span>
+                        <a href="glass-lab.html#torus">SKIRTOR Torus</a><span aria-hidden="true">·</span>
+                        <a href="glass-lab.html#colors">Colour Wedges</a><span aria-hidden="true">·</span>
+                        <a href="glass-lab.html#atlas">SED Atlas</a>
+                    </nav>
+                    <div class="lab-card-foot">
+                        <span class="lab-card-stat">552 templates · 4 apps</span>
+                        <a href="glass-lab.html" class="lab-card-cta">
+                            Open lab <i class="fas fa-arrow-right" aria-hidden="true"></i>
                         </a>
                     </div>
-                </div>
+                </article>
             </div>
         </div>
     </section>
