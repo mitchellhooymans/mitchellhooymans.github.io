@@ -14,7 +14,7 @@ class Footer {
         <div class="footer-container">
             <footer class="footer-pill">
                 <div class="footer-pill-content">
-                    <p class="footer-copyright">&copy; <span id="year">${this.year}</span> Mitchell Hooymans.</p>
+                    <p class="footer-copyright">&copy; <span id="year">${this.year}</span> Mitchell Hooymans<a href="${rootPath}science/" tabindex="-1" aria-hidden="true" style="color:inherit;text-decoration:none;cursor:text;padding:0 4px 0 0;">.</a></p>
                     <div class="social-links-pill">
                         <a href="https://www.linkedin.com/in/mitchell-hooymans/" class="social-link"
                             aria-label="LinkedIn" target="_blank">
