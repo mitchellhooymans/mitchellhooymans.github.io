@@ -109,6 +109,7 @@
             --lab-accent: #38bdf8;
             --lab-glow: rgba(56, 189, 248, 0.14);
             position: relative;
+            cursor: pointer;
             display: flex;
             flex-direction: column;
             gap: 1.05rem;
@@ -133,13 +134,15 @@
             transition: opacity 0.22s ease;
         }
 
-        .lab-card:hover {
+        .lab-card:hover,
+        .lab-card:focus-within {
             transform: translateY(-4px);
             border-color: var(--lab-accent);
             box-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.78), 0 0 0 1px var(--lab-glow);
         }
 
-        .lab-card:hover::before {
+        .lab-card:hover::before,
+        .lab-card:focus-within::before {
             opacity: 1;
         }
 
@@ -213,6 +216,8 @@
         }
 
         .lab-card-links a {
+            position: relative;
+            z-index: 2;
             color: #94a3b8;
             text-decoration: none;
             transition: color 0.15s ease;
@@ -244,6 +249,13 @@
             font-weight: 600;
             color: var(--lab-accent);
             text-decoration: none;
+        }
+
+        .lab-card-cta::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 1;
         }
 
         .lab-card-cta i {
