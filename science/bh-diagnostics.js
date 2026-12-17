@@ -640,7 +640,7 @@ window.BHDiagnostics = (function () {
                                 text: cb.title || 'BH likelihood<br>score',
                                 font: { color: '#e2e8f0', family: AXIS_FONT, size: 12 }
                             },
-                            tickfont: { color: '#94a3b8', family: AXIS_FONT, size: 11 },
+                            tickfont: { color: '#cbd5e1', family: AXIS_FONT, size: 11 },
                             outlinewidth: 0,
                             thickness: 12,
                             ticklen: 0,
@@ -789,7 +789,7 @@ window.BHDiagnostics = (function () {
                 };
                 layout.paper_bgcolor = 'rgba(0,0,0,0)';
                 layout.plot_bgcolor = 'rgba(2, 6, 23, 0.28)';
-                layout.font = { color: '#e2e8f0', size: 11, family: AXIS_FONT };
+                layout.font = { color: '#e2e8f0', size: 12, family: AXIS_FONT };
                 layout.hoverlabel = {
                     bgcolor: '#0f172a',
                     bordercolor: '#38bdf8',
@@ -905,7 +905,7 @@ window.BHDiagnostics = (function () {
                 ax.gridcolor = 'rgba(148, 163, 184, 0.14)';
                 ax.zerolinecolor = 'rgba(148, 163, 184, 0.22)';
                 ax.linecolor = 'rgba(148, 163, 184, 0.3)';
-                ax.tickfont = Object.assign({}, ax.tickfont, { color: '#94a3b8', family: AXIS_FONT, size: 11 });
+                ax.tickfont = Object.assign({}, ax.tickfont, { color: '#cbd5e1', family: AXIS_FONT, size: 11.5 });
                 ax.automargin = false;
                 if (ax.title && typeof ax.title === 'object') {
                     ax.title.font = Object.assign({}, ax.title.font, {
@@ -1440,12 +1440,12 @@ window.BHDiagnostics = (function () {
                     tile('Mass', escapeHtml(formatMass(cluster.mass)), !d) +
                     (d ? tile('r<sub>c</sub> / r<sub>h,m</sub>', (d.rc / d.rh).toPrecision(3)) : '') +
                     (d ? tile('t<sub>rh</sub>', d.trh.toPrecision(3) + ' Gyr') : '') +
-                    (d ? tile('t / t<sub>rh</sub>', (ageGyr / d.trh).toPrecision(3) + ' <span style="color:var(--color-gray-400)">@ ' + ageGyr + ' Gyr</span>') : '') +
+                    (d ? tile('t / t<sub>rh</sub>', (ageGyr / d.trh).toPrecision(3) + ' <span style="color:var(--text-muted)">@ ' + ageGyr + ' Gyr</span>') : '') +
                     (d && VALUES[cluster.name] ? tile('Concentration c', VALUES[cluster.name].conc.toPrecision(3)) : '') +
                     (d && VALUES[cluster.name] ? tile('v<sub>esc</sub>', VALUES[cluster.name].vesc.toPrecision(3) + ' km s<sup>\u22121</sup>') : '') +
                     (d && VALUES[cluster.name] ? tile('BH likelihood', VALUES[cluster.name].bhl == null ? 'n/a' : VALUES[cluster.name].bhl.toFixed(2)) : '') +
-                    (d && VALUES[cluster.name] ? tile('BH candidate', VALUES[cluster.name].bhc == null ? 'n/a' : VALUES[cluster.name].bhc.toFixed(2) + ' <span style="color:var(--color-gray-400)">binned</span>') : '') +
-                    (d && VALUES[cluster.name] ? tile('[Fe/H]', VALUES[cluster.name].feh == null ? 'n/a' : VALUES[cluster.name].feh.toFixed(2) + ' <span style="color:var(--color-gray-400)">binned</span>', true) : '') +
+                    (d && VALUES[cluster.name] ? tile('BH candidate', VALUES[cluster.name].bhc == null ? 'n/a' : VALUES[cluster.name].bhc.toFixed(2) + ' <span style="color:var(--text-muted)">binned</span>') : '') +
+                    (d && VALUES[cluster.name] ? tile('[Fe/H]', VALUES[cluster.name].feh == null ? 'n/a' : VALUES[cluster.name].feh.toFixed(2) + ' <span style="color:var(--text-muted)">binned</span>', true) : '') +
                     '</div>' +
                     (url
                         ? '<a class="btn btn-primary baumgardt-link" href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer">' +

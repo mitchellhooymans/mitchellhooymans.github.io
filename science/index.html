@@ -43,7 +43,7 @@
         .lab-note {
             margin-top: var(--space-5);
             font-size: 0.85rem;
-            color: var(--color-gray-400);
+            color: #94a3b8;
             font-family: var(--font-mono);
         }
 
@@ -52,6 +52,34 @@
             flex-wrap: wrap;
             gap: var(--space-2);
             margin-bottom: var(--space-4);
+        }
+
+        .lab-quick-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: var(--space-5);
+        }
+
+        .lab-quick-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.72rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            text-decoration: none;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+
+        .lab-quick-link:hover {
+            border-color: #38bdf8;
+            color: #ffffff;
+            background: rgba(56, 189, 248, 0.14);
         }
     </style>
 </head>
@@ -99,12 +127,18 @@
                             <span class="category-badge utility">Unified Workbench</span>
                         </div>
                         <p class="card-text">
-                            Unified multi-view lab for 172 Milky Way globular clusters: custom scatter
-                            planes with marginal KDEs, animated Galactocentric orbits, brushable
-                            distributions with KS tests, Spearman correlations, BH &amp; dynamical-age
-                            diagnostics (residual planes, structure &amp; kinematics, linked histograms),
-                            and direct links to Holger Baumgardt's catalogue.
+                            Twelve linked interactive apps for 171 Milky Way globular clusters sharing
+                            one live selection, filter, notes, and CSV-overlay state — plus direct
+                            links to Holger Baumgardt's catalogue.
                         </p>
+                        <div class="lab-quick-links" aria-label="Direct sub-app links">
+                            <a href="gc-explorer.html#explore" class="lab-quick-link"><i class="fas fa-braille" aria-hidden="true"></i> Explore</a>
+                            <a href="gc-explorer.html#orbits" class="lab-quick-link"><i class="fas fa-globe" aria-hidden="true"></i> Orbits</a>
+                            <a href="gc-explorer.html#dist" class="lab-quick-link"><i class="fas fa-chart-area" aria-hidden="true"></i> Distributions</a>
+                            <a href="gc-explorer.html#corr" class="lab-quick-link"><i class="fas fa-th" aria-hidden="true"></i> Correlations</a>
+                            <a href="gc-explorer.html#bh" class="lab-quick-link"><i class="fas fa-dot-circle" aria-hidden="true"></i> BH Diagnostics</a>
+                            <a href="gc-explorer.html" class="lab-quick-link">All 12 in Hub →</a>
+                        </div>
                         <a href="gc-explorer.html" class="btn btn-primary sim-btn">
                             <i class="fas fa-atom"></i>
                             Open Globular Cluster Lab
