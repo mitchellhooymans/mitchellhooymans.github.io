@@ -37,15 +37,16 @@ SCALE_I16 = 1000.0
 
 
 def build_wavelength_grid():
-    """Build 296-point log-spaced Angstrom grid with extra density in optical & 9.7 um."""
+    """Build 326-point log-spaced Angstrom grid (100 A to 5e6 A) matching GLASS's full overlap."""
     def logspace(a, b, n, include_end=False):
         la, lb = math.log10(a), math.log10(b)
         denom = (n - 1) if include_end else n
         return [10.0 ** (la + (lb - la) * i / denom) for i in range(n)]
 
     pts = []
-    pts += logspace(900, 3000, 34)       # UV
-    pts += logspace(3000, 12000, 72)     # optical + J (sharp Balmer/4000A breaks)
+    pts += logspace(100, 900, 28)        # EUV (matches GALSEDATLAS 100 A start & SKIRTOR disk peak!)
+    pts += logspace(900, 3000, 34)       # FUV/NUV
+    pts += logspace(3000, 12000, 74)     # optical + J (Balmer/4000A breaks)
     pts += logspace(12000, 30000, 32)    # NIR
     pts += logspace(30000, 70000, 38)    # IRAC 3.6-5.8 + 6.2 PAH
     pts += logspace(70000, 150000, 56)   # 7.7/8.6/11.3 PAH + 9.7 um silicate + IRAC 8.0
@@ -237,6 +238,7 @@ def main():
     # 2. Brown+14 GALSEDATLAS (129 galaxies)
     gal_dir = GLASS_DATA / "Brown" / "GALSEDATLAS"
     gal_meta = []
+    gal_peaks = []
     gal_bytes = bytearray()
     for fn in sorted(os.listdir(gal_dir)):
         if not fn.endswith("_spec.dat"):
@@ -246,17 +248,19 @@ def main():
         code = m.group(1).upper().replace("-", "_") if m else fn
         xs, ys = read_two_col(gal_dir / fn, 0, 1)
         vals = interp_log(wl, xs, ys)
-        packed, _ = encode_spectrum(vals)
+        packed, log_pk = encode_spectrum(vals)
         if packed is None:
             continue
         uv, vj, cls = uvj_class(vals)
         gal_meta.append([name, code, cls, uv, vj])
+        gal_peaks.append(round(log_pk, 5))
         gal_bytes.extend(packed)
     print(f"Encoded {len(gal_meta)} GALSEDATLAS galaxies ({len(gal_bytes)/1024:.1f} KB raw)")
 
     # 3. Brown+19 AGNSEDATLAS (113 empirical AGNs)
     agn_dir = GLASS_DATA / "Brown" / "AGNSEDATLAS"
     agn_meta = []
+    agn_peaks = []
     agn_bytes = bytearray()
     for fn in sorted(os.listdir(agn_dir)):
         if not fn.endswith("_spec-rest.txt"):
@@ -266,11 +270,12 @@ def main():
         code = m.group(1).upper().replace("-", "_") if m else fn
         xs, ys = read_two_col(agn_dir / fn, 0, 2, x_scale=1e4)
         vals = interp_log(wl, xs, ys)
-        packed, _ = encode_spectrum(vals)
+        packed, log_pk = encode_spectrum(vals)
         if packed is None:
             continue
         uv, vj, cls = uvj_class(vals)
         agn_meta.append([name, code, cls, uv, vj])
+        agn_peaks.append(round(log_pk, 5))
         agn_bytes.extend(packed)
     print(f"Encoded {len(agn_meta)} AGNSEDATLAS templates ({len(agn_bytes)/1024:.1f} KB raw)")
 
@@ -283,6 +288,7 @@ def main():
     qs = [0, 0.5, 1, 1.5]
 
     sk_keys = {}
+    sk_peaks = []
     sk_bytes = bytearray()
     sk_count = 0
 
@@ -300,10 +306,11 @@ def main():
             return
         xs, tot, _, _, _ = read_skirtor_all(fp)
         vals = interp_log(wl, xs, tot)
-        packed, _ = encode_spectrum(vals)
+        packed, log_pk = encode_spectrum(vals)
         if packed is None:
             return
         sk_keys[key] = sk_count
+        sk_peaks.append(round(log_pk, 5))
         sk_bytes.extend(packed)
         sk_count += 1
 
@@ -339,11 +346,12 @@ def main():
         "scale": int(SCALE_I16),
         "nan": NAN_I16,
         "filters": filters,
-        "gal": {"meta": gal_meta, "b64": base64.b64encode(gal_bytes).decode("ascii")},
-        "agn": {"meta": agn_meta, "b64": base64.b64encode(agn_bytes).decode("ascii")},
+        "gal": {"meta": gal_meta, "logPeaks": gal_peaks, "b64": base64.b64encode(gal_bytes).decode("ascii")},
+        "agn": {"meta": agn_meta, "logPeaks": agn_peaks, "b64": base64.b64encode(agn_bytes).decode("ascii")},
         "sk": {
             "taus": taus, "oas": oas, "incs": incs, "ps": ps, "qs": qs, "R": 20,
             "keys": sk_keys,
+            "logPeaks": sk_peaks,
             "b64": base64.b64encode(sk_bytes).decode("ascii"),
             "decompB64": base64.b64encode(decomp_bytes).decode("ascii"),
         },

@@ -59,7 +59,10 @@
         g.fillStyle = 'rgba(6, 10, 22, 0.72)';
         g.strokeStyle = 'rgba(148, 163, 184, 0.25)';
         g.lineWidth = 1;
-        g.beginPath(); g.roundRect(10, 12, 68, 68, 8); g.fill(); g.stroke();
+        g.beginPath();
+        if (g.roundRect) g.roundRect(10, 12, 68, 68, 8);
+        else g.rect(10, 12, 68, 68);
+        g.fill(); g.stroke();
 
         const oaRad = (oa * Math.PI) / 180;
         // Left & right torus wedges
@@ -88,6 +91,10 @@
         g.beginPath(); g.moveTo(ix, iy); g.lineTo(ox, oy); g.stroke();
         g.fillStyle = isT1 ? '#38bdf8' : '#fb7185';
         g.beginPath(); g.arc(ox, oy, 2.4, 0, Math.PI * 2); g.fill();
+        g.font = '600 8.5px "Fira Code", monospace';
+        g.fillStyle = isT1 ? '#7dd3fc' : '#fda4af';
+        g.textAlign = 'left';
+        g.fillText(`i=${inc}°`, 14, 75);
         g.restore();
     }
 
@@ -488,7 +495,7 @@
             };
             cv.onmouseleave = hideTip;
         };
-        bindHover($('torSedCanvas'), () => sedView, (um, f, v) => [['λFλ / peak', ((um * 1e4 * f) / v.peak).toExponential(2)]]);
+        bindHover($('torSedCanvas'), () => sedView, (um, f, v) => [['λFλ / peak(i=0°)', ((um * 1e4 * f) / v.peak).toExponential(2)]]);
         bindHover($('torSilCanvas'), () => silView, (um, f, v) => [['log₁₀(λFλ / 7 μm)', Math.log10((um * 1e4 * f) / v.norm).toFixed(3)]]);
     }
 

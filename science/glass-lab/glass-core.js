@@ -32,15 +32,19 @@
     const skI16 = decodeI16(raw.sk.b64);
     const decompI16 = decodeI16(raw.sk.decompB64);
 
-    // Cache decoded Float64Array F_lambda spectra (normalized to peak = 1)
+    // Cache decoded Float64Array F_lambda spectra (exact erg/s/cm^2/A via stored logPeaks)
     const specCache = new Map();
-    function getDecoded(buf, idx, cacheKey) {
+    const galPeaks = raw.gal.logPeaks || [];
+    const agnPeaks = raw.agn.logPeaks || [];
+    const skPeaks = raw.sk.logPeaks || [];
+
+    function getDecoded(buf, idx, cacheKey, logPeak = 0) {
         if (specCache.has(cacheKey)) return specCache.get(cacheKey);
         const out = new Float64Array(NWL);
         const off = idx * NWL;
         for (let i = 0; i < NWL; i++) {
             const iv = buf[off + i];
-            out[i] = iv === NAN_I16 ? NaN : Math.pow(10, iv / SCALE);
+            out[i] = iv === NAN_I16 ? NaN : Math.pow(10, iv / SCALE + logPeak);
         }
         specCache.set(cacheKey, out);
         return out;
@@ -53,8 +57,8 @@
         idx: i, name: m[0], code: m[1], cls: m[2], uv0: m[3], vj0: m[4]
     }));
 
-    const getGalFlux = idx => getDecoded(galI16, idx, 'g' + idx);
-    const getAgnFlux = idx => getDecoded(agnI16, idx, 'a' + idx);
+    const getGalFlux = idx => getDecoded(galI16, idx, 'g' + idx, galPeaks[idx] || 0);
+    const getAgnFlux = idx => getDecoded(agnI16, idx, 'a' + idx, agnPeaks[idx] || 0);
 
     function fmtNum(v) { return Number.isInteger(+v) ? String(+v) : String(+v); }
 
@@ -70,16 +74,18 @@
         const key = getSkirtorKey(t, p, q, oa, inc);
         const idx = raw.sk.keys[key];
         if (idx == null) return null;
-        return getDecoded(skI16, idx, 's' + idx);
+        return getDecoded(skI16, idx, 's' + idx, skPeaks[idx] || 0);
     }
 
     function getSkirtorDecomp(inc) {
         const ii = raw.sk.incs.indexOf(+inc);
         if (ii < 0) return null;
+        const totIdx = raw.sk.keys[getSkirtorKey(7, 0.5, 0, 40, inc)];
+        const lp = totIdx != null ? (skPeaks[totIdx] || 0) : 0;
         return {
-            direct: getDecoded(decompI16, ii * 3, 'd' + ii + '_0'),
-            scattered: getDecoded(decompI16, ii * 3 + 1, 'd' + ii + '_1'),
-            dust: getDecoded(decompI16, ii * 3 + 2, 'd' + ii + '_2'),
+            direct: getDecoded(decompI16, ii * 3, 'd' + ii + '_0', lp),
+            scattered: getDecoded(decompI16, ii * 3 + 1, 'd' + ii + '_1', lp),
+            dust: getDecoded(decompI16, ii * 3 + 2, 'd' + ii + '_2', lp),
         };
     }
 

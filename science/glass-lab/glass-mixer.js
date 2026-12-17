@@ -36,7 +36,7 @@
         return [-3.8, 0.35];
     }
 
-    function drawSed() {
+    function drawSed(skipStats = false) {
         const cv = $('mixSedCanvas'); if (!cv) return;
         const [g, W, H] = setup(cv);
         const dark = isDark();
@@ -128,19 +128,24 @@
         g.save();
         g.beginPath(); g.rect(m.l, m.t, plotW, plotH); g.clip();
 
-        // Filter overlays with collision-safe labels
+        // Filter overlays (UVJ is always rest-frame; ugr & IRAC are observed-frame and shift in rest view)
         const showFilters = [];
-        if ($('mixShowUVJ')?.checked) showFilters.push('U', 'V', 'J');
-        if ($('mixShowUGR')?.checked) showFilters.push('u', 'g', 'r');
-        if ($('mixShowIRAC')?.checked) showFilters.push('3.6', '4.5', '5.8', '8.0');
+        if ($('mixShowUVJ')?.checked) showFilters.push(['U', true], ['V', true], ['J', true]);
+        if ($('mixShowUGR')?.checked) showFilters.push(['u', false], ['g', false], ['r', false]);
+        if ($('mixShowIRAC')?.checked) showFilters.push(['3.6', false], ['4.5', false], ['5.8', false], ['8.0', false]);
+        const zFac = 1 + state.z;
         let lastFx = -1e9, fRow = 0;
-        for (const fk of showFilters) {
+        for (const [fk, isRestBand] of showFilters) {
             const pb = FILTERS[fk]; if (!pb) continue;
-            const px0 = sx(pb.w[0] / 1e4), px1 = sx(pb.w[pb.w.length - 1] / 1e4);
+            // Convert filter wavelength to the currently plotted frame
+            const fScale = isRestBand
+                ? (state.frame === 'obs' ? zFac : 1)
+                : (state.frame === 'rest' ? 1 / zFac : 1);
+            const px0 = sx((pb.w[0] * fScale) / 1e4), px1 = sx((pb.w[pb.w.length - 1] * fScale) / 1e4);
             if (px1 < m.l || px0 > m.l + plotW) continue;
             g.beginPath();
             for (let i = 0; i < pb.w.length; i++) {
-                const px = sx(pb.w[i] / 1e4);
+                const px = sx((pb.w[i] * fScale) / 1e4);
                 const py = m.t + plotH - pb.t[i] * plotH * 0.17;
                 i ? g.lineTo(px, py) : g.moveTo(px, py);
             }
@@ -149,7 +154,7 @@
             g.globalAlpha = 0.65; g.strokeStyle = pb.color; g.lineWidth = 1; g.stroke();
             g.globalAlpha = 1;
 
-            const cx = sx(pb.lamEff / 1e4);
+            const cx = sx((pb.lamEff * fScale) / 1e4);
             if (cx - lastFx < 20) fRow = (fRow + 1) % 2; else fRow = 0;
             lastFx = cx;
             g.font = '600 9.5px "Fira Code", monospace';
@@ -264,7 +269,7 @@
 
         if ($('mixResetZoom')) $('mixResetZoom').style.display = (xZoom || yZoom) ? 'inline-flex' : 'none';
         drawFrac(x0, x1, wlUm, frac);
-        updateStats(comp, S, lamLo, lamHi);
+        if (!skipStats) updateStats(comp, S, lamLo, lamHi);
     }
 
     function drawFrac(x0, x1, wlUm, frac) {
@@ -326,9 +331,10 @@
         const donley = inDonley(c.xIrac, c.yIrac);
         const fAgnInt = state.alpha / (1 + state.alpha);
         const winStr = (isFinite(lamLo) && isFinite(lamHi)) ? `${fmtUm(lamLo / 1e4)}–${fmtUm(lamHi / 1e4)} μm` : '–';
+        const sStr = S > 0 ? ((S >= 0.01 && S < 1000) ? S.toFixed(2) : S.toExponential(2)) : '–';
         dl.innerHTML = [
             ['Integrated AGN share', `${(fAgnInt * 100).toFixed(1)}%`],
-            ['Scale S / Window Λ', `${S > 0 ? S.toFixed(2) : '–'} · ${winStr}`],
+            ['Scale S / Window Λ', `${sStr} · ${winStr}`],
             ['UVJ class (rest)', `<span style="color:${UVJ_COLORS[cls]}">${UVJ_LABELS[cls]}</span>`],
             ['U − V  /  V − J', `${fmt(c.uv, 2)} / ${fmt(c.vj, 2)}`],
             [`u − g  (z = ${state.z.toFixed(2)})`, fmt(c.ug, 2)],
@@ -405,7 +411,7 @@
         if (!view || drag) return;
         const [px, py] = atCanvas(cv, e);
         if (px < view.m.l || px > view.m.l + view.plotW || py < 0 || py > cv.clientHeight) {
-            if (hoverIdx !== -1) { hoverIdx = -1; drawSed(); }
+            if (hoverIdx !== -1) { hoverIdx = -1; drawSed(true); }
             hideTip(); return;
         }
         const targetUm = view.sx.inv(px);
@@ -415,7 +421,7 @@
             const d = Math.abs(Math.log10(view.wlUm[i]) - lt);
             if (d < bd) { bd = d; best = i; }
         }
-        if (best !== hoverIdx) { hoverIdx = best; drawSed(); }
+        if (best !== hoverIdx) { hoverIdx = best; drawSed(true); }
         const fA = view.frac[best];
         const zp1 = state.frame === 'obs' ? (1 + state.z) : 1;
         const restNote = state.frame === 'obs' && state.z > 0 ? ` (rest ${fmtUm(view.wlUm[best] / zp1)} μm)` : '';
@@ -499,7 +505,7 @@
             drag = { x: px, y: py }; hideTip();
         };
         cv.onmousemove = e => {
-            if (drag) { const [px, py] = atCanvas(cv, e); drag.x2 = clamp(px, view.m.l, view.m.l + view.plotW); drag.y2 = clamp(py, view.m.t, view.m.t + view.plotH); drawSed(); return; }
+            if (drag) { const [px, py] = atCanvas(cv, e); drag.x2 = clamp(px, view.m.l, view.m.l + view.plotW); drag.y2 = clamp(py, view.m.t, view.m.t + view.plotH); drawSed(true); return; }
             handleHover(cv, e);
         };
         cv.onmouseup = e => {
@@ -513,11 +519,11 @@
             }
             drawSed();
         };
-        cv.onmouseleave = () => { drag = null; if (hoverIdx !== -1) { hoverIdx = -1; drawSed(); } hideTip(); };
-        cv.ondblclick = () => { xZoom = null; yZoom = null; drawSed(); };
+        cv.onmouseleave = () => { drag = null; if (hoverIdx !== -1) { hoverIdx = -1; drawSed(true); } hideTip(); };
+        cv.ondblclick = () => { xZoom = null; yZoom = null; drawSed(true); };
 
         fcv.onmousemove = e => handleHover(fcv, e);
-        fcv.onmouseleave = () => { if (hoverIdx !== -1) { hoverIdx = -1; drawSed(); } hideTip(); };
+        fcv.onmouseleave = () => { if (hoverIdx !== -1) { hoverIdx = -1; drawSed(true); } hideTip(); };
     }
 
     G.clearMixerZoom = () => { xZoom = null; yZoom = null; };

@@ -195,9 +195,9 @@
         }
         if ($('metActiveSub')) $('metActiveSub').textContent = `${GALS[state.galIdx].name} at α = ${state.alpha.toFixed(2)}, z = ${state.z.toFixed(2)}`;
 
-        // 1. UVJ
+        // 1. UVJ (matches GLASS visualization.py bounds: V-J in [-0.5, 2.5], U-V in [0, 2.5])
         drawPlane('colUvjCanvas', {
-            x0: -0.4, x1: 2.3, y0: -0.2, y1: 2.5,
+            x0: -0.5, x1: 2.5, y0: 0.0, y1: 2.5,
             xLbl: 'V − J (rest AB)', yLbl: 'U − V (rest AB)',
             ens, showEns, showVec, activeC,
             getX: c => c.vj, getY: c => c.uv,
@@ -211,15 +211,15 @@
                 g.beginPath(); g.moveTo(sx(1.2), sy(-0.2)); g.lineTo(sx(1.2), sy(1.3 + (0.65 / 0.75) * 0.35)); g.stroke();
                 g.setLineDash([]);
                 g.font = '600 9.5px Inter, sans-serif'; g.textAlign = 'left';
-                haloText(g, 'Quiescent', sx(-0.28), sy(2.28), 'rgba(251,113,133,0.9)', 2.6);
-                haloText(g, 'Star-forming', sx(-0.28), sy(0.05), 'rgba(56,189,248,0.85)', 2.6);
-                haloText(g, 'Dusty', sx(1.32), sy(0.05), 'rgba(245,158,11,0.9)', 2.6);
+                haloText(g, 'Quiescent', sx(-0.35), sy(2.26), 'rgba(251,113,133,0.9)', 2.6);
+                haloText(g, 'Star-forming', sx(-0.35), sy(0.16), 'rgba(56,189,248,0.85)', 2.6);
+                haloText(g, 'Dusty', sx(1.85), sy(2.26), 'rgba(245,158,11,0.9)', 2.6);
             }
         });
 
-        // 2. IRAC Lacy + Donley
+        // 2. IRAC Lacy + Donley (matches GLASS visualization.py bounds: [-0.6, 0.8] x [-0.8, 1.2])
         drawPlane('colIracCanvas', {
-            x0: -0.7, x1: 1.0, y0: -0.7, y1: 1.1,
+            x0: -0.6, x1: 0.8, y0: -0.8, y1: 1.2,
             xLbl: 'log₁₀(f₅.₈ / f₃.₆)', yLbl: 'log₁₀(f₈.₀ / f₄.₅)',
             ens, showEns, showVec, activeC,
             getX: c => c.xIrac, getY: c => c.yIrac,
@@ -241,17 +241,26 @@
             }
         });
 
-        // 3. Optical ugr (corrected axes: g-r vs u-g)
+        // 3. Optical ugr with Giavalisco U-dropout wedge (2.6 < z < 3.6, matching GLASS visualization.py)
         const nUgr = drawPlane('colUgrCanvas', {
-            x0: -0.3, x1: 2.0, y0: -0.4, y1: 3.0,
+            x0: -0.6, x1: 3.0, y0: -0.6, y1: 6.5,
             xLbl: 'g − r (observed AB)', yLbl: 'u − g (observed AB)',
             ens, showEns, showVec, activeC,
             getX: c => c.gr, getY: c => c.ug,
             aTrack: aTrackC.map(c => ({ x: c.gr, y: c.ug })),
             zTrack: zTrackC.map(c => ({ x: c.gr, y: c.ug })),
+            drawRegions: (g, sx, sy) => {
+                const uRule = [[1.2, 9], [1.2, 2.2], [0.6, 1.6], [-3, 1.6], [-3, 9]];
+                g.beginPath(); uRule.forEach(([x, y], i) => i ? g.lineTo(sx(x), sy(y)) : g.moveTo(sx(x), sy(y))); g.closePath();
+                g.fillStyle = 'rgba(167, 139, 250, 0.11)'; g.fill();
+                g.strokeStyle = 'rgba(167, 139, 250, 0.72)'; g.lineWidth = 1.3; g.stroke();
+                g.font = '600 9.5px Inter, sans-serif'; g.textAlign = 'left';
+                haloText(g, 'U-dropout', sx(-0.46), sy(6.05), 'rgba(196,181,253,0.92)', 2.6);
+                haloText(g, '(2.6 < z < 3.6)', sx(-0.46), sy(5.62), 'rgba(196,181,253,0.78)', 2.6);
+            }
         });
         if ($('colUgrSub')) {
-            const cov = showEns ? ` · ${nUgr}/${GALS.length} in range` : '';
+            const cov = showEns ? ` · ${nUgr}/${GALS.length} · no IGM abs.` : ' · no IGM abs.';
             $('colUgrSub').textContent = `u − g vs g − r (z = ${state.z.toFixed(2)})${cov}`;
         }
     }

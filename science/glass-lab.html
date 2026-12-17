@@ -454,8 +454,8 @@
                                 <p>Uses photon-counting <strong>f<sub>ν</sub></strong> flux ratios (<code>log₁₀(f₅.₈/f₃.₆)</code> vs <code>log₁₀(f₈.₀/f₄.₅)</code>) — matching <code>specphot</code> and Spitzer calibration (using f<sub>λ</sub> would shift both axes by ~0.4–0.5 dex). Lacy captures most AGN-dominated SEDs with higher star-forming contamination; Donley selects a stricter, higher-purity power-law core.</p>
                             </div>
                             <div>
-                                <h4>Optical ugr</h4>
-                                <p>Computed in the observed frame at your current redshift <code>z</code>. As <code>z</code> increases, the 4000 Å break and Lyman break sweep across <code>u</code>, <code>g</code>, and <code>r</code>. Above <code>z ≈ 2.6</code>, the <code>u</code> band moves blueward of the 900 Å template edge so templates drop out of the panel.</p>
+                                <h4>Optical ugr &amp; U-dropout wedge</h4>
+                                <p>Computed in the observed frame at your current redshift <code>z</code>, overlaid with GLASS's Giavalisco U-dropout selection wedge (<code>2.6 &lt; z &lt; 3.6</code>). Matching <code>glass.redshift_sed</code>, redshifting applies wavelength/flux dilution only — no luminosity-distance dimming and no Madau IGM absorption (Lyman-forest attenuation) at high <code>z</code>.</p>
                             </div>
                             <div>
                                 <h4>Tracks &amp; ensemble shifts</h4>
