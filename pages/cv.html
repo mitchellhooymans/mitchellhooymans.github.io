@@ -104,10 +104,9 @@
             }
 
             .timeline-rails span {
-                font-size: 0.75rem;
-                font-weight: 700;
-                letter-spacing: 0.12em;
-                text-transform: uppercase;
+                font-size: 0.85rem;
+                font-style: italic;
+                font-weight: 600;
             }
 
             .timeline-rails__edu {
@@ -135,9 +134,9 @@
             text-align: left;
             padding: var(--space-4) var(--space-5);
             margin-bottom: var(--space-5);
-            border: 1px solid transparent;
-            border-radius: var(--radius-lg);
-            background: transparent;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 16px;
+            background: rgba(9, 13, 24, 0.56);
             color: inherit;
             cursor: pointer;
             font: inherit;
@@ -218,7 +217,8 @@
         }
 
         .timeline-item:hover {
-            background: var(--item-soft);
+            background: rgba(9, 13, 24, 0.78);
+            border-color: var(--item-border);
         }
 
         .timeline-item:focus-visible {
@@ -252,10 +252,9 @@
 
         .timeline-kind {
             display: inline-block;
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
+            font-size: 0.78rem;
+            font-style: italic;
+            font-weight: 500;
             color: var(--item-accent);
             margin-bottom: var(--space-2);
         }
@@ -334,14 +333,13 @@
         }
 
         .timeline-tag {
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            color: var(--color-gray-700);
-            border: 1px solid var(--item-border);
-            background: var(--item-soft);
-            padding: 0.3rem 0.65rem;
-            border-radius: var(--radius-md);
+            font-size: 0.76rem;
+            font-weight: 500;
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: rgba(148, 163, 184, 0.08);
+            padding: 0.22rem 0.55rem;
+            border-radius: 6px;
         }
 
         .skills-grid {
@@ -432,12 +430,7 @@
         }
 
         .glass-card {
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: var(--radius-xl);
             padding: var(--space-8);
-            box-shadow: var(--shadow-lg);
             margin-bottom: var(--space-8);
         }
     </style>

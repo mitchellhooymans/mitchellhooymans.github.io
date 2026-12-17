@@ -63,9 +63,10 @@
 		.gallery-page-item {
 			position: relative;
 			overflow: hidden;
-			border-radius: var(--radius-lg);
+			border-radius: 16px;
 			cursor: pointer;
-			border: 1px solid rgba(255, 255, 255, 0.25);
+			border: 1px solid var(--card-border);
+			box-shadow: var(--card-shadow);
 		}
 
 		.gallery-page-item.span-2 {
@@ -105,8 +106,13 @@
 			aspect-ratio: auto;
 		}
 
+		.gallery-page-item:hover {
+			border-color: var(--card-border-hover);
+			box-shadow: var(--card-shadow-hover);
+		}
+
 		.gallery-page-item:hover img {
-			transform: scale(1.05);
+			transform: scale(1.04);
 		}
 
 		.gallery-page-item-overlay {

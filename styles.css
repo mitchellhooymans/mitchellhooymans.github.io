@@ -9,6 +9,14 @@
     --site-width: 1120px;
     --site-gutter: 1.25rem;
 
+    /* Unified Card Surface Tokens */
+    --card-bg: rgba(9, 13, 24, 0.84);
+    --card-border: rgba(148, 163, 184, 0.18);
+    --card-border-hover: rgba(56, 189, 248, 0.42);
+    --card-radius: 20px;
+    --card-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --card-shadow-hover: 0 28px 60px -24px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
     /* Color Palette - Dark Cosmic Theme */
     --color-primary: #0f172a;
     /* Deep Space Blue */
@@ -681,24 +689,44 @@ p {
 }
 
 .landing-card {
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(10px);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-lg);
+    position: relative;
+    background:
+        radial-gradient(360px circle at 100% 0%, rgba(56, 189, 248, 0.12), transparent 62%),
+        var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
     padding: var(--space-8);
     width: 350px;
     text-align: center;
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    border: 1px solid var(--card-border);
     display: flex;
     flex-direction: column;
     align-items: center;
 }
 
+.landing-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.85), transparent 72%);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    pointer-events: none;
+}
+
 .landing-card:hover {
-    transform: translateY(-8px);
-    box-shadow: var(--shadow-xl);
-    border-color: var(--color-accent);
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover), 0 0 0 1px rgba(56, 189, 248, 0.12);
+    border-color: var(--card-border-hover);
+}
+
+.landing-card:hover::before {
+    opacity: 1;
 }
 
 .landing-card-icon {
@@ -884,6 +912,10 @@ p {
 .glass-card:hover {
     box-shadow: 0 36px 76px -22px rgba(0, 0, 0, 0.76), 0 0 36px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     border-color: rgba(56, 189, 248, 0.32);
+}
+
+.container .glass-card {
+    width: 100%;
 }
 
 /* Flex layout for desktop */
@@ -2017,18 +2049,18 @@ p {
 }
 
 .btn-primary {
-    background: var(--color-primary-light);
-    color: var(--color-white);
-    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: rgba(56, 189, 248, 0.14);
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    border-radius: 10px;
 }
 
 .btn-primary:hover {
-    background: rgba(56, 189, 248, 0.2);
+    background: rgba(56, 189, 248, 0.24);
     color: var(--color-white);
     transform: translateY(-2px);
-    box-shadow: 0 0 20px var(--color-accent-glow);
+    box-shadow: 0 10px 24px -10px rgba(56, 189, 248, 0.55);
     border-color: var(--color-accent);
-    text-shadow: 0 0 5px rgba(56, 189, 248, 0.5);
 }
 
 .btn-outline {
@@ -2055,11 +2087,15 @@ p {
 
 /* -------------------- Cards -------------------- */
 .card {
+    --card-accent: #38bdf8;
+    --card-glow: rgba(56, 189, 248, 0.12);
     position: relative;
-    background: rgba(9, 13, 24, 0.78);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 18px;
-    box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.65);
+    background:
+        radial-gradient(360px circle at 100% 0%, var(--card-glow), transparent 62%),
+        var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
     overflow: hidden;
     transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     display: flex;
@@ -2074,18 +2110,27 @@ p {
     position: absolute;
     inset: 0 0 auto 0;
     height: 2px;
-    background: linear-gradient(90deg, rgba(56, 189, 248, 0.85), transparent 72%);
+    background: linear-gradient(90deg, var(--card-accent), transparent 72%);
     opacity: 0;
     transition: opacity 0.22s ease;
     pointer-events: none;
     z-index: 2;
 }
 
+.card:has(.category-badge.astrophysics) { --card-accent: #38bdf8; --card-glow: rgba(56, 189, 248, 0.14); }
+.card:has(.category-badge.classical-mechanics) { --card-accent: #a78bfa; --card-glow: rgba(167, 139, 250, 0.14); }
+.card:has(.category-badge.utility) { --card-accent: #fbbf24; --card-glow: rgba(251, 191, 36, 0.14); }
+.card:has(.category-badge.beginner) { --card-accent: #34d399; --card-glow: rgba(52, 211, 153, 0.14); }
+.card:has(.category-badge.intermediate) { --card-accent: #fb923c; --card-glow: rgba(251, 146, 60, 0.14); }
+.card:has(.category-badge.advanced) { --card-accent: #fb7185; --card-glow: rgba(251, 113, 133, 0.14); }
+.card:has(.category-badge.workshop) { --card-accent: #f472b6; --card-glow: rgba(244, 114, 182, 0.14); }
+
+/* Static / informational cards stay selectable with a gentle lift */
 .card:hover,
 .card:focus-within {
-    transform: translateY(-4px);
-    border-color: rgba(56, 189, 248, 0.38);
-    box-shadow: 0 26px 52px -22px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(56, 189, 248, 0.12);
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--card-accent) 45%, rgba(148, 163, 184, 0.2));
+    box-shadow: var(--card-shadow-hover), 0 0 0 1px var(--card-glow);
 }
 
 .card:hover::before,
@@ -2093,9 +2138,35 @@ p {
     opacity: 1;
 }
 
-/* Make single-CTA directory cards fully clickable via stretched link */
+/* Single-CTA directory cards: full-card clickable with editorial footer link */
 .card:has(> .card-body > a.btn:only-of-type) {
     cursor: pointer;
+}
+
+.card:has(> .card-body > a.btn:only-of-type):hover,
+.card:has(> .card-body > a.btn:only-of-type):focus-within {
+    transform: translateY(-4px);
+    border-color: var(--card-accent);
+}
+
+.card > .card-body > a.btn:only-of-type {
+    position: static;
+    width: 100%;
+    margin-top: auto;
+    padding: 0.9rem 0 0;
+    border: 0;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--card-accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    transform: none;
+    text-shadow: none;
+    transition: color 0.18s ease, gap 0.18s ease, border-color 0.18s ease;
 }
 
 .card > .card-body > a.btn:only-of-type::after {
@@ -2105,12 +2176,20 @@ p {
     z-index: 1;
 }
 
-.card:hover::after {
-    opacity: 1;
+.card:hover > .card-body > a.btn:only-of-type,
+.card:focus-within > .card-body > a.btn:only-of-type,
+.card > .card-body > a.btn:only-of-type:hover {
+    background: transparent;
+    border-top-color: rgba(148, 163, 184, 0.24);
+    box-shadow: none;
+    color: #f8fafc;
+    gap: 0.72rem;
+    transform: none;
+    text-shadow: none;
 }
 
 .card-body {
-    padding: var(--space-6);
+    padding: 1.55rem 1.6rem 1.35rem;
     display: flex;
     flex-direction: column;
     flex-grow: 1;
@@ -2122,42 +2201,57 @@ p {
 }
 
 .card-title {
-    font-size: 1.25rem;
-    margin-bottom: var(--space-3);
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: 1.28rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    color: #f8fafc;
+    margin-bottom: 0.55rem;
 }
 
 .card-text {
-    color: var(--color-gray-600);
-    margin-bottom: var(--space-4);
+    color: #cbd5e1;
+    font-size: 0.93rem;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
 }
 
 .card-icon {
-    width: 50px;
-    height: 50px;
-    border-radius: var(--radius-lg);
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
     background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.22);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-accent);
-    font-size: 1.5rem;
+    color: var(--card-accent);
+    font-size: 1.4rem;
     margin-bottom: var(--space-4);
 }
 
 /* Feature Card */
 .feature-card {
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-xl);
+    position: relative;
+    background:
+        radial-gradient(360px circle at 100% 0%, rgba(56, 189, 248, 0.1), transparent 62%),
+        var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
     padding: var(--space-8);
     text-align: center;
-    transition: all var(--transition-base);
+    overflow: hidden;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .feature-card:hover {
-    border-color: var(--color-accent);
-    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+    border-color: var(--card-border-hover);
+    box-shadow: var(--card-shadow-hover);
 }
 
 /* -------------------- About Section -------------------- */
@@ -2627,21 +2721,21 @@ p {
     color: var(--color-primary);
 }
 
-/* Tag/Badge */
+/* Tag/Badge - crisp minimal hairline tag (no pill) */
 .tag {
     display: inline-block;
-    padding: var(--space-1) var(--space-3);
-    background: var(--color-gray-100);
-    color: var(--color-gray-600);
-    font-size: 0.75rem;
-    font-weight: 600;
-    border-radius: var(--radius-full);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    padding: 0.2rem 0.55rem;
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    font-weight: 500;
+    border-radius: 7px;
 }
 
 .tag-accent {
-    background: rgba(74, 158, 255, 0.1);
+    background: rgba(56, 189, 248, 0.1);
+    border-color: rgba(56, 189, 248, 0.24);
     color: var(--color-accent);
 }
 
@@ -2726,21 +2820,21 @@ p {
 }
 
 .nav-card {
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-lg);
-    padding: var(--space-2) var(--space-4);
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: var(--space-4) var(--space-5);
     text-decoration: none;
-    color: var(--color-gray-500);
-    transition: all 0.2s ease;
+    color: #cbd5e1;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: var(--space-2);
     font-weight: 500;
-    border-radius: var(--radius-full);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
     margin-bottom: var(--space-6);
 }
 
@@ -2867,16 +2961,18 @@ p {
 }
 
 .bento-item {
-    background: rgba(9, 13, 24, 0.78);
+    background:
+        radial-gradient(360px circle at 100% 0%, rgba(56, 189, 248, 0.12), transparent 62%),
+        var(--card-bg);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 20px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
     padding: var(--space-6);
     position: relative;
     overflow: hidden;
     transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--card-shadow);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -3305,12 +3401,14 @@ html::before {
 
 .concept-box,
 .info-card {
-    background: rgba(30, 41, 59, 0.6);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: var(--color-gray-600);
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    color: #cbd5e1;
     padding: var(--space-6);
-    border-radius: var(--radius-lg);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
     margin: var(--space-6) 0;
 }
 
@@ -3440,18 +3538,24 @@ code {
 
 /* --- Topic Cards (N-Body / Black Holes) --- */
 .topic-card {
-    background: rgba(30, 41, 59, 0.4);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-xl);
+    position: relative;
+    background:
+        radial-gradient(400px circle at 100% 0%, rgba(56, 189, 248, 0.09), transparent 62%),
+        var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
     padding: var(--space-8);
     margin-bottom: var(--space-8);
-    transition: all var(--transition-base);
+    overflow: hidden;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .topic-card:hover {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
+    border-color: var(--card-border-hover);
+    box-shadow: var(--card-shadow-hover);
     transform: translateY(-2px);
 }
 
@@ -3728,21 +3832,66 @@ code {
 }
 
 .blog-card {
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
+    position: relative;
+    cursor: pointer;
+    background:
+        radial-gradient(360px circle at 100% 0%, rgba(56, 189, 248, 0.1), transparent 62%),
+        var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
     overflow: hidden;
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     display: flex;
     flex-direction: column;
 }
 
-.blog-card:hover {
-    transform: translateY(-8px);
-    box-shadow: var(--shadow-xl), 0 0 15px rgba(56, 189, 248, 0.3);
-    border-color: var(--color-accent);
+.blog-card::before,
+.featured-post::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.9), transparent 72%);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.blog-card:hover,
+.blog-card:focus-within {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover), 0 0 0 1px rgba(56, 189, 248, 0.14);
+    border-color: var(--card-border-hover);
+}
+
+.blog-card:hover::before,
+.blog-card:focus-within::before,
+.featured-post:hover::before,
+.featured-post:focus-within::before {
+    opacity: 1;
+}
+
+/* Full-card clickability via stretched title link */
+.blog-card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.blog-card:hover .blog-card-title a,
+.featured-post:hover .blog-card-title a {
+    color: var(--color-accent);
+}
+
+.blog-card:hover .read-more,
+.featured-post:hover .read-more {
+    color: #f8fafc;
+    gap: 0.72rem;
 }
 
 .blog-card-image {
@@ -3769,16 +3918,16 @@ code {
     position: absolute;
     top: var(--space-4);
     left: var(--space-4);
-    /* Clean text-only style instead of pill */
-    color: var(--color-white);
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-    background: transparent;
-    padding: 0;
-    border-radius: 0;
+    color: #f8fafc;
+    font-size: 0.78rem;
+    font-style: italic;
+    font-weight: 500;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+    background: rgba(9, 13, 24, 0.58);
+    backdrop-filter: blur(8px);
+    padding: 0.22rem 0.6rem;
+    border-radius: 7px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
 }
 
 .blog-card-content {
@@ -3834,8 +3983,7 @@ code {
     align-items: center;
     justify-content: space-between;
     padding-top: var(--space-4);
-    padding-top: var(--space-4);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
 }
 
 .read-more {
@@ -3859,24 +4007,30 @@ code {
 
 /* Featured post */
 .featured-post {
+    position: relative;
+    cursor: pointer;
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 1fr;
     gap: 0;
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-lg);
+    background:
+        radial-gradient(480px circle at 100% 0%, rgba(56, 189, 248, 0.13), transparent 62%),
+        var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    box-shadow: var(--card-shadow);
     overflow: hidden;
     margin-bottom: var(--space-8);
-    transition: transform var(--transition-base), box-shadow var(--transition-base);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
-.featured-post:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-xl), 0 0 20px rgba(56, 189, 248, 0.4);
-    border-color: var(--color-accent);
+.featured-post:hover,
+.featured-post:focus-within {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover), 0 0 0 1px rgba(56, 189, 248, 0.16);
+    border-color: var(--card-border-hover);
 }
 
 @media (min-width: 768px) {
@@ -3908,17 +4062,17 @@ code {
 .featured-badge {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
-    color: var(--color-white);
-    /* Clean style - remove pill background if preferred, but usually badges need it. Keeping for now as badge. */
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-full);
-    font-size: 0.8rem;
-    font-weight: 600;
-    margin-bottom: var(--space-4);
+    gap: 0.4rem;
+    background: transparent;
+    color: var(--color-accent);
+    padding: 0;
+    border-radius: 0;
+    font-size: 0.84rem;
+    font-style: italic;
+    font-weight: 500;
+    margin-bottom: var(--space-3);
     width: fit-content;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 0;
 }
 
 .featured-post .blog-card-title {
@@ -3982,7 +4136,7 @@ code {
     font-size: 1.5rem;
     margin-top: var(--space-10);
     margin-bottom: var(--space-4);
-    color: var(--color-gray-100);
+    color: #f1f5f9;
     font-weight: 600;
 }
 
@@ -4021,7 +4175,7 @@ code {
     /* Dark mode background */
     border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
     font-style: italic;
-    color: var(--color-gray-200);
+    color: #e2e8f0;
 }
 
 /* Images */
@@ -4097,14 +4251,15 @@ code {
 }
 
 .post-tag {
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--color-gray-500);
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-full);
-    font-size: 0.85rem;
+    background: rgba(148, 163, 184, 0.08);
+    color: #cbd5e1;
+    padding: 0.28rem 0.7rem;
+    border-radius: 7px;
+    font-size: 0.82rem;
+    font-weight: 500;
     text-decoration: none;
     transition: all var(--transition-fast);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(148, 163, 184, 0.18);
 }
 
 .post-tag:hover {
@@ -4149,10 +4304,14 @@ code {
 
 /* Author Bio */
 .author-bio {
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: var(--radius-xl);
+    background:
+        radial-gradient(380px circle at 100% 0%, rgba(56, 189, 248, 0.1), transparent 62%),
+        var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
     padding: var(--space-8);
     margin-top: var(--space-16);
     display: flex;
@@ -4361,10 +4520,13 @@ code {
 /* -------------------- Mobile Fixes -------------------- */
 @media (max-width: 767px) {
 
-    /* Hero glass card: smaller padding on phones */
+    /* Hero glass card: smaller padding on phones, keep aligned with navbar rail */
     .glass-card {
         padding: var(--space-6);
-        width: 94%;
+    }
+
+    .container .glass-card {
+        width: 100%;
     }
 
     /* Hero actions: always wrap and center on mobile */
