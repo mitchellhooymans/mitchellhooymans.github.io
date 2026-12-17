@@ -2,6 +2,7 @@
    GLASS — Galaxy Light & AGN Spectral Synthesis Lab
    Matches mitchellhooymans.github.io dark cosmic theme & GC Lab readability.
    ========================================================================== */
+body:has(.gl-shell) { --site-width: 1280px; }
 .gl-hero { min-height: 0; padding-top: 96px; padding-bottom: 2.5rem; position: relative; }
 .gl-shell {
     --bg-card: rgba(9, 13, 24, 0.86);
