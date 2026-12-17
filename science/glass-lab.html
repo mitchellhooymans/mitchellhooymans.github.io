@@ -395,12 +395,35 @@
                             <span class="gl-ctrl">Host <select id="colGalSel" style="max-width:155px"></select></span>
                             <div class="gl-ctrl"><span>α</span><input type="range" id="colAlpha" min="0" max="1" step="0.02" value="0.30" style="width:98px"><b class="gl-mono" id="colAlphaVal">0.30</b></div>
                             <div class="gl-ctrl"><span>z</span><input type="range" id="colZ" min="0" max="4" step="0.05" value="0.00" style="width:98px"><b class="gl-mono" id="colZVal">0.00</b></div>
-                            <div class="gl-ctrl" id="colIncWrap"><span>i</span><input type="range" id="colInc" min="0" max="90" step="10" value="0" style="width:82px"><b class="gl-mono" id="colIncVal">0°</b></div>
+                            <span class="gl-ctrl">AGN model
+                                <select id="colAgnSrc">
+                                    <option value="skirtor">SKIRTOR torus</option>
+                                    <option value="brown">Brown+19 empirical</option>
+                                </select>
+                            </span>
+                            <span class="gl-ctrl" id="colBrownWrap" style="display:none"><select id="colAgnSel" style="max-width:150px"></select></span>
+                            <div class="gl-ctrl" id="colIncWrap">
+                                <div class="gl-seg" id="colTypeSeg">
+                                    <button type="button" data-inc="0">Type 1</button>
+                                    <button type="button" data-inc="90">Type 2</button>
+                                </div>
+                                <span>i</span><input type="range" id="colInc" min="0" max="90" step="10" value="0" style="width:82px"><b class="gl-mono" id="colIncVal">0°</b>
+                            </div>
+                            <span class="gl-ctrl">Norm. Λ
+                                <select id="colNorm">
+                                    <option value="full">Full overlap</option>
+                                    <option value="cigale">0.2 μm–overlap</option>
+                                    <option value="opt">0.1–1.0 μm</option>
+                                    <option value="mir">3–30 μm</option>
+                                </select>
+                            </span>
                             <span class="gl-ctrl"><label><input type="checkbox" id="colShowEns" checked> 129-galaxy ensemble</label></span>
+                            <span class="gl-ctrl" id="colT12Wrap"><label><input type="checkbox" id="colShowT12"> Type 1 vs Type 2 α-tracks</label></span>
                             <span class="gl-ctrl"><label><input type="checkbox" id="colShowVec"> Shift vectors (α = 0 → α)</label></span>
                             <span class="gl-ctrl"><label><input type="checkbox" id="colShowAlphaTrack" checked> α = 0 → 1 track</label></span>
                             <span class="gl-ctrl"><label><input type="checkbox" id="colShowZTrack"> z = 0 → 4 track</label></span>
                         </div>
+                        <p class="gl-muted" id="colAgnNote" style="margin:0.55rem 0 0;font-size:0.78rem"></p>
                         <div class="gl-legend-row" style="margin:0.55rem 0 0;padding-top:0.5rem;border-top:1px solid var(--border)">
                             <span class="gl-leg-item"><span class="gl-leg-dot" style="background:#fb7185"></span> Quiescent</span>
                             <span class="gl-leg-item"><span class="gl-leg-dot" style="background:#38bdf8"></span> Star-forming</span>
@@ -408,6 +431,7 @@
                             <span class="gl-leg-item"><span class="gl-leg-dot" style="background:#fff;box-shadow:0 0 0 2px #38bdf8"></span> Active composite</span>
                             <span class="gl-leg-item"><span class="gl-leg-swatch" style="background:#f59e0b"></span> α = 0 → 1 (green → coral)</span>
                             <span class="gl-leg-item"><span class="gl-leg-swatch dash" style="border-color:#a78bfa"></span> z = 0 → 4</span>
+                            <span class="gl-leg-item" id="colT12Leg" style="display:none"><span class="gl-leg-swatch dash" style="border-color:#22d3ee"></span> Type 1 (i = 0°) <span class="gl-leg-swatch dash" style="border-color:#f472b6;margin-left:0.5rem"></span> Type 2 (i = 90°)</span>
                             <span class="gl-muted" style="margin-left:auto;font-size:0.74rem">Click any galaxy dot to select · click an α dot to set weight</span>
                         </div>
                     </div>
@@ -456,6 +480,10 @@
                             <div>
                                 <h4>Optical ugr &amp; U-dropout wedge</h4>
                                 <p>Computed in the observed frame at your current redshift <code>z</code>, overlaid with GLASS's Giavalisco U-dropout selection wedge (<code>2.6 &lt; z &lt; 3.6</code>). Matching <code>glass.redshift_sed</code>, redshifting applies wavelength/flux dilution only - no luminosity-distance dimming and no Madau IGM absorption (Lyman-forest attenuation) at high <code>z</code>.</p>
+                            </div>
+                            <div>
+                                <h4>Type 1 vs Type 2 AGN</h4>
+                                <p>Every diagram uses the AGN model chosen in the toolbar. For SKIRTOR, <strong>Type 1</strong> means a face-on view (<code>i = 0°</code>) with a direct line of sight to the disc, and <strong>Type 2</strong> an edge-on view (<code>i = 90°</code>) with the disc hidden behind the torus. With the default opening angle of 40°, inclinations below 50° are Type 1, 50° is grazing, and anything above is Type 2. Type 1 pushes galaxies blue in UVJ and ugr, while Type 2 mainly moves them in the mid-IR (IRAC). Turn on <strong>Type 1 vs Type 2 α-tracks</strong> to overlay both viewing angles for the selected host. Switch the model to Brown+19 for an empirical AGN template instead.</p>
                             </div>
                             <div>
                                 <h4>Tracks &amp; ensemble shifts</h4>

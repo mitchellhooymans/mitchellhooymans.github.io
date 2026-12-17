@@ -3,9 +3,9 @@
     'use strict';
     if (!G || !G.ready) return;
     const {
-        GALS, state, UVJ_LABELS, UVJ_COLORS,
+        GALS, AGNS, state, UVJ_LABELS, UVJ_COLORS,
         $, num, fmt, haloText,
-        getGalFlux, getActiveAgnFlux, createComposite, calcColours,
+        getGalFlux, getActiveAgnFlux, getActiveAgnLabel, getSkirtorFlux, createComposite, calcColours,
         classifyUVJ, inLacy, inDonley, inDonleyStrict,
         isDark, cssVar, setup, scaler, linTicks, atCanvas, showTip, hideTip, openExportMenu
     } = G;
@@ -136,6 +136,27 @@
             }
         }
 
+        // Type 1 (i = 0) vs Type 2 (i = 90) alpha tracks for the selected host
+        if (cfg.tracks12) {
+            for (const tr of cfg.tracks12) {
+                g.strokeStyle = tr.color; g.lineWidth = 1.9; g.setLineDash([6, 3]);
+                g.beginPath(); let st2 = false;
+                for (const pt of tr.pts) {
+                    if (!num(pt.x) || !num(pt.y)) { st2 = false; continue; }
+                    const px = sx(pt.x), py = sy(pt.y);
+                    if (!st2) { g.moveTo(px, py); st2 = true; } else g.lineTo(px, py);
+                }
+                g.stroke(); g.setLineDash([]);
+                const last = tr.pts[tr.pts.length - 1];
+                if (num(last.x) && num(last.y)) {
+                    g.fillStyle = tr.color;
+                    g.beginPath(); g.arc(sx(last.x), sy(last.y), 3.4, 0, Math.PI * 2); g.fill();
+                    g.font = '600 9.5px Inter, sans-serif'; g.textAlign = 'left';
+                    haloText(g, tr.label, sx(last.x) + 6, sy(last.y) + 3, tr.color, 2.8);
+                }
+            }
+        }
+
         // Active host+AGN marker
         const ax = cfg.getX(cfg.activeC), ay = cfg.getY(cfg.activeC);
         if (num(ax) && num(ay)) {
@@ -173,6 +194,17 @@
             calcColours(createComposite(gf, agnF, state.alpha, state.norm).comp, i * 0.2)
         ) : [];
 
+        // Type 1 (i = 0) vs Type 2 (i = 90) alpha tracks (SKIRTOR only)
+        const showT12 = !!$('colShowT12')?.checked && state.agnSrc === 'skirtor';
+        if ($('colT12Leg')) $('colT12Leg').style.display = showT12 ? 'inline-flex' : 'none';
+        const t12 = showT12 ? [[0, '#22d3ee', 'Type 1'], [90, '#f472b6', 'Type 2']].map(([inc, color, label]) => {
+            const { t, p, q, oa } = state.sk;
+            const f = getSkirtorFlux(t, p, q, oa, inc) || getSkirtorFlux(t, 0.5, 0, oa, inc) || getSkirtorFlux(7, 0.5, 0, 40, inc);
+            const cols = Array.from({ length: 11 }, (_, i) => calcColours(createComposite(gf, f, i * 0.1, state.norm).comp, state.z));
+            return { color, label: `${label} α=1`, cols };
+        }) : [];
+        const tracks12For = fx => t12.map(tr => ({ color: tr.color, label: tr.label, pts: tr.cols.map(c => ({ x: fx.x(c), y: fx.y(c) })) }));
+
         let nQ0 = 0, nQOut = 0, nValidIrac = 0, nLacy = 0, nDonley = 0;
         for (const p of ens) {
             if (p.gal.cls === 0) {
@@ -205,6 +237,7 @@
             ens, showEns, showVec, activeC,
             getX: c => c.vj, getY: c => c.uv,
             aTrack: aTrackC.map(c => ({ x: c.vj, y: c.uv })),
+            tracks12: tracks12For({ x: c => c.vj, y: c => c.uv }),
             drawRegions: (g, sx, sy) => {
                 const verts = [[-0.5, 1.3], [0.85, 1.3], [1.6, 1.95], [1.6, 2.5], [-0.5, 2.5]];
                 g.beginPath(); verts.forEach(([x, y], i) => i ? g.lineTo(sx(x), sy(y)) : g.moveTo(sx(x), sy(y))); g.closePath();
@@ -227,6 +260,7 @@
             ens, showEns, showVec, activeC,
             getX: c => c.xIrac, getY: c => c.yIrac,
             aTrack: aTrackC.map(c => ({ x: c.xIrac, y: c.yIrac })),
+            tracks12: tracks12For({ x: c => c.xIrac, y: c => c.yIrac }),
             zTrack: zTrackC.map(c => ({ x: c.xIrac, y: c.yIrac })),
             drawRegions: (g, sx, sy) => {
                 const lacy = [[-0.1, -0.2], [1.2, -0.2], [1.2, 1.46], [-0.1, 0.42]];
@@ -251,6 +285,7 @@
             ens, showEns, showVec, activeC,
             getX: c => c.gr, getY: c => c.ug,
             aTrack: aTrackC.map(c => ({ x: c.gr, y: c.ug })),
+            tracks12: tracks12For({ x: c => c.gr, y: c => c.ug }),
             zTrack: zTrackC.map(c => ({ x: c.gr, y: c.ug })),
             drawRegions: (g, sx, sy) => {
                 const uRule = [[1.2, 9], [1.2, 2.2], [0.6, 1.6], [-3, 1.6], [-3, 9]];
@@ -308,6 +343,11 @@
         };
     }
 
+    function agnTypeLabel(inc) {
+        const oa = state.sk.oa;
+        return inc < 90 - oa ? 'Type 1' : (inc === 90 - oa ? 'Grazing' : 'Type 2');
+    }
+
     function syncColorsUI() {
         const gs = $('colGalSel');
         if (gs) {
@@ -320,9 +360,25 @@
         if ($('colAlphaVal')) $('colAlphaVal').textContent = state.alpha.toFixed(2);
         if ($('colZ')) $('colZ').value = state.z;
         if ($('colZVal')) $('colZVal').textContent = state.z.toFixed(2);
-        if ($('colIncWrap')) $('colIncWrap').style.display = state.agnSrc === 'skirtor' ? 'inline-flex' : 'none';
+        const sk = state.agnSrc === 'skirtor';
+        if ($('colAgnSrc')) $('colAgnSrc').value = state.agnSrc;
+        if ($('colBrownWrap')) $('colBrownWrap').style.display = sk ? 'none' : 'inline-flex';
+        const as = $('colAgnSel');
+        if (as) {
+            if (!as.options.length) AGNS.forEach(a => as.appendChild(new Option(a.name, a.idx)));
+            as.value = String(state.agnIdx);
+        }
+        if ($('colIncWrap')) $('colIncWrap').style.display = sk ? 'inline-flex' : 'none';
+        if ($('colT12Wrap')) $('colT12Wrap').style.display = sk ? 'inline-flex' : 'none';
         if ($('colInc')) $('colInc').value = state.sk.inc;
-        if ($('colIncVal')) $('colIncVal').textContent = state.sk.inc + '°';
+        if ($('colIncVal')) $('colIncVal').textContent = `${state.sk.inc}° ${agnTypeLabel(state.sk.inc)}`;
+        document.querySelectorAll('#colTypeSeg button').forEach(b => b.classList.toggle('active', +b.dataset.inc === state.sk.inc));
+        if ($('colNorm')) $('colNorm').value = state.norm;
+        if ($('colAgnNote')) {
+            $('colAgnNote').textContent = sk
+                ? `AGN: SKIRTOR τ₉.₇ = ${state.sk.t}, oa = ${state.sk.oa}°, i = ${state.sk.inc}° (${agnTypeLabel(state.sk.inc)}). The same model drives the SED Mixer.`
+                : `AGN: ${getActiveAgnLabel()} (Brown+19 empirical template). The same model drives the SED Mixer.`;
+        }
     }
 
     function bindColors() {
@@ -330,7 +386,13 @@
         $('colAlpha').oninput = e => { state.alpha = +e.target.value; G.drawAll(); };
         $('colZ').oninput = e => { state.z = +e.target.value; G.drawAll(); };
         if ($('colInc')) $('colInc').oninput = e => { state.sk.inc = +e.target.value; G.drawAll(); };
-        ['colShowEns', 'colShowVec', 'colShowAlphaTrack', 'colShowZTrack'].forEach(id => {
+        if ($('colAgnSrc')) $('colAgnSrc').onchange = e => { state.agnSrc = e.target.value; G.drawAll(); };
+        if ($('colAgnSel')) $('colAgnSel').onchange = e => { state.agnIdx = +e.target.value; G.drawAll(); };
+        if ($('colNorm')) $('colNorm').onchange = e => { state.norm = e.target.value; G.drawAll(); };
+        document.querySelectorAll('#colTypeSeg button').forEach(b => {
+            b.onclick = () => { state.agnSrc = 'skirtor'; state.sk.inc = +b.dataset.inc; G.drawAll(); };
+        });
+        ['colShowEns', 'colShowVec', 'colShowAlphaTrack', 'colShowZTrack', 'colShowT12'].forEach(id => {
             if ($(id)) $(id).onchange = drawColors;
         });
         $('colExpUVJ').onclick = e => { e.stopPropagation(); openExportMenu($('colExpUVJ'), 'colUvjCanvas', 'glass_uvj', drawColors, `GLASS UVJ (α = ${state.alpha.toFixed(2)})`); };
