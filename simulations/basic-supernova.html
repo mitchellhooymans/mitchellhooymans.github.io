@@ -383,8 +383,7 @@
                     </p>
                     <p style="font-size: 0.85rem; opacity: 0.9;">
                         <strong>Kick Velocity:</strong>
-                        $\vec{v}_{\text{kick}} = -\frac{\sum m_i \vec{v}_i}{M_{\text{BH}}}$
-                        &mdash; the black hole is launched in the direction opposite to the net ejecta momentum.
+                        $\vec{v}_{\text{kick}} = -\frac{\sum m_i \vec{v}_i}{M_{\text{BH}}}$ - the black hole is launched in the direction opposite to the net ejecta momentum.
                     </p>
                 </div>
 
@@ -467,7 +466,7 @@
                                 </div>
                                 <div class="data-item">
                                     <span class="data-label">Kick Direction</span>
-                                    <span class="data-value" id="kickDirVal">—</span>
+                                    <span class="data-value" id="kickDirVal">–</span>
                                 </div>
                                 <div class="data-item">
                                     <span class="data-label">Total Momentum</span>
@@ -599,7 +598,7 @@
 
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        // No tone mapping — shaders output final color directly, bloom handles HDR
+        // No tone mapping - shaders output final color directly, bloom handles HDR
         renderer.toneMapping = THREE.NoToneMapping;
 
         const controls = new OrbitControls(camera, renderer.domElement);
@@ -645,7 +644,7 @@
         createStarfield();
 
         // ============================================================
-        //  PROGENITOR STAR — Procedural Canvas Texture
+        //  PROGENITOR STAR - Procedural Canvas Texture
         // ============================================================
         // Create a canvas for dynamic turbulent texture
         const starTexCanvas = document.createElement('canvas');
@@ -726,7 +725,7 @@
         let lastTexUpdate = 0;
         const TEX_UPDATE_INTERVAL = 1 / 15; // 15fps for texture updates (perf)
 
-        // Glow shell — simple additive blue sphere (no custom shader)
+        // Glow shell - simple additive blue sphere (no custom shader)
         const glowMaterial = new THREE.MeshBasicMaterial({
             color: 0x3366ff,
             transparent: true,
@@ -739,7 +738,7 @@
         scene.add(glowMesh);
 
         // ============================================================
-        //  BLACK HOLE REMNANT — FRESNEL LENSING SHADER
+        //  BLACK HOLE REMNANT - FRESNEL LENSING SHADER
         // ============================================================
         const bhVertexShader = `
             varying vec3 vNormal;
@@ -838,7 +837,7 @@
             state.bloomTarget = 1.5;
         }
 
-        // Phase 2: Shock breakout — called when collapse completes
+        // Phase 2: Shock breakout - called when collapse completes
         function detonateSupernova() {
             state.isCollapsing = false;
             state.isExploded = true;
@@ -898,7 +897,7 @@
                 totalMomentum.y += massPerParticle * vy;
                 totalMomentum.z += massPerParticle * vz;
 
-                // Assign vibrant color — mix speed-based and random palette
+                // Assign vibrant color - mix speed-based and random palette
                 const t = speed / (maxSpeed + 0.3);
                 const baseColor = snColors[Math.floor(Math.random() * snColors.length)];
                 // Hotter (faster) particles shift toward white
@@ -922,7 +921,7 @@
             state.totalEjectaMomentum.copy(totalMomentum);
             state.bhVelocity.copy(totalMomentum).multiplyScalar(-1.0 / getBHMass());
 
-            // Camera shake — removed to keep angle stable
+            // Camera shake - removed to keep angle stable
 
             // Bloom spike
             state.bloomTarget = 3.0;
@@ -977,7 +976,7 @@
             uiEls.triggerBtn.innerHTML = '<i class="fas fa-bolt"></i> Trigger Supernova';
             uiEls.phaseVal.textContent = 'Pre-collapse';
             uiEls.bhVelVal.textContent = '0.00 km/s';
-            uiEls.kickDirVal.textContent = '—';
+            uiEls.kickDirVal.textContent = '–';
             uiEls.totalMomVal.textContent = '0.000';
 
             // Reset camera
@@ -1059,7 +1058,7 @@
                 const t = state.collapseTime / state.collapseDuration;
 
                 if (t < 1.0) {
-                    // Star shrinks dramatically — implosion
+                    // Star shrinks dramatically - implosion
                     // Ease-in curve: slow start, rapid collapse at end
                     const ease = t * t * t;
                     const scale = Math.max(0.05, 1.0 - ease * 0.95);

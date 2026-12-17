@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — Shared core data, constants, helpers, state, and lazy loaders */
+/* Globular Cluster Lab - Shared core data, constants, helpers, state, and lazy loaders */
 (function () {
     'use strict';
 

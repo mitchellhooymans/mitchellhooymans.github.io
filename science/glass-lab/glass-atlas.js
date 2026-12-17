@@ -1,4 +1,4 @@
-/* GLASS Lab — View 4: SED Atlas Browser (129 Brown+14 Galaxies + 113 Brown+19 AGNs) & Compare */
+/* GLASS Lab - View 4: SED Atlas Browser (129 Brown+14 Galaxies + 113 Brown+19 AGNs) & Compare */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

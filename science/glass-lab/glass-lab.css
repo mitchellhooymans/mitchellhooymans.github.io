@@ -1,5 +1,5 @@
 /* ==========================================================================
-   GLASS — Galaxy Light & AGN Spectral Synthesis Lab
+   GLASS - Galaxy Light & AGN Spectral Synthesis Lab
    Matches mitchellhooymans.github.io dark cosmic theme & GC Lab readability.
    ========================================================================== */
 body:has(.gl-shell) { --site-width: 1280px; }
@@ -281,7 +281,7 @@ body:has(.gl-shell) { --site-width: 1280px; }
     display: inline-flex;
     background: var(--bg-input);
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: 8px;
     padding: 2px;
 }
 .gl-seg button {
@@ -291,7 +291,7 @@ body:has(.gl-shell) { --site-width: 1280px; }
     color: var(--text-dim);
     font: 500 0.74rem var(--sans);
     padding: 0.24rem 0.6rem;
-    border-radius: 999px;
+    border-radius: 8px;
     cursor: pointer;
 }
 .gl-seg button.active { background: rgba(56, 189, 248, 0.24); color: #fff; }
@@ -382,7 +382,7 @@ body:has(.gl-shell) { --site-width: 1280px; }
 .gl-zoom-active { outline: 1px solid rgba(56, 189, 248, 0.38); outline-offset: 2px; }
 .gl-zoom-hint {
     position: fixed; z-index: 9998; pointer-events: none;
-    padding: 0.3rem 0.65rem; border-radius: 999px;
+    padding: 0.3rem 0.65rem; border-radius: 8px;
     background: rgba(9, 13, 24, 0.92); border: 1px solid var(--border-strong);
     color: #e2e8f0; font: 500 0.73rem var(--sans);
     opacity: 0; transform: translateY(4px); transition: opacity 0.18s, transform 0.18s;

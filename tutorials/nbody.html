@@ -110,7 +110,7 @@
                         What makes the N-body problem particularly fascinating is its sharp divide: the two-body problem
                         has a complete, elegant analytical solution discovered in the 17th century, but adding just
                         one more body creates a system that is, in general, analytically unsolvable. This transition
-                        from order to chaos—from predictability to sensitive dependence on initial conditions—lies
+                        from order to chaos - from predictability to sensitive dependence on initial conditions - lies
                         at the heart of modern nonlinear dynamics.
                     </p>
                 </div>
@@ -148,7 +148,7 @@
                             direction, from $i$ toward $j$). The factor $|\vec{r}_i - \vec{r}_j|^3$ in the denominator
                             (rather than the perhaps expected $|\vec{r}_i - \vec{r}_j|^2$) accounts for the
                             normalisation
-                            of the direction vector—we need one power of distance in the numerator to get the unit
+                            of the direction vector - we need one power of distance in the numerator to get the unit
                             vector,
                             combined with the inverse-square law gives us the cube in the denominator.
                         </p>
@@ -159,7 +159,7 @@
                         m\vec{a}$.
                         Combining this with the gravitational force law gives us the equation of motion for each body.
                         The acceleration of body $i$ due to the gravitational attraction of body $j$ is independent of
-                        $m_i$—this is the equivalence of gravitational and inertial mass, a principle that would later
+                        $m_i$ - this is the equivalence of gravitational and inertial mass, a principle that would later
                         become central to Einstein's general theory of relativity.
                     </p>
                     <p>
@@ -168,7 +168,7 @@
                         in extreme conditions: very strong gravitational fields (near black holes), very high velocities
                         (approaching the speed of light), or when extremely high precision is required (such as GPS
                         satellites, which require general relativistic corrections). For the vast majority of N-body
-                        simulations—from planetary systems to galaxy dynamics—Newtonian gravity provides an excellent
+                        simulations - from planetary systems to galaxy dynamics - Newtonian gravity provides an excellent
                         description.
                     </p>
 
@@ -178,7 +178,7 @@
                             The inverse-square nature of gravity has profound consequences: it means gravitational
                             influence extends to infinity (unlike, say, the strong nuclear force), allowing distant
                             objects to affect each other's motion. This long-range nature is what makes the N-body
-                            problem computationally challenging—in principle, every body affects every other body,
+                            problem computationally challenging - in principle, every body affects every other body,
                             requiring $O(N^2)$ force calculations per timestep for $N$ bodies.
                         </p>
                     </div>
@@ -198,7 +198,7 @@
                     <p>
                         Consider two bodies with masses $m_1$ and $m_2$ at positions $\vec{r}_1$ and $\vec{r}_2$.
                         Each body accelerates toward the other according to Newton's laws. Writing out the equations
-                        of motion explicitly shows the coupled nature of the problem—the motion of body 1 depends on
+                        of motion explicitly shows the coupled nature of the problem - the motion of body 1 depends on
                         where body 2 is, and vice versa.
                     </p>
 
@@ -274,8 +274,8 @@
                         <h4>Key Insight</h4>
                         <p>
                             The two-body problem is completely integrable, meaning it has as many conserved quantities
-                            (integrals of motion) as degrees of freedom. These conserved quantities—energy, angular
-                            momentum, and the Laplace-Runge-Lenz vector—completely determine the orbital shape,
+                            (integrals of motion) as degrees of freedom. These conserved quantities - energy, angular
+                            momentum, and the Laplace-Runge-Lenz vector - completely determine the orbital shape,
                             orientation, and timing. This is why planetary orbits are stable and predictable over
                             billions of years when considering only the Sun-planet interaction.
                         </p>
@@ -295,7 +295,7 @@
                         Adding a third body to the gravitational dance transforms the problem fundamentally. The
                         three-body problem has captivated mathematicians since Newton first identified it as a
                         major unsolved challenge. Despite nearly 350 years of effort by some of history's greatest
-                        mathematicians—including Euler, Lagrange, Jacobi, Poincaré, and many others—no general
+                        mathematicians - including Euler, Lagrange, Jacobi, Poincaré, and many others - no general
                         closed-form solution exists, and we now understand that none can exist for arbitrary
                         initial conditions.
                     </p>
@@ -327,7 +327,7 @@
                         Sweden, Poincaré discovered that the phase space of the three-body problem contains an
                         intricate tangle of stable and unstable periodic orbits, creating what he called
                         "homoclinic tangles." This structure means that nearby trajectories can diverge
-                        exponentially over time—the hallmark of <strong>deterministic chaos</strong>.
+                        exponentially over time - the hallmark of <strong>deterministic chaos</strong>.
                     </p>
                     <p>
                         Chaos in this context does not mean randomness; the system is entirely deterministic,
@@ -376,7 +376,7 @@
                     <div class="key-point">
                         <h4>Key Insight</h4>
                         <p>
-                            The three-body problem's chaotic nature doesn't mean it's useless for prediction—it
+                            The three-body problem's chaotic nature doesn't mean it's useless for prediction - it
                             means that practical prediction requires careful attention to uncertainty quantification
                             and typically relies on numerical integration rather than analytical formulas. Modern
                             space missions routinely exploit three-body dynamics, using Lagrange points and
@@ -395,8 +395,8 @@
                 <div class="topic-card reveal" id="n-body">
                     <h3>The General N-Body Problem</h3>
                     <p>
-                        Generalising from three to N bodies introduces no fundamentally new physics—the same
-                        Newtonian gravity governs all interactions—but the complexity grows dramatically. With N
+                        Generalising from three to N bodies introduces no fundamentally new physics - the same
+                        Newtonian gravity governs all interactions - but the complexity grows dramatically. With N
                         bodies, there are $N(N-1)/2$ pairs of interactions to compute at each moment, and the
                         dimensionality of the phase space becomes $6N$ (three position and three velocity components
                         per body). For a globular cluster with $10^6$ stars, this means tracking $6 \times 10^6$
@@ -457,7 +457,7 @@
                     <p>
                         A deep mathematical result, proven by Poincaré and later refined by Bruns and others,
                         states that no additional independent integrals of motion exist that are algebraic functions
-                        of the positions and velocities. This means the 10 classical integrals are all there is—for
+                        of the positions and velocities. This means the 10 classical integrals are all there is - for
                         $N \geq 3$, we cannot reduce the problem further by finding more conserved quantities.
                         This is the fundamental reason why the general N-body problem has no closed-form solution.
                     </p>
@@ -562,7 +562,7 @@
                     <div class="key-point">
                         <h4>Key Insight</h4>
                         <p>
-                            The symplectic property of the leapfrog integrator is not coincidental—it reflects
+                            The symplectic property of the leapfrog integrator is not coincidental - it reflects
                             a deep connection between numerical methods and differential geometry. Symplectic
                             integrators preserve the phase-space volume element (Liouville's theorem) and the
                             geometric structure of Hamiltonian mechanics. This makes them ideal for systems
@@ -594,7 +594,7 @@
                         come from.
                     </p>
                     <p>
-                        <strong>Galaxy dynamics</strong> involves even larger N—our Milky Way contains roughly
+                        <strong>Galaxy dynamics</strong> involves even larger N - our Milky Way contains roughly
                         $10^{11}$ stars plus a comparable or greater mass in dark matter. Simulating individual
                         stars is impossible, so cosmological simulations treat each particle as a
                         "macro-particle" representing millions of solar masses of dark matter. Despite this
@@ -641,7 +641,7 @@
                     <p>
                         The N-body problem encapsulates one of the deepest themes in physics: the tension between
                         simple underlying laws and complex emergent behaviour. Newtonian gravity is entirely
-                        described by a single equation—the inverse-square law—yet the collective dynamics of
+                        described by a single equation - the inverse-square law - yet the collective dynamics of
                         many gravitating bodies gives rise to chaos, structure formation, and phenomena that
                         could never be guessed from the two-body solution alone.
                     </p>
@@ -649,7 +649,7 @@
                         The transition from two to three bodies marks a fundamental boundary. Below it lies
                         integrability, periodicity, and exact prediction. Above it lies chaos, sensitivity to
                         initial conditions, and the necessity of numerical methods. This boundary is not merely
-                        a mathematical curiosity—it shapes everything from the stability of the solar system
+                        a mathematical curiosity - it shapes everything from the stability of the solar system
                         to the distribution of matter in the cosmos.
                     </p>
                     <p>

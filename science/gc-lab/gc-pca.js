@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — PCA & K-Means Clustering Sandbox */
+/* Globular Cluster Lab - PCA & K-Means Clustering Sandbox */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

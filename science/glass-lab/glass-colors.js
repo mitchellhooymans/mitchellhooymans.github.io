@@ -1,4 +1,4 @@
-/* GLASS Lab — View 3: UVJ, IRAC Lacy/Donley & ugr Colour-Colour Wedges + Ensemble Tracks */
+/* GLASS Lab - View 3: UVJ, IRAC Lacy/Donley & ugr Colour-Colour Wedges + Ensemble Tracks */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

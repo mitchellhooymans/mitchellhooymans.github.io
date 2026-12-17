@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — Distributions & Small Multiples view */
+/* Globular Cluster Lab - Distributions & Small Multiples view */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

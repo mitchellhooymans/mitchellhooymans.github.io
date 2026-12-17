@@ -110,7 +110,7 @@
             font-size: 0.8rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            color: var(--color-gray-400);
+            color: var(--color-gray-500);
             margin-bottom: var(--space-3);
         }
 
@@ -268,7 +268,7 @@
 
         .helper-text {
             font-size: 0.75rem;
-            color: var(--color-gray-400);
+            color: var(--color-gray-500);
             margin-top: var(--space-1);
         }
 
@@ -323,7 +323,7 @@
 
         .toggle-label {
             font-size: 0.75rem;
-            color: var(--color-gray-400);
+            color: var(--color-gray-500);
             user-select: none;
         }
 
@@ -334,7 +334,7 @@
             border-radius: var(--radius-md);
             border: 1px solid rgba(255, 255, 255, 0.2);
             background: rgba(0, 0, 0, 0.25);
-            color: var(--color-gray-400);
+            color: var(--color-gray-500);
             font-weight: 600;
             font-size: 0.85rem;
             cursor: pointer;
@@ -406,7 +406,7 @@
 
         .unit-select-row label {
             font-size: 0.8rem;
-            color: var(--color-gray-400);
+            color: var(--color-gray-500);
         }
 
         .unit-select-row select {
@@ -472,35 +472,35 @@
 
                     <div class="stats-grid" id="statsGrid">
                         <div class="stat-box model-1-stat">
-                            <div class="stat-value" id="m1-rh">—</div>
+                            <div class="stat-value" id="m1-rh">–</div>
                             <div class="stat-label" id="lbl-m1-rh">M1: r<sub>h</sub></div>
                         </div>
                         <div class="stat-box model-1-stat">
-                            <div class="stat-value" id="m1-rt">—</div>
+                            <div class="stat-value" id="m1-rt">–</div>
                             <div class="stat-label" id="lbl-m1-rt">M1: r<sub>t</sub></div>
                         </div>
                         <div class="stat-box model-1-stat">
-                            <div class="stat-value" id="m1-mtot">—</div>
+                            <div class="stat-value" id="m1-mtot">–</div>
                             <div class="stat-label">M1: M<sub>tot</sub> (M<sub>☉</sub>)</div>
                         </div>
                         <div class="stat-box model-1-stat">
-                            <div class="stat-value" id="m1-c">—</div>
+                            <div class="stat-value" id="m1-c">–</div>
                             <div class="stat-label">M1: log<sub>10</sub>(r<sub>t</sub>/r<sub>0</sub>)</div>
                         </div>
                         <div class="stat-box model-2-stat m2-stat">
-                            <div class="stat-value" id="m2-rh">—</div>
+                            <div class="stat-value" id="m2-rh">–</div>
                             <div class="stat-label" id="lbl-m2-rh">M2: r<sub>h</sub></div>
                         </div>
                         <div class="stat-box model-2-stat m2-stat">
-                            <div class="stat-value" id="m2-rt">—</div>
+                            <div class="stat-value" id="m2-rt">–</div>
                             <div class="stat-label" id="lbl-m2-rt">M2: r<sub>t</sub></div>
                         </div>
                         <div class="stat-box model-2-stat m2-stat">
-                            <div class="stat-value" id="m2-mtot">—</div>
+                            <div class="stat-value" id="m2-mtot">–</div>
                             <div class="stat-label">M2: M<sub>tot</sub> (M<sub>☉</sub>)</div>
                         </div>
                         <div class="stat-box model-2-stat m2-stat">
-                            <div class="stat-value" id="m2-c">—</div>
+                            <div class="stat-value" id="m2-c">–</div>
                             <div class="stat-label">M2: log<sub>10</sub>(r<sub>t</sub>/r<sub>0</sub>)</div>
                         </div>
                     </div>
@@ -1243,7 +1243,7 @@
             });
             if (dimmed) {
                 ['rh', 'rt', 'mtot', 'c'].forEach((key) => {
-                    document.getElementById(`${prefix}-${key}`).textContent = '—';
+                    document.getElementById(`${prefix}-${key}`).textContent = '–';
                 });
                 return;
             }

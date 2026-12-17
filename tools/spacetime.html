@@ -54,7 +54,7 @@
 
     /* Split layout: diagram on the left, controls sidebar on the right.
        align-items: start so the plot keeps its natural height and the
-       sidebar is whatever height it needs — neither stretches to match. */
+       sidebar is whatever height it needs - neither stretches to match. */
     .cosmo-split {
       display: grid;
       grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
@@ -132,7 +132,7 @@
       font-weight: 700;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       margin-bottom: var(--space-4);
       display: flex;
       justify-content: space-between;
@@ -150,7 +150,7 @@
 
     .helper-text {
       font-size: 0.82rem;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       line-height: 1.55;
       margin: 0 0 var(--space-2) 0;
     }
@@ -168,7 +168,7 @@
     }
 
     .param-name {
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       font-size: 0.9rem;
       font-weight: 500;
     }
@@ -263,7 +263,7 @@
       font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -300,7 +300,7 @@
       padding: 9px 14px;
       background: rgba(0, 0, 0, 0.25);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       border-radius: var(--radius-md);
       cursor: pointer;
       font-size: 0.85rem;
@@ -321,7 +321,7 @@
 
     .preset-caption {
       font-size: 0.78rem;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       margin-bottom: var(--space-5);
       padding: 0 4px;
       min-height: 1.2em;
@@ -376,7 +376,7 @@
 
     .toggle-label {
       font-size: 0.85rem;
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       font-weight: 500;
     }
 
@@ -483,7 +483,7 @@
     .info-card p {
       margin: 0;
       font-size: 0.83rem;
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       line-height: 1.6;
     }
 
@@ -515,7 +515,7 @@
       border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: var(--radius-md);
       font-size: 0.83rem;
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
     }
 
     .ref-list li a {
@@ -575,7 +575,7 @@
       padding: 8px 14px;
       background: rgba(0, 0, 0, 0.25);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       border-radius: var(--radius-md);
       cursor: pointer;
       font-size: 0.82rem;
@@ -615,7 +615,7 @@
       <div class="page-hero-content" style="text-align: center;">
         <h1 class="animate-fade-in-up delay-100">Spacetime Diagram</h1>
         <p class="hero-subtitle animate-fade-in-up delay-200" style="max-width: 760px; margin: 0 auto;">
-          The Davis &amp; Lineweaver (2004) view of an expanding universe. Past and future light cones, particle horizon, event horizon, the Hubble sphere, and galaxy worldlines &mdash; all on one plot, for any wCDM cosmology you like.
+          The Davis &amp; Lineweaver (2004) view of an expanding universe. Past and future light cones, particle horizon, event horizon, the Hubble sphere, and galaxy worldlines - all on one plot, for any wCDM cosmology you like.
         </p>
       </div>
     </div>
@@ -632,8 +632,8 @@
         <!-- LEFT: the diagram -->
         <div class="cosmo-card cosmo-split-main">
           <div class="card-label">
-            <span>The Spacetime Diagram &mdash; Comoving distance vs Cosmic time</span>
-            <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-400); font-size: 0.78rem; font-weight: 500;">After Davis &amp; Lineweaver (2004)</span>
+            <span>The Spacetime Diagram - Comoving distance vs Cosmic time</span>
+            <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-500); font-size: 0.78rem; font-weight: 500;">After Davis &amp; Lineweaver (2004)</span>
           </div>
           <div id="plot-spacetime" class="plot-container"></div>
 
@@ -646,8 +646,8 @@
       <!-- 01. Cosmological Model (sidebar, top) -->
       <div class="cosmo-card animate-fade-in-up delay-400">
         <div class="card-label">
-          <span><span class="label-num">01</span> &mdash; Cosmological Model</span>
-          <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-400); font-size: 0.78rem; font-weight: 500;">Live updates &mdash; diagram redraws as you drag</span>
+          <span><span class="label-num">01</span> - Cosmological Model</span>
+          <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-500); font-size: 0.78rem; font-weight: 500;">Live updates - diagram redraws as you drag</span>
         </div>
 
         <div class="preset-row">
@@ -681,7 +681,7 @@
               <span class="param-name">Hubble Constant <code>H&#8320;</code>
                 <i class="fas fa-info-circle info-icon" title="Present-day expansion rate (km/s/Mpc)."></i>
               </span>
-              <span class="helper-text" style="margin: 0; color: var(--color-gray-400);">km/s/Mpc</span>
+              <span class="helper-text" style="margin: 0; color: var(--color-gray-500);">km/s/Mpc</span>
             </div>
             <div class="param-input-wrap">
               <input type="range" class="slider-thin" id="H0-slider" min="20" max="100" step="0.1" value="67.4">
@@ -742,8 +742,8 @@
       <!-- 02. Display Controls (sidebar, bottom) -->
       <div class="cosmo-card animate-fade-in-up delay-500">
         <div class="card-label">
-          <span><span class="label-num">02</span> &mdash; Display Controls</span>
-          <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-400); font-size: 0.78rem; font-weight: 500;">Toggle layers on / off</span>
+          <span><span class="label-num">02</span> - Display Controls</span>
+          <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-500); font-size: 0.78rem; font-weight: 500;">Toggle layers on / off</span>
         </div>
 
           <div class="param-row">
@@ -819,28 +819,28 @@
       <div class="cosmo-card animate-fade-in-up delay-500">
         <div class="card-label">
           <span>Reading the Diagram</span>
-          <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-400); font-size: 0.78rem; font-weight: 500;">What every line is telling you</span>
+          <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-500); font-size: 0.78rem; font-weight: 500;">What every line is telling you</span>
         </div>
         <div class="info-grid">
 
           <div class="info-card" style="border-left-color: #fbbf24;">
             <h4><span class="swatch" style="background: #fbbf24;"></span>Particle horizon</h4>
-            <p>The comoving distance light has had time to travel <em>since the Big Bang</em>. At each cosmic time on the y-axis, anything outside this curve is causally disconnected from us &mdash; light from it hasn&#8217;t reached us yet.</p>
+            <p>The comoving distance light has had time to travel <em>since the Big Bang</em>. At each cosmic time on the y-axis, anything outside this curve is causally disconnected from us - light from it hasn&#8217;t reached us yet.</p>
           </div>
 
           <div class="info-card" style="border-left-color: #60a5fa;">
             <h4><span class="swatch" style="background: #60a5fa;"></span>Event horizon</h4>
-            <p>The comoving distance from which light emitted <em>now</em> could ever reach us in the future. In an accelerating universe this is finite (about 16&ndash;17 Glyr for Planck 2018) &mdash; galaxies beyond it will redshift out of contact forever.</p>
+            <p>The comoving distance from which light emitted <em>now</em> could ever reach us in the future. In an accelerating universe this is finite (about 16&ndash;17 Glyr for Planck 2018) - galaxies beyond it will redshift out of contact forever.</p>
           </div>
 
           <div class="info-card" style="border-left-color: #34d399;">
             <h4><span class="swatch" style="background: #34d399;"></span>Hubble sphere</h4>
-            <p>The surface where the recession velocity v<sub>rec</sub> = H(t) D equals c. In comoving coordinates the Hubble sphere <em>shrinks</em> in the de Sitter era &mdash; one of the more counter-intuitive features Davis &amp; Lineweaver use this diagram to clarify.</p>
+            <p>The surface where the recession velocity v<sub>rec</sub> = H(t) D equals c. In comoving coordinates the Hubble sphere <em>shrinks</em> in the de Sitter era - one of the more counter-intuitive features Davis &amp; Lineweaver use this diagram to clarify.</p>
           </div>
 
           <div class="info-card" style="border-left-color: #f472b6;">
             <h4><span class="swatch" style="background: #f472b6;"></span>Light cones</h4>
-            <p>The <strong>past</strong> light cone (solid) traces the worldline of every photon arriving at us right now. The <strong>future</strong> light cone (dotted) traces every photon we emit today &mdash; it asymptotes to the event horizon, never crossing it.</p>
+            <p>The <strong>past</strong> light cone (solid) traces the worldline of every photon arriving at us right now. The <strong>future</strong> light cone (dotted) traces every photon we emit today - it asymptotes to the event horizon, never crossing it.</p>
           </div>
 
           <div class="info-card" style="border-left-color: #94a3b8;">
@@ -876,7 +876,7 @@ Cosmic time t(a)        =  (1/H&#8320;) &middot; &int;&#8320;<sup>a</sup> da&#82
         </div>
 
         <p class="helper-text">
-          For the high-z particle-horizon integral the calculator substitutes <code>u = ln(1+z)</code> so Simpson&#8217;s rule samples both the low-z bulk and the high-z tail evenly &mdash; without that change, the linear-z rule undersamples z &lt; 5 and the particle horizon comes out roughly 3&times; too large. Cross-check (Planck 2018): D<sub>p</sub>(0) &approx; 46.8 Glyr, D<sub>e</sub>(0) &approx; 16.7 Glyr, D<sub>H</sub>(0) = c/H&#8320; &approx; 14.5 Glyr.
+          For the high-z particle-horizon integral the calculator substitutes <code>u = ln(1+z)</code> so Simpson&#8217;s rule samples both the low-z bulk and the high-z tail evenly - without that change, the linear-z rule undersamples z &lt; 5 and the particle horizon comes out roughly 3&times; too large. Cross-check (Planck 2018): D<sub>p</sub>(0) &approx; 46.8 Glyr, D<sub>e</sub>(0) &approx; 16.7 Glyr, D<sub>H</sub>(0) = c/H&#8320; &approx; 14.5 Glyr.
         </p>
 
         <ul class="ref-list">
@@ -1005,7 +1005,7 @@ Cosmic time t(a)        =  (1/H&#8320;) &middot; &int;&#8320;<sup>a</sup> da&#82
       const caption = $('preset-caption');
       const key = $('preset-select').value;
       if (key === 'custom') {
-        caption.innerHTML = '<span class="custom-tag">Custom values &mdash; not a published cosmology.</span>';
+        caption.innerHTML = '<span class="custom-tag">Custom values - not a published cosmology.</span>';
         return;
       }
       const p = PRESETS[key];

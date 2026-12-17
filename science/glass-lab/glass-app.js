@@ -1,4 +1,4 @@
-/* GLASS Lab — Hash router, shared context strip, copy snippet & CSV drag-drop */
+/* GLASS Lab - Hash router, shared context strip, copy snippet & CSV drag-drop */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

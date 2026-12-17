@@ -326,7 +326,7 @@ window.BHDiagnostics = (function () {
                                 '<div class="axis-pair">' +
                                 '<div class="axis-card"><div class="axis-kicker">X axis</div>' +
                                 '<h3>Concentration, c</h3>' +
-                                '<p>King concentration, c ≈ log(r<sub>t</sub> / r<sub>c</sub>). Larger c means the tidal radius is much larger than the core — a more centrally concentrated cluster. The dashed line at <strong>c = 2.5</strong> is the conventional core-collapse threshold: points to the right are in the collapsed regime.</p></div>' +
+                                '<p>King concentration, c ≈ log(r<sub>t</sub> / r<sub>c</sub>). Larger c means the tidal radius is much larger than the core - a more centrally concentrated cluster. The dashed line at <strong>c = 2.5</strong> is the conventional core-collapse threshold: points to the right are in the collapsed regime.</p></div>' +
                                 '<div class="axis-card"><div class="axis-kicker">Y axis · log</div>' +
                                 '<h3>Puffiness, r<sub>c</sub> / r<sub>h,m</sub></h3>' +
                                 '<p>Core radius over half-mass radius. High: extended core. Low: compact core. Core-collapsed clusters therefore sit toward the <em>lower right</em> (high c, small puffiness). Logarithmic, so vertical distance is a factor in core size, not a linear gap.</p></div>' +
@@ -1139,7 +1139,7 @@ window.BHDiagnostics = (function () {
                 if (!searchStatus) return;
                 searchStatus.classList.toggle('is-empty', !!(q && n === 0));
                 if (!q) searchStatus.textContent = '';
-                else if (n === 0) searchStatus.textContent = 'No match — clear to restore';
+                else if (n === 0) searchStatus.textContent = 'No match - clear to restore';
                 else if (n === 1 && isolatedCluster) searchStatus.textContent = 'Showing ' + isolatedCluster.name + ' only';
                 else searchStatus.textContent = 'Showing ' + n + ' matches';
             }
@@ -1365,7 +1365,7 @@ window.BHDiagnostics = (function () {
                 const def = currentFigure();
                 document.getElementById('kpi-group').textContent = def.hasGrouping
                     ? groupings[activeIndex].label
-                    : (def.kpiValueFn ? def.kpiValueFn() : (def.kpiValue || '—'));
+                    : (def.kpiValueFn ? def.kpiValueFn() : (def.kpiValue || '–'));
                 document.getElementById('kpi-n').textContent = String(uniqueClusterCount());
                 updateKpis(lastCluster);
 
@@ -1407,19 +1407,19 @@ window.BHDiagnostics = (function () {
                     name: cd[0],
                     mass: cd[1],
                     color: cd[2],
-                    group: seriesName || '—',
+                    group: seriesName || '–',
                     url: cd[cd.length - 1]
                 };
             }
 
             function formatMass(mass) {
-                if (mass == null || isNaN(mass)) return '—';
+                if (mass == null || isNaN(mass)) return '–';
                 return Number(mass).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' M☉';
             }
 
             function updateKpis(cluster) {
                 document.getElementById('kpi-cluster').textContent = cluster ? cluster.name : 'Hover a cluster';
-                document.getElementById('kpi-mass').textContent = cluster ? formatMass(cluster.mass) : '—';
+                document.getElementById('kpi-mass').textContent = cluster ? formatMass(cluster.mass) : '–';
             }
 
             function renderInspector(cluster) {

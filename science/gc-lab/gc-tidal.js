@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — Tidal & Dissolution Lab */
+/* Globular Cluster Lab - Tidal & Dissolution Lab */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

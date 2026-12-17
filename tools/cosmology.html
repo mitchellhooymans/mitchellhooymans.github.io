@@ -62,7 +62,7 @@
       padding: var(--space-3);
       border-radius: var(--radius-md);
       background: transparent;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       font-weight: 600;
       cursor: pointer;
       border: none;
@@ -154,7 +154,7 @@
     }
 
     .param-name {
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       font-size: 0.9rem;
       font-weight: 500;
       display: inline-flex;
@@ -165,7 +165,7 @@
     .param-name code {
       font-family: var(--font-mono);
       font-size: 0.85rem;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
     }
 
     .param-row .info-icon {
@@ -260,7 +260,7 @@
       font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -301,7 +301,7 @@
       padding: 9px 14px;
       background: rgba(0, 0, 0, 0.25);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       border-radius: var(--radius-md);
       cursor: pointer;
       font-size: 0.85rem;
@@ -322,7 +322,7 @@
 
     .preset-caption {
       font-size: 0.78rem;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       margin-bottom: var(--space-5);
       padding: 0 4px;
       min-height: 1.2em;
@@ -368,7 +368,7 @@
     }
 
     .stat-label {
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       font-size: 0.85rem;
       font-weight: 500;
       display: inline-flex;
@@ -417,7 +417,7 @@
       border-radius: var(--radius-md);
       background: rgba(0, 0, 0, 0.25);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       font-weight: 600;
       cursor: pointer;
       transition: all var(--transition-fast);
@@ -501,7 +501,7 @@
 
     .cosmo-table th {
       background: rgba(0, 0, 0, 0.4);
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       font-weight: 600;
       font-family: var(--font-primary);
       letter-spacing: 0.05em;
@@ -634,7 +634,7 @@
     }
 
     .budget-pill .name {
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       font-family: var(--font-primary);
       font-size: 0.85rem;
       display: inline-flex;
@@ -644,7 +644,7 @@
     .budget-status {
       text-align: center;
       font-size: 0.85rem;
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       margin-top: var(--space-3);
       padding: var(--space-2) var(--space-3);
       background: rgba(0, 0, 0, 0.15);
@@ -666,7 +666,7 @@
 
     /* ======== Method & References ======== */
     .method-intro {
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       line-height: 1.7;
       margin-bottom: var(--space-4);
     }
@@ -702,7 +702,7 @@
       list-style: none;
       padding: 0;
       margin: 0;
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       font-size: 0.88rem;
     }
 
@@ -781,7 +781,7 @@
 
     .ref-card .ref-desc {
       font-size: 0.85rem;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       line-height: 1.5;
       flex-grow: 1;
     }
@@ -805,7 +805,7 @@
       margin-top: var(--space-4);
       padding-top: var(--space-4);
       border-top: 1px solid rgba(255, 255, 255, 0.05);
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       font-size: 0.85rem;
       line-height: 1.6;
     }
@@ -948,8 +948,8 @@
           <!-- 01. Cosmological Model -->
           <div class="cosmo-card span-2">
             <div class="card-label">
-              <span><span class="label-num">01</span> &mdash; Cosmological Model</span>
-              <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-400); font-size: 0.78rem; font-weight: 500;">Live updates as you adjust parameters</span>
+              <span><span class="label-num">01</span> - Cosmological Model</span>
+              <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-500); font-size: 0.78rem; font-weight: 500;">Live updates as you adjust parameters</span>
             </div>
 
             <div class="preset-row">
@@ -985,7 +985,7 @@
                     <span class="param-name">Hubble Constant <code>H&#8320;</code>
                       <i class="fas fa-info-circle info-icon" title="Present-day expansion rate of the universe in km/s/Mpc."></i>
                     </span>
-                    <span class="helper-text" style="margin: 0; color: var(--color-gray-400);">km/s/Mpc</span>
+                    <span class="helper-text" style="margin: 0; color: var(--color-gray-500);">km/s/Mpc</span>
                   </div>
                   <div class="param-input-wrap">
                     <input type="range" class="slider-thin" id="H0-slider" min="20" max="100" step="0.1" value="67.4">
@@ -1071,46 +1071,46 @@
 
           <!-- 02. Hubble & E(z) -->
           <div class="cosmo-card">
-            <div class="card-label"><span><span class="label-num">02</span> &mdash; Expansion at z&#8322;</span></div>
+            <div class="card-label"><span><span class="label-num">02</span> - Expansion at z&#8322;</span></div>
             <div class="stat-list">
               <div class="stat-row">
                 <span class="stat-label">E(z&#8322;)
                   <i class="fas fa-info-circle info-icon" title="Dimensionless expansion function: H(z)/H&#8320;."></i>
                 </span>
-                <span class="stat-value" id="out-Ez">&mdash;</span>
+                <span class="stat-value" id="out-Ez">–</span>
               </div>
               <div class="stat-row">
                 <span class="stat-label">H(z&#8322;)
                   <i class="fas fa-info-circle info-icon" title="Hubble parameter at the time the light was emitted."></i>
                 </span>
-                <span class="stat-value" id="out-Hz">&mdash; <span class="unit">km/s/Mpc</span></span>
+                <span class="stat-value" id="out-Hz">– <span class="unit">km/s/Mpc</span></span>
               </div>
               <div class="stat-row">
                 <span class="stat-label">Hubble distance D&#7488;
                   <i class="fas fa-info-circle info-icon" title="c / H&#8320;. Sets the natural length scale of the universe."></i>
                 </span>
-                <span class="stat-value" id="out-DH">&mdash; <span class="unit">Mpc</span></span>
+                <span class="stat-value" id="out-DH">– <span class="unit">Mpc</span></span>
               </div>
               <div class="stat-row">
                 <span class="stat-label">Hubble time t&#7488;
                   <i class="fas fa-info-circle info-icon" title="1 / H&#8320;. Approximate age scale; not the actual age unless empty universe."></i>
                 </span>
-                <span class="stat-value" id="out-tH">&mdash; <span class="unit">Gyr</span></span>
+                <span class="stat-value" id="out-tH">– <span class="unit">Gyr</span></span>
               </div>
             </div>
           </div>
 
           <!-- 03. Standard Distances -->
           <div class="cosmo-card">
-            <div class="card-label"><span><span class="label-num">03</span> &mdash; Standard Distances (Earth &rarr; z&#8322;)</span></div>
+            <div class="card-label"><span><span class="label-num">03</span> - Standard Distances (Earth &rarr; z&#8322;)</span></div>
             <div class="stat-list">
               <div class="stat-row">
                 <span class="stat-label">Comoving D<sub>C</sub>
                   <i class="fas fa-info-circle info-icon" title="Line-of-sight comoving distance: integrates (c/H) dz from 0 to z."></i>
                 </span>
                 <span class="stat-value">
-                  <span id="out-DC">&mdash;</span> <span class="unit">Mpc</span>
-                  <span class="alt-unit"><span id="out-DC-gly">&mdash;</span> Gly</span>
+                  <span id="out-DC">–</span> <span class="unit">Mpc</span>
+                  <span class="alt-unit"><span id="out-DC-gly">–</span> Gly</span>
                 </span>
               </div>
               <div class="stat-row">
@@ -1118,7 +1118,7 @@
                   <i class="fas fa-info-circle info-icon" title="Comoving transverse distance, identical to D&#x1d04; in a flat universe; differs in curved cases."></i>
                 </span>
                 <span class="stat-value">
-                  <span id="out-DM">&mdash;</span> <span class="unit">Mpc</span>
+                  <span id="out-DM">–</span> <span class="unit">Mpc</span>
                 </span>
               </div>
               <div class="stat-row highlight">
@@ -1126,8 +1126,8 @@
                   <i class="fas fa-info-circle info-icon" title="Distance that converts angular size into physical size. D&#x1d00; = D&#x2098; / (1+z)."></i>
                 </span>
                 <span class="stat-value">
-                  <span id="out-DA">&mdash;</span> <span class="unit">Mpc</span>
-                  <span class="alt-unit"><span id="out-DA-gly">&mdash;</span> Gly</span>
+                  <span id="out-DA">–</span> <span class="unit">Mpc</span>
+                  <span class="alt-unit"><span id="out-DA-gly">–</span> Gly</span>
                 </span>
               </div>
               <div class="stat-row highlight">
@@ -1135,8 +1135,8 @@
                   <i class="fas fa-info-circle info-icon" title="Distance that converts intrinsic luminosity into observed flux. D&#x029F; = D&#x2098; (1+z)."></i>
                 </span>
                 <span class="stat-value">
-                  <span id="out-DL">&mdash;</span> <span class="unit">Mpc</span>
-                  <span class="alt-unit"><span id="out-DL-gly">&mdash;</span> Gly</span>
+                  <span id="out-DL">–</span> <span class="unit">Mpc</span>
+                  <span class="alt-unit"><span id="out-DL-gly">–</span> Gly</span>
                 </span>
               </div>
               <div class="stat-row">
@@ -1144,8 +1144,8 @@
                   <i class="fas fa-info-circle info-icon" title="Distance light has actually traveled = c &times; lookback time."></i>
                 </span>
                 <span class="stat-value">
-                  <span id="out-DLT">&mdash;</span> <span class="unit">Mpc</span>
-                  <span class="alt-unit"><span id="out-DLT-gly">&mdash;</span> Gly</span>
+                  <span id="out-DLT">–</span> <span class="unit">Mpc</span>
+                  <span class="alt-unit"><span id="out-DLT-gly">–</span> Gly</span>
                 </span>
               </div>
               <div class="stat-row">
@@ -1153,7 +1153,7 @@
                   <i class="fas fa-info-circle info-icon" title="Total comoving volume enclosed within redshift z (sphere up to D&#x2098;)."></i>
                 </span>
                 <span class="stat-value">
-                  <span id="out-VC">&mdash;</span> <span class="unit">Gpc&sup3;</span>
+                  <span id="out-VC">–</span> <span class="unit">Gpc&sup3;</span>
                 </span>
               </div>
             </div>
@@ -1161,102 +1161,102 @@
 
           <!-- 04. Times -->
           <div class="cosmo-card">
-            <div class="card-label"><span><span class="label-num">04</span> &mdash; Times</span></div>
+            <div class="card-label"><span><span class="label-num">04</span> - Times</span></div>
             <div class="stat-list">
               <div class="stat-row highlight">
                 <span class="stat-label">Age of Universe today (t&#8320;)
                   <i class="fas fa-info-circle info-icon" title="Integrate dz / [(1+z) H&#8320; E(z)] from 0 to infinity."></i>
                 </span>
-                <span class="stat-value"><span id="out-t0">&mdash;</span> <span class="unit">Gyr</span></span>
+                <span class="stat-value"><span id="out-t0">–</span> <span class="unit">Gyr</span></span>
               </div>
               <div class="stat-row highlight">
                 <span class="stat-label">Lookback Time to z&#8322;
                   <i class="fas fa-info-circle info-icon" title="Time light has been traveling from the source at z&#8322; to us."></i>
                 </span>
-                <span class="stat-value"><span id="out-tL">&mdash;</span> <span class="unit">Gyr</span></span>
+                <span class="stat-value"><span id="out-tL">–</span> <span class="unit">Gyr</span></span>
               </div>
               <div class="stat-row">
                 <span class="stat-label">Age of Universe at z&#8322;
                   <i class="fas fa-info-circle info-icon" title="t&#8320; minus the lookback time. Age when the photons were emitted."></i>
                 </span>
-                <span class="stat-value"><span id="out-tz">&mdash;</span> <span class="unit">Gyr</span></span>
+                <span class="stat-value"><span id="out-tz">–</span> <span class="unit">Gyr</span></span>
               </div>
               <div class="stat-row">
                 <span class="stat-label">Lookback / t&#8320;
                   <i class="fas fa-info-circle info-icon" title="Lookback time as a percentage of t&#8320; (i.e. 100 &times; t_L / t&#8320;). Not to be confused with conformal time."></i>
                 </span>
-                <span class="stat-value"><span id="out-tfrac">&mdash;</span> <span class="unit">%</span></span>
+                <span class="stat-value"><span id="out-tfrac">–</span> <span class="unit">%</span></span>
               </div>
             </div>
           </div>
 
           <!-- 05. Observational Quantities -->
           <div class="cosmo-card">
-            <div class="card-label"><span><span class="label-num">05</span> &mdash; Observational Quantities</span></div>
+            <div class="card-label"><span><span class="label-num">05</span> - Observational Quantities</span></div>
             <div class="stat-list">
               <div class="stat-row">
                 <span class="stat-label">Physical Scale
                   <i class="fas fa-info-circle info-icon" title="Physical size corresponding to one arcsecond at z&#8322;: D&#x1d00; / 206265."></i>
                 </span>
-                <span class="stat-value"><span id="out-scale">&mdash;</span> <span class="unit">kpc/arcsec</span></span>
+                <span class="stat-value"><span id="out-scale">–</span> <span class="unit">kpc/arcsec</span></span>
               </div>
               <div class="stat-row">
                 <span class="stat-label">Distance Modulus &mu;
                   <i class="fas fa-info-circle info-icon" title="&mu; = 5 log&#8321;&#8320;(D&#x029F;/pc) - 5. Used in supernova cosmology."></i>
                 </span>
-                <span class="stat-value"><span id="out-mu">&mdash;</span> <span class="unit">mag</span></span>
+                <span class="stat-value"><span id="out-mu">–</span> <span class="unit">mag</span></span>
               </div>
               <div class="stat-row">
                 <span class="stat-label">Surface Brightness Dimming
                   <i class="fas fa-info-circle info-icon" title="(1+z)&#8308; factor by which surface brightness is dimmed in an expanding universe."></i>
                 </span>
-                <span class="stat-value">&times;<span id="out-sbd">&mdash;</span></span>
+                <span class="stat-value">&times;<span id="out-sbd">–</span></span>
               </div>
               <div class="stat-row">
                 <span class="stat-label">CMB Temperature at z&#8322;
                   <i class="fas fa-info-circle info-icon" title="T(z) = 2.7255 &times; (1+z) K. CMB temperature at the epoch of emission."></i>
                 </span>
-                <span class="stat-value"><span id="out-Tcmb">&mdash;</span> <span class="unit">K</span></span>
+                <span class="stat-value"><span id="out-Tcmb">–</span> <span class="unit">K</span></span>
               </div>
             </div>
           </div>
 
           <!-- 06. Relative -->
           <div class="cosmo-card span-2" id="relative-card">
-            <div class="card-label"><span><span class="label-num">06</span> &mdash; Relative Distances (z&#8321; &rarr; z&#8322;)</span>
-              <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-400); font-size: 0.78rem; font-weight: 500;" id="relative-status">Set z&#8321; &gt; 0 to view</span>
+            <div class="card-label"><span><span class="label-num">06</span> - Relative Distances (z&#8321; &rarr; z&#8322;)</span>
+              <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-500); font-size: 0.78rem; font-weight: 500;" id="relative-status">Set z&#8321; &gt; 0 to view</span>
             </div>
             <div class="stat-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3);">
               <div class="stat-row">
                 <span class="stat-label">D<sub>C</sub>(z&#8321;,z&#8322;)
                   <i class="fas fa-info-circle info-icon" title="Comoving distance between the two redshifts."></i>
                 </span>
-                <span class="stat-value"><span id="out-DC12">&mdash;</span> <span class="unit">Mpc</span></span>
+                <span class="stat-value"><span id="out-DC12">–</span> <span class="unit">Mpc</span></span>
               </div>
               <div class="stat-row">
                 <span class="stat-label">D<sub>M</sub>(z&#8321;,z&#8322;)
                   <i class="fas fa-info-circle info-icon" title="Transverse comoving distance between the two redshifts (Hogg 1999, Eq. 19 for curved universes)."></i>
                 </span>
-                <span class="stat-value"><span id="out-DM12">&mdash;</span> <span class="unit">Mpc</span></span>
+                <span class="stat-value"><span id="out-DM12">–</span> <span class="unit">Mpc</span></span>
               </div>
               <div class="stat-row">
                 <span class="stat-label">D<sub>A</sub>(z&#8321;,z&#8322;)
                   <i class="fas fa-info-circle info-icon" title="Angular diameter distance between the two redshifts: D&#x2098;&#x2081;&#x2082; / (1+z&#8322;)."></i>
                 </span>
-                <span class="stat-value"><span id="out-DA12">&mdash;</span> <span class="unit">Mpc</span></span>
+                <span class="stat-value"><span id="out-DA12">–</span> <span class="unit">Mpc</span></span>
               </div>
               <div class="stat-row">
                 <span class="stat-label">D<sub>L</sub>(z&#8321;,z&#8322;)
                   <i class="fas fa-info-circle info-icon" title="Luminosity distance between the two redshifts: D&#x2098;&#x2081;&#x2082; (1+z&#8322;)/(1+z&#8321;)."></i>
                 </span>
-                <span class="stat-value"><span id="out-DL12">&mdash;</span> <span class="unit">Mpc</span></span>
+                <span class="stat-value"><span id="out-DL12">–</span> <span class="unit">Mpc</span></span>
               </div>
             </div>
           </div>
 
           <!-- 07. Action bar -->
           <div class="cosmo-card span-2">
-            <div class="card-label"><span><span class="label-num">07</span> &mdash; Share &amp; Export</span></div>
+            <div class="card-label"><span><span class="label-num">07</span> - Share &amp; Export</span></div>
             <div class="action-bar">
               <button class="action-pill primary" id="btn-copy-json"><i class="fas fa-clipboard"></i> Copy as JSON</button>
               <button class="action-pill" id="btn-share-url"><i class="fas fa-link"></i> Copy Shareable URL</button>
@@ -1285,8 +1285,8 @@
           <!-- A. Energy Budget -->
           <div class="cosmo-card span-2">
             <div class="card-label">
-              <span><span class="label-num">A</span> &mdash; Energy Budget at z = 0</span>
-              <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-400); font-size: 0.78rem; font-weight: 500;">Friedmann constraint: &Omega;<sub>M</sub> + &Omega;<sub>&Lambda;</sub> + &Omega;<sub>K</sub> = 1</span>
+              <span><span class="label-num">A</span> - Energy Budget at z = 0</span>
+              <span style="text-transform: none; letter-spacing: 0; color: var(--color-gray-500); font-size: 0.78rem; font-weight: 500;">Friedmann constraint: &Omega;<sub>M</sub> + &Omega;<sub>&Lambda;</sub> + &Omega;<sub>K</sub> = 1</span>
             </div>
             <div id="energy-bar"></div>
             <div class="budget-status" id="energy-status"></div>
@@ -1295,28 +1295,28 @@
 
           <!-- B. Hubble Diagram -->
           <div class="cosmo-card">
-            <div class="card-label"><span><span class="label-num">B</span> &mdash; Hubble Diagram &mdash; D<sub>L</sub>(z)</span></div>
+            <div class="card-label"><span><span class="label-num">B</span> - Hubble Diagram - D<sub>L</sub>(z)</span></div>
             <div id="plot-hubble" class="plot-container tall"></div>
             <p class="helper-text">Luminosity distance vs redshift. Amber marker is your current z&#8322;.</p>
           </div>
 
           <!-- C. Distance Modulus -->
           <div class="cosmo-card">
-            <div class="card-label"><span><span class="label-num">C</span> &mdash; Distance Modulus &mu;(z)</span></div>
+            <div class="card-label"><span><span class="label-num">C</span> - Distance Modulus &mu;(z)</span></div>
             <div id="plot-mu" class="plot-container tall"></div>
             <p class="helper-text">&mu; = 5 log&#8321;&#8320;(D<sub>L</sub>/Mpc) + 25. Standard SN Ia plotting space.</p>
           </div>
 
           <!-- D. Scale Factor -->
           <div class="cosmo-card">
-            <div class="card-label"><span><span class="label-num">D</span> &mdash; Scale Factor a(t)</span></div>
+            <div class="card-label"><span><span class="label-num">D</span> - Scale Factor a(t)</span></div>
             <div id="plot-scale" class="plot-container tall"></div>
             <p class="helper-text">Size of the universe vs cosmic time. Markers show today (a = 1) and the epoch of z&#8322;.</p>
           </div>
 
           <!-- E. Lookback Time -->
           <div class="cosmo-card">
-            <div class="card-label"><span><span class="label-num">E</span> &mdash; Lookback Time t<sub>L</sub>(z)</span></div>
+            <div class="card-label"><span><span class="label-num">E</span> - Lookback Time t<sub>L</sub>(z)</span></div>
             <div id="plot-lookback" class="plot-container tall"></div>
             <p class="helper-text">Time light has been travelling from each redshift. Approaches t&#8320; as z &rarr; &infin;.</p>
           </div>
@@ -1344,8 +1344,8 @@
       <div id="tab-batch" class="tab-pane" role="tabpanel">
         <div class="cosmo-grid">
           <div class="cosmo-card span-2">
-            <div class="card-label"><span><span class="label-num">A</span> &mdash; Batch Redshifts</span></div>
-            <p class="helper-text" style="margin-bottom: var(--space-3); color: var(--color-gray-300);">
+            <div class="card-label"><span><span class="label-num">A</span> - Batch Redshifts</span></div>
+            <p class="helper-text" style="margin-bottom: var(--space-3); color: var(--color-gray-500);">
               Paste a column of redshifts (one per line, or comma-separated). The current cosmological model in the Calculator tab is used. Output uses km/s/Mpc, Mpc, and Gyr.
             </p>
             <textarea class="batch-area" id="batch-input" placeholder="0.1&#10;0.5&#10;1.0&#10;1.5&#10;2.0&#10;3.0"></textarea>
@@ -1357,7 +1357,7 @@
           </div>
 
           <div class="cosmo-card span-2" id="batch-result-card" style="display: none;">
-            <div class="card-label"><span><span class="label-num">B</span> &mdash; Results</span></div>
+            <div class="card-label"><span><span class="label-num">B</span> - Results</span></div>
             <div class="table-wrap" style="max-height: 480px; overflow-y: auto;">
               <table class="cosmo-table" id="batch-table">
                 <thead>
@@ -1386,7 +1386,7 @@
 
           <!-- Reverse lookup -->
           <div class="cosmo-card">
-            <div class="card-label"><span><span class="label-num">A</span> &mdash; Reverse Lookup (find z)</span></div>
+            <div class="card-label"><span><span class="label-num">A</span> - Reverse Lookup (find z)</span></div>
             <div class="reverse-form">
               <div>
                 <label class="param-name" style="margin-bottom: 6px; display: block;">Quantity</label>
@@ -1409,8 +1409,8 @@
 
           <!-- Wavelength converter -->
           <div class="cosmo-card">
-            <div class="card-label"><span><span class="label-num">B</span> &mdash; Wavelength Converter</span></div>
-            <p class="helper-text" style="margin-bottom: var(--space-3); color: var(--color-gray-300);">
+            <div class="card-label"><span><span class="label-num">B</span> - Wavelength Converter</span></div>
+            <p class="helper-text" style="margin-bottom: var(--space-3); color: var(--color-gray-500);">
               &lambda;<sub>obs</sub> = &lambda;<sub>emit</sub> &times; (1 + z). Edit either field; the other updates. Uses z&#8322; from Calculator.
             </p>
             <div class="param-row">
@@ -1446,7 +1446,7 @@
 
           <!-- Method -->
           <div class="cosmo-card span-2">
-            <div class="card-label"><span><span class="label-num">C</span> &mdash; Method</span></div>
+            <div class="card-label"><span><span class="label-num">C</span> - Method</span></div>
             <p class="method-intro">
               The expansion history is a flat- or curved-space wCDM model with constant dark-energy equation of state. All integrals are computed in the browser with composite Simpson's rule; reverse lookups use bisection. Sub-second performance for the full Calculator panel.
             </p>
@@ -1500,7 +1500,7 @@
 
           <!-- References -->
           <div class="cosmo-card span-2">
-            <div class="card-label"><span><span class="label-num">D</span> &mdash; References</span></div>
+            <div class="card-label"><span><span class="label-num">D</span> - References</span></div>
             <div class="ref-grid">
 
               <div class="ref-card">
@@ -1518,42 +1518,42 @@
               </div>
 
               <div class="ref-card">
-                <span class="ref-tag">CMB &mdash; Planck 2018</span>
+                <span class="ref-tag">CMB - Planck 2018</span>
                 <span class="ref-title">Aghanim et al. 2020</span>
                 <span class="ref-desc">Planck 2018 results. VI. Cosmological parameters. Source of the Planck 2018 preset.</span>
                 <a class="ref-link" href="https://arxiv.org/abs/1807.06209" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> arXiv:1807.06209</a>
               </div>
 
               <div class="ref-card">
-                <span class="ref-tag">CMB &mdash; WMAP9</span>
+                <span class="ref-tag">CMB - WMAP9</span>
                 <span class="ref-title">Hinshaw et al. 2013</span>
                 <span class="ref-desc">Nine-year WMAP observations: cosmological parameter results. Source of the WMAP9 preset.</span>
                 <a class="ref-link" href="https://arxiv.org/abs/1212.5226" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> arXiv:1212.5226</a>
               </div>
 
               <div class="ref-card">
-                <span class="ref-tag">SN Ia &mdash; Pantheon+</span>
+                <span class="ref-tag">SN Ia - Pantheon+</span>
                 <span class="ref-title">Brout et al. 2022</span>
                 <span class="ref-desc">Pantheon+ analysis: cosmological constraints from 1701 SN Ia light curves anchored by SH0ES. Late-universe / high-H&#8320; reference.</span>
                 <a class="ref-link" href="https://arxiv.org/abs/2202.04077" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> arXiv:2202.04077</a>
               </div>
 
               <div class="ref-card">
-                <span class="ref-tag">SN Ia &mdash; SH0ES</span>
+                <span class="ref-tag">SN Ia - SH0ES</span>
                 <span class="ref-title">Riess et al. 2022</span>
                 <span class="ref-desc">A comprehensive measurement of the local value of the Hubble constant: H&#8320; = 73.04 &plusmn; 1.04 km/s/Mpc.</span>
                 <a class="ref-link" href="https://arxiv.org/abs/2112.04510" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> arXiv:2112.04510</a>
               </div>
 
               <div class="ref-card">
-                <span class="ref-tag">SN Ia &mdash; DES SN5YR</span>
+                <span class="ref-tag">SN Ia - DES SN5YR</span>
                 <span class="ref-title">Vincenzi et al. 2024</span>
                 <span class="ref-desc">The Dark Energy Survey Supernova Programme: cosmological analysis and systematic uncertainties. Source of the DES SN5YR preset.</span>
                 <a class="ref-link" href="https://arxiv.org/abs/2401.02929" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> arXiv:2401.02929</a>
               </div>
 
               <div class="ref-card">
-                <span class="ref-tag">BAO &mdash; DESI Y1</span>
+                <span class="ref-tag">BAO - DESI Y1</span>
                 <span class="ref-title">Adame et al. (DESI) 2024</span>
                 <span class="ref-desc">DESI 2024 cosmological constraints from BAO measurements. ΛCDM and w&#8320;w&#8336;CDM joint fits with CMB and SN.</span>
                 <a class="ref-link" href="https://arxiv.org/abs/2404.03002" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> arXiv:2404.03002</a>
@@ -1689,7 +1689,7 @@
             ? '<a href="' + p.refUrl + '" target="_blank" rel="noopener">' + p.ref + '</a>'
             : p.ref)
         : '';
-      cap.innerHTML = (refHtml ? refHtml + ' &mdash; ' : '') + (p.desc || '');
+      cap.innerHTML = (refHtml ? refHtml + ' - ' : '') + (p.desc || '');
     }
 
     function presetMatchesState() {
@@ -2014,7 +2014,7 @@
 
       let bar = '<div class="energy-bar-track" role="img" aria-label="Energy density bar">';
       if (total < 1e-9) {
-        bar += '<div class="energy-bar-seg" style="width: 100%; background: rgba(255,255,255,0.08); color: var(--color-gray-400);"><span class="seg-name">empty</span><span class="seg-val">0</span></div>';
+        bar += '<div class="energy-bar-seg" style="width: 100%; background: rgba(255,255,255,0.08); color: var(--color-gray-500);"><span class="seg-name">empty</span><span class="seg-val">0</span></div>';
       } else {
         for (const s of segs) {
           const pct = Math.abs(s.val) / total * 100;

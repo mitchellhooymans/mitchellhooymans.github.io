@@ -1,4 +1,4 @@
-/* GLASS Lab — View 1: Composite SED Mixer & AGN Flux Fraction */
+/* GLASS Lab - View 1: Composite SED Mixer & AGN Flux Fraction */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — Spearman Correlations, Automated Insights & Cluster Table */
+/* Globular Cluster Lab - Spearman Correlations, Automated Insights & Cluster Table */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

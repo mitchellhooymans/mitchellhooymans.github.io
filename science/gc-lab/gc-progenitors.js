@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — Age–Metallicity & Progenitor Tagger */
+/* Globular Cluster Lab - Age–Metallicity & Progenitor Tagger */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

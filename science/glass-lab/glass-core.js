@@ -1,4 +1,4 @@
-/* GLASS Lab — Core SED decoding, composite synthesis, specphot-compatible photometry & canvas helpers */
+/* GLASS Lab - Core SED decoding, composite synthesis, specphot-compatible photometry & canvas helpers */
 (function () {
     'use strict';
     const raw = window.GLASS_DATA;

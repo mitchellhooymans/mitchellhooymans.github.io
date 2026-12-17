@@ -1,5 +1,5 @@
 /* Shared client-side lab auth for the hidden terminal and /science/ pages.
-   This is a convenience gate, not real security — the pages are still static. */
+   This is a convenience gate, not real security - the pages are still static. */
 (function (global) {
     const USERNAME = 'mitchellhooymans';
     const STORAGE_KEY = 'astroShellAuth.v1';
@@ -37,7 +37,7 @@
         try {
             sessionStorage.setItem(STORAGE_KEY, hash);
         } catch (err) {
-            /* private mode / blocked storage — still treat this tab as authed */
+            /* private mode / blocked storage - still treat this tab as authed */
         }
         return true;
     }

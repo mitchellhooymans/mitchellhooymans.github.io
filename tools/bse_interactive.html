@@ -164,7 +164,7 @@ const { useState, useMemo, useCallback } = React;
  * BSE Stellar Evolution Explorer
  * Hurley, Pols & Tout (2000) MNRAS 315, 543
  * Hurley, Tout & Pols (2002) MNRAS 329, 897
- * Breivik et al. (2020) ApJ 898, 71 — COSMIC
+ * Breivik et al. (2020) ApJ 898, 71 - COSMIC
  */
 
 const BSE = [
@@ -174,8 +174,8 @@ const BSE = [
     col:'#E84040', hr:{t:3.55,l:-1.5}, fp:{x:80,y:380},
     sTo:[], bTo:[10], from:[],
     desc:'Stars with M ≤ 0.7 M☉ are deeply or fully convective, fusing hydrogen via the pp chain extremely slowly. Their MS lifetimes exceed the age of the universe for the lowest masses. Thorough internal mixing prevents development of a core–envelope boundary needed to ascend the giant branch. In isolation, they never leave the MS within a Hubble time.',
-    phys:'Separated from k=1 because fully convective stars respond differently to mass loss — the entire star contracts homologously. The MS is split at 0.7 M☉ in BSE Section 4 (Hurley+2000). ZAMS luminosity and radius from Tout et al. (1996). For M < 0.1 M☉, significant degeneracy: R_MS = max(R_MS, 0.0258(1+X)^{5/3} M^{−1/3}) [Eq. 24].',
-    bse:'Can only form a He WD (k=10) through binary envelope stripping before He ignition — the primary formation channel for He WDs, since single stars cannot produce them within a Hubble time. Dynamical mass transfer occurs if q₁ > 0.695 [Section 2.6.4, Hurley+2002].',
+    phys:'Separated from k=1 because fully convective stars respond differently to mass loss - the entire star contracts homologously. The MS is split at 0.7 M☉ in BSE Section 4 (Hurley+2000). ZAMS luminosity and radius from Tout et al. (1996). For M < 0.1 M☉, significant degeneracy: R_MS = max(R_MS, 0.0258(1+X)^{5/3} M^{−1/3}) [Eq. 24].',
+    bse:'Can only form a He WD (k=10) through binary envelope stripping before He ignition - the primary formation channel for He WDs, since single stars cannot produce them within a Hubble time. Dynamical mass transfer occurs if q₁ > 0.695 [Section 2.6.4, Hurley+2002].',
   },
   {
     id:1, name:'Main-Sequence Star', short:'MS (>0.7)',
@@ -184,23 +184,23 @@ const BSE = [
     sTo:[2], bTo:[], from:[],
     desc:'Stars with M > 0.7 M☉ on the main sequence. Lower-mass stars have radiative cores (M < 1.1 M☉), while higher-mass stars develop convective cores from CNO-cycle burning. MS lifetime decreases steeply: ~10 Gyr for 1 M☉, ~1 Gyr for 2 M☉, ~30 Myr for 10 M☉.',
     phys:'Luminosity and radius evolve as polynomials in τ = t/t_MS [Eqs. 12–13, Hurley+2000]. Stars with M > M_hook show a "hook" feature near MS end caused by sudden fuel depletion over the convective core. The hook is modeled by perturbation functions ΔL and ΔR [Eqs. 16–17]. t_MS = max(t_hook, x·t_BGB) [Eq. 5].',
-    bse:'When losing mass on the MS, M₀ is kept equal to current mass — the star evolves down the MS and is "aged" so fractional MS lifetime remains constant [Section 7.1, Hurley+2000]. For massive stars (M > 15 M☉), strong winds can strip the envelope even without a companion.',
+    bse:'When losing mass on the MS, M₀ is kept equal to current mass - the star evolves down the MS and is "aged" so fractional MS lifetime remains constant [Section 7.1, Hurley+2000]. For massive stars (M > 15 M☉), strong winds can strip the envelope even without a companion.',
   },
   {
     id:2, name:'Hertzsprung Gap', short:'HG',
     mass:'Post-MS, pre-GB', burn:'Shell H burning',
     col:'#F0D050', hr:{t:3.95,l:3.2}, fp:{x:230,y:160},
     sTo:[3], bTo:[7,10], from:[1],
-    desc:'A brief transitional phase after core H exhaustion. The star crosses the HRD rapidly on a thermal (Kelvin–Helmholtz) timescale as the core contracts and the envelope expands. Very few stars are observed here — the eponymous "gap". For M ≥ M_FGB, He ignites before reaching the GB, so the HG ends at He ignition.',
+    desc:'A brief transitional phase after core H exhaustion. The star crosses the HRD rapidly on a thermal (Kelvin–Helmholtz) timescale as the core contracts and the envelope expands. Very few stars are observed here - the eponymous "gap". For M ≥ M_FGB, He ignites before reaching the GB, so the HG ends at He ignition.',
     phys:'Spans t_MS to t_BGB [Eqs. 4–5]. L and R evolve as power laws: L_HG = L_TMS·(L_EHG/L_TMS)^τ [Eq. 26]. Core mass grows linearly from ρ·M_c,EHG to M_c,EHG [Eq. 30]. t_BGB is fitted by Eq. 4 with rms error 1.9%, max error 4.8%.',
-    bse:'HG stars respond to mass loss on a thermal timescale — M₀ = M_t. If stripped with M < M_HeF (degenerate core) → He WD (k=10). If stripped with M ≥ M_HeF → naked He star (k=7). HG donors in CE are uncertain: the core–envelope boundary is not well-defined [Ivanova & Taam 2004]. ζ_ad ≈ 6.85, q_crit = 4 [Section 2.6.3, Hurley+2002].',
+    bse:'HG stars respond to mass loss on a thermal timescale - M₀ = M_t. If stripped with M < M_HeF (degenerate core) → He WD (k=10). If stripped with M ≥ M_HeF → naked He star (k=7). HG donors in CE are uncertain: the core–envelope boundary is not well-defined [Ivanova & Taam 2004]. ζ_ad ≈ 6.85, q_crit = 4 [Section 2.6.3, Hurley+2002].',
   },
   {
     id:3, name:'First Giant Branch', short:'RGB',
     mass:'Red giants', burn:'Shell H, growing He core',
     col:'#F07020', hr:{t:3.60,l:3.0}, fp:{x:380,y:160},
     sTo:[4], bTo:[7,10], from:[2],
-    desc:'Ascending the Hayashi track with a deep convective envelope and H-burning shell surrounding a growing He core. For M < M_HeF ≈ 2 M☉, the core becomes degenerate. He ignites at the GB tip — degenerately (flash) for low-mass, non-degenerately for intermediate-mass stars.',
+    desc:'Ascending the Hayashi track with a deep convective envelope and H-burning shell surrounding a growing He core. For M < M_HeF ≈ 2 M☉, the core becomes degenerate. He ignites at the GB tip - degenerately (flash) for low-mass, non-degenerately for intermediate-mass stars.',
     phys:'Evolution driven by core mass–luminosity relation L = min(B·Mc^q, D·Mc^p) [Eq. 37]. GB radius: R_GB = A(L^{b₁} + b₂·L^{b₃}) [Eq. 46]. Time evolution via Mc integration [Eqs. 34–36, 39–43]. For Z=0.02: R_GB ≈ 1.1M^{−0.3}(L^{0.4} + 0.383L^{0.76}) [Eq. 48].',
     bse:'Deep convective envelope → very efficient tidal circularization. If stripped: M < M_HeF → He WD (k=10); M ≥ M_HeF → He star (k=7). CE triggered when q₁ > q_crit where q_crit = [1.67 − x + 2(Mc₁/M₁)^5]/2.13 [Eq. 57, Hurley+2002]. Dredge-up can occur.',
   },
@@ -210,7 +210,7 @@ const BSE = [
     col:'#E8C820', hr:{t:3.85,l:2.2}, fp:{x:530,y:160},
     sTo:[5], bTo:[7], from:[3],
     desc:'After He ignition, the star stably fuses He→C,O while continuing shell H burning. Low-mass stars: horizontal branch (red clump). Intermediate-mass: blue loops. High-mass (He ignited on HG): blue phase then red supergiant.',
-    phys:'Three mass regimes [Section 5.3]: LM (M < M_HeF) — ZAHB luminosity depends on Mc and M via Eq. 53; IM (M_HeF ≤ M ≤ M_FGB) — descent along GB then blue loop, controlled by τ_bl [Eq. 58]; HM (M > M_FGB) — blue then red. Core mass grows linearly: Mc = (1−τ)Mc,HeI + τ·Mc,BAGB [Eq. 67].',
+    phys:'Three mass regimes [Section 5.3]: LM (M < M_HeF) - ZAHB luminosity depends on Mc and M via Eq. 53; IM (M_HeF ≤ M ≤ M_FGB) - descent along GB then blue loop, controlled by τ_bl [Eq. 58]; HM (M > M_FGB) - blue then red. Core mass grows linearly: Mc = (1−τ)Mc,HeI + τ·Mc,BAGB [Eq. 67].',
     bse:'If envelope stripped → naked He star (k=7) with age preserving fractional He-burning progress: t = ((t′−t′_HeI)/t′_He)·t_HeMS [Eq. 76, Hurley+2002]. The Roche lobe is filled at R_mHe during blue loop.',
   },
   {
@@ -272,7 +272,7 @@ const BSE = [
     mass:'M < ~1.4 M☉', burn:'Cooling',
     col:'#D8D8E0', hr:{t:4.25,l:-2.5}, fp:{x:830,y:260},
     sTo:[], bTo:[13,15], from:[6,9],
-    desc:'Most common WD type — degenerate CO core of low/intermediate-mass star (initial M < ~8 M☉) that shed its AGB envelope. Potential Type Ia SN progenitor via accretion or merger.',
+    desc:'Most common WD type - degenerate CO core of low/intermediate-mass star (initial M < ~8 M☉) that shed its AGB envelope. Potential Type Ia SN progenitor via accretion or merger.',
     phys:'Cooling: A=15 in Mestel formula [Eq. 90]. M_Ch = 1.44 M☉. Mc,BAGB < 1.6 → CO WD. WD mass–radius relation from Eq. 91.',
     bse:'Accreting He: edge-lit detonation (ELD SNIa) after 0.15 M☉ accumulated. Accreting H: novae if Ṁ < 1.03×10⁻⁷; supersoft source otherwise. If M → M_Ch: Type Ia SN (k=15). CO+CO WD merger above M_Ch → Type Ia SN. At high Ṁ: swells to TPAGB star (k=6).',
   },
@@ -304,7 +304,7 @@ const BSE = [
     bse:'BH kicks reduced by fallback: v_kick × (1−f_fb). Heavy BHs with complete fallback get ~zero kicks. BH+BH mergers are primary LIGO/Virgo sources. BH spin prescriptions available in COSMIC: fixed, uniform, or mass-dependent [Belczynski+2020].',
   },
   {
-    id:15, name:'Massless Remnant', short:'—',
+    id:15, name:'Massless Remnant', short:'–',
     mass:'Destroyed', burn:'None',
     col:'#606070', hr:{t:5.0,l:-2.0}, fp:{x:960,y:200},
     sTo:[], bTo:[], from:[10,11,12],

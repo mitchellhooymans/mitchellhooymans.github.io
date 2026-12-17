@@ -246,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateTitle();
         syncMeters();
         syncActionButtons();
-        setBanner(S.alive ? statusLine() : 'Signal lost — remnant faded');
+        setBanner(S.alive ? statusLine() : 'Signal lost - remnant faded');
 
         glassCard.classList.add('terminal-flash');
         setTimeout(() => glassCard.classList.remove('terminal-flash'), 550);
@@ -336,9 +336,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!S.alive) return 'Press Restart for a new Dust Core';
         if (S.form === 'egg') return 'A Dust Core is collapsing…';
         if (S.sick) return 'Unstable! Needs quenching';
-        if (S.sleeping || !S.lightsOn) return 'Observatory night — dormant';
+        if (S.sleeping || !S.lightsOn) return 'Observatory night - dormant';
         if (S.poops.length >= 2) return 'Stellar wind debris building up…';
-        if (S.hunger > 0.75) return 'Fuel running low — needs hydrogen';
+        if (S.hunger > 0.75) return 'Fuel running low - needs hydrogen';
         if (S.happy < 0.3) return 'Magnetic activity rising…';
         if (S.state === 'train') return 'Accreting mass!';
         if (S.state === 'eat') return 'Fuel accreted!';
@@ -564,7 +564,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (S.form === 'egg') {
             S.age += 8;
-            setBanner('The core twitched — collapse continues…');
+            setBanner('The core twitched - collapse continues…');
             maybeEvolve(S, false);
             scheduleSave();
             return;
@@ -667,7 +667,7 @@ document.addEventListener('DOMContentLoaded', () => {
         state.sleeping = false;
         state.food = [];
         state.poops = [];
-        if (!silent) setBanner('Collapse complete — no recoverable signal');
+        if (!silent) setBanner('Collapse complete - no recoverable signal');
         updateTitle();
         syncActionButtons();
     }

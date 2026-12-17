@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — All-Sky Galactic Map (Mollweide / Aitoff) */
+/* Globular Cluster Lab - All-Sky Galactic Map (Mollweide / Aitoff) */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;
@@ -200,7 +200,7 @@
             $('skySaveBtn').onclick = e => {
                 e.stopPropagation();
                 openExportMenu($('skySaveBtn'), 'skyCanvas', `gc_skymap_${projMode}`, () => drawSky(selection()), () => ({
-                    title: `Milky Way Globular Clusters — All-Sky Galactic Map (${projMode})`,
+                    title: `Milky Way Globular Clusters - All-Sky Galactic Map (${projMode})`,
                     colKey: $('skyColor') ? $('skyColor').value || null : null
                 }));
             };

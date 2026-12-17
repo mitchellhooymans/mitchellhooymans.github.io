@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — 3D Galactocentric Orbits, MW potentials & integrals of motion */
+/* Globular Cluster Lab - 3D Galactocentric Orbits, MW potentials & integrals of motion */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;
@@ -286,7 +286,7 @@
     };
     const POT_KEYS = Object.keys(MW_POTENTIALS);
 
-    // Published Milky Way spiral arm parameters — Reid et al. (2019, ApJ, 885, 131, Table 2)
+    // Published Milky Way spiral arm parameters - Reid et al. (2019, ApJ, 885, 131, Table 2)
     // ln(R / R_kink) = -(beta - beta_kink) * tan(psi); beta = 0° toward Sun (-X), increases clockwise (+Y)
     const REID19_ARMS = [
         { name: '3-kpc',   bKink: 15, rKink: 3.52, psiL: -4.2, psiG: -4.2, w: 0.18, bObs: [15, 18],   bExt: [-155, 195], extPsi: 6.0,  major: false, lblB: 105 },

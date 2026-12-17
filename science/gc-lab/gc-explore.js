@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — Explore scatter view & Cluster Inspector */
+/* Globular Cluster Lab - Explore scatter view & Cluster Inspector */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

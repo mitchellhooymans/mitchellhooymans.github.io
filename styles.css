@@ -588,20 +588,22 @@ p {
     color: #7dd3fc;
 }
 
-/* Category Badge Base Style — crisp inline micro-label (no heavy pills) */
+/* Category Badge Base Style - clean inline italic accent label (no pill box) */
 .category-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.32rem;
-    font-size: 0.76rem;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-style: italic;
     font-weight: 500;
-    letter-spacing: 0.01em;
-    padding: 0.16rem 0.48rem;
-    border-radius: 6px;
-    margin-top: 0.2rem;
-    margin-bottom: 0.65rem;
+    letter-spacing: 0.005em;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    margin: -0.15rem 0 0.7rem;
     width: fit-content;
-    border: 1px solid rgba(148, 163, 184, 0.2);
 }
 
 .category-badge.simulation {
@@ -737,7 +739,7 @@ p {
     }
 }
 
-/* Mobile Menu — floating glass panel aligned with navbar */
+/* Mobile Menu - floating glass panel aligned with navbar */
 .mobile-menu {
     display: none;
     position: fixed;
@@ -2053,6 +2055,7 @@ p {
 
 /* -------------------- Cards -------------------- */
 .card {
+    position: relative;
     background: rgba(9, 13, 24, 0.78);
     border: 1px solid rgba(148, 163, 184, 0.16);
     border-radius: 18px;
@@ -2066,10 +2069,40 @@ p {
     -webkit-backdrop-filter: blur(14px);
 }
 
-.card:hover {
+.card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.85), transparent 72%);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.card:hover,
+.card:focus-within {
     transform: translateY(-4px);
     border-color: rgba(56, 189, 248, 0.38);
     box-shadow: 0 26px 52px -22px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(56, 189, 248, 0.12);
+}
+
+.card:hover::before,
+.card:focus-within::before {
+    opacity: 1;
+}
+
+/* Make single-CTA directory cards fully clickable via stretched link */
+.card:has(> .card-body > a.btn:only-of-type) {
+    cursor: pointer;
+}
+
+.card > .card-body > a.btn:only-of-type::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
 }
 
 .card:hover::after {
@@ -2699,7 +2732,7 @@ p {
     border-radius: var(--radius-lg);
     padding: var(--space-2) var(--space-4);
     text-decoration: none;
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
@@ -2992,7 +3025,7 @@ p {
 .footer {
     background: rgba(2, 6, 23, 0.95);
     border-top: 1px solid rgba(255, 255, 255, 0.05);
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
     padding: var(--space-16) 0 var(--space-8);
 }
 
@@ -3001,7 +3034,7 @@ p {
 }
 
 .footer-links a {
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
 }
 
 .footer-links a:hover {
@@ -3182,7 +3215,7 @@ html::before {
 }
 
 .code-editor-title {
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -3450,7 +3483,7 @@ code {
 .key-point {
     background: linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(30, 41, 59, 0.5) 100%);
     border: 1px solid rgba(56, 189, 248, 0.3);
-    color: var(--color-gray-300);
+    color: var(--color-gray-500);
     border-radius: var(--radius-lg);
     padding: var(--space-6);
     margin-top: var(--space-6);
@@ -3530,12 +3563,12 @@ code {
 
 .page-header p {
     font-size: 1.25rem;
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
 }
 
 .intro-lead {
     font-size: 1.2rem;
-    color: var(--color-gray-300);
+    color: var(--color-gray-500);
     line-height: 1.7;
     margin-bottom: var(--space-10);
     font-weight: 400;
@@ -3615,7 +3648,7 @@ code {
     width: fit-content;
     align-items: center;
     gap: var(--space-2);
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
     text-decoration: none;
     font-size: 0.9rem;
     font-weight: 500;
@@ -4065,7 +4098,7 @@ code {
 
 .post-tag {
     background: rgba(255, 255, 255, 0.05);
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
     padding: var(--space-2) var(--space-4);
     border-radius: var(--radius-full);
     font-size: 0.85rem;
@@ -4098,7 +4131,7 @@ code {
     height: 40px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.05);
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -4154,7 +4187,7 @@ code {
 }
 
 .author-bio-content p {
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
     font-size: 0.95rem;
     margin-bottom: var(--space-3);
 }
@@ -4179,7 +4212,7 @@ code {
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--space-6);
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
     margin-top: var(--space-4);
 }
 
@@ -4551,7 +4584,7 @@ code {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
     flex-shrink: 0;
     transition: all var(--transition-fast);
 }
@@ -4600,7 +4633,7 @@ code {
     padding: 2px 6px;
     margin-right: 4px;
     font-family: var(--font-mono);
-    color: var(--color-gray-400);
+    color: var(--color-gray-500);
     border-bottom: 2px solid rgba(255, 255, 255, 0.05);
 }
 

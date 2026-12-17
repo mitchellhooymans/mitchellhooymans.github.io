@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — Visual Cluster Gallery (indexed local DSS2 + live HiPS2FITS) & Aladin Lite v3 */
+/* Globular Cluster Lab - Visual Cluster Gallery (indexed local DSS2 + live HiPS2FITS) & Aladin Lite v3 */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

@@ -52,26 +52,26 @@
         /* ---- segmented controls ---- */
         .control-cluster { display: flex; align-items: center; gap: 0.65rem; }
         .control-cluster.is-hidden, .kpi-card.is-hidden { display: none; }
-        .control-label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gray-400); white-space: nowrap; }
+        .control-label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gray-500); white-space: nowrap; }
         .group-switch.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: rgba(2, 6, 23, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 999px; }
+            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; }
         .seg .category-btn { border: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none;
-            padding: 0.4rem 0.95rem; font-size: 0.8rem; font-weight: 500; color: var(--color-gray-500); border-radius: 999px; line-height: 1.2; }
+            padding: 0.4rem 0.95rem; font-size: 0.8rem; font-weight: 500; color: var(--color-gray-500); border-radius: 8px; line-height: 1.2; }
         .seg .category-btn:hover { background: rgba(255, 255, 255, 0.07); color: #fff; border: 0; }
         .seg .category-btn.active { background: var(--color-accent); color: #07111f; font-weight: 600; box-shadow: 0 2px 12px rgba(56, 189, 248, 0.35); }
         .seg-lg .category-btn { padding: 0.55rem 1.25rem; font-size: 0.9rem; }
 
         .colour-select { appearance: none; -webkit-appearance: none; cursor: pointer; font: inherit; font-size: 0.82rem; font-weight: 500;
             color: var(--color-white); background: rgba(2, 6, 23, 0.65) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2394a3b8' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 0.9rem center;
-            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px; padding: 0.45rem 2.2rem 0.45rem 1rem; }
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 0.45rem 2.2rem 0.45rem 1rem; }
         .colour-select:hover, .colour-select:focus { outline: none; border-color: var(--color-accent); }
         .colour-select option { background: #0f172a; color: #e2e8f0; }
         .search-wrap { position: relative; display: flex; align-items: center; gap: 0.6rem; }
-        .search-wrap > i { position: absolute; left: 0.8rem; font-size: 0.75rem; color: var(--color-gray-400); pointer-events: none; }
+        .search-wrap > i { position: absolute; left: 0.8rem; font-size: 0.75rem; color: var(--color-gray-500); pointer-events: none; }
         #cluster-search { width: 230px; max-width: 60vw; box-sizing: border-box; background: rgba(2, 6, 23, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px; color: var(--color-white);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: var(--color-white);
             padding: 0.5rem 0.9rem 0.5rem 2.1rem; font-size: 0.82rem; font-family: var(--font-primary); }
-        #cluster-search::placeholder { color: var(--color-gray-400); }
+        #cluster-search::placeholder { color: var(--color-gray-500); }
         #cluster-search:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
         .search-status { font-size: 0.72rem; color: var(--color-gray-500); font-family: var(--font-mono); white-space: nowrap; }
         .search-status:empty { display: none; }
@@ -84,7 +84,7 @@
         /* ---- legend + readout ---- */
         .dash-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.1rem; position: static; max-width: none; pointer-events: none; }
         .legend-item { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: var(--color-gray-500); font-family: var(--font-primary); }
-        .legend-item .n { color: var(--color-gray-400); font-family: var(--font-mono); font-size: 0.72rem; }
+        .legend-item .n { color: var(--color-gray-500); font-family: var(--font-mono); font-size: 0.72rem; }
         .legend-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
         .legend-mark { width: 10px; height: 10px; flex-shrink: 0; }
         .legend-mark-circle { border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 8px var(--color-accent); }
@@ -92,7 +92,7 @@
         .legend-mark-star { width: auto; height: auto; color: #c99a1e; font-size: 0.85rem; line-height: 1; }
         .readout { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; }
         .ro { display: inline-flex; align-items: baseline; gap: 0.45rem; font-size: 0.8rem; }
-        .ro-k { font-size: 0.64rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gray-400); }
+        .ro-k { font-size: 0.64rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gray-500); }
         .ro-v { color: var(--color-white); font-weight: 500; }
         .ro-v.accent { color: var(--color-accent); font-family: var(--font-mono); }
 
@@ -132,15 +132,15 @@
         .hist-glossary dd { display: block; margin: 0; }
 
         /* ---- inspector ---- */
-        .inspector-empty { color: var(--color-gray-400); font-size: 0.88rem; line-height: 1.6; }
+        .inspector-empty { color: var(--color-gray-500); font-size: 0.88rem; line-height: 1.6; }
         .insp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 0.9rem; }
         .insp-name { font-family: var(--font-heading); font-size: 1.6rem; line-height: 1.1; color: var(--color-white); }
-        .insp-badge { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; padding: 0.22rem 0.65rem; border-radius: 999px;
+        .insp-badge { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; padding: 0.22rem 0.65rem; border-radius: 8px;
             background: rgba(56, 189, 248, 0.14); color: var(--color-accent); border: 1px solid rgba(56, 189, 248, 0.3); }
         .insp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-bottom: 1.1rem; }
         .insp-tile { background: rgba(2, 6, 23, 0.45); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 0.6rem 0.8rem; }
         .insp-tile.wide { grid-column: 1 / -1; }
-        .insp-k { display: block; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gray-400); margin-bottom: 0.15rem; }
+        .insp-k { display: block; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gray-500); margin-bottom: 0.15rem; }
         .insp-v { display: block; font-family: var(--font-mono); font-size: 0.92rem; color: var(--color-white); }
         .baumgardt-link { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; }
     </style>
@@ -226,10 +226,10 @@
                 <div class="shell-meta">
                     <div class="dash-legend" id="dash-legend"></div>
                     <div class="readout">
-                        <span class="ro"><span class="ro-k">Clusters</span><span class="ro-v" id="kpi-n">—</span></span>
+                        <span class="ro"><span class="ro-k">Clusters</span><span class="ro-v" id="kpi-n">–</span></span>
                         <span class="ro"><span class="ro-k" id="kpi-group-label">Grouping</span><span class="ro-v" id="kpi-group">K-Means</span></span>
                         <span class="ro"><span class="ro-k">Target</span><span class="ro-v" id="kpi-cluster">Hover a cluster</span></span>
-                        <span class="ro"><span class="ro-k">Mass</span><span class="ro-v accent" id="kpi-mass">—</span></span>
+                        <span class="ro"><span class="ro-k">Mass</span><span class="ro-v accent" id="kpi-mass">–</span></span>
                     </div>
                 </div>
 
@@ -585,7 +585,7 @@
                                 '<div class="axis-pair">' +
                                 '<div class="axis-card"><div class="axis-kicker">X axis</div>' +
                                 '<h3>Concentration, c</h3>' +
-                                '<p>King concentration, c ≈ log(r<sub>t</sub> / r<sub>c</sub>). Larger c means the tidal radius is much larger than the core — a more centrally concentrated cluster. The dashed line at <strong>c = 2.5</strong> is the conventional core-collapse threshold: points to the right are in the collapsed regime.</p></div>' +
+                                '<p>King concentration, c ≈ log(r<sub>t</sub> / r<sub>c</sub>). Larger c means the tidal radius is much larger than the core - a more centrally concentrated cluster. The dashed line at <strong>c = 2.5</strong> is the conventional core-collapse threshold: points to the right are in the collapsed regime.</p></div>' +
                                 '<div class="axis-card"><div class="axis-kicker">Y axis · log</div>' +
                                 '<h3>Puffiness, r<sub>c</sub> / r<sub>h,m</sub></h3>' +
                                 '<p>Core radius over half-mass radius. High: extended core. Low: compact core. Core-collapsed clusters therefore sit toward the <em>lower right</em> (high c, small puffiness). Logarithmic, so vertical distance is a factor in core size, not a linear gap.</p></div>' +
@@ -1359,7 +1359,7 @@
                 if (!searchStatus) return;
                 searchStatus.classList.toggle('is-empty', !!(q && n === 0));
                 if (!q) searchStatus.textContent = '';
-                else if (n === 0) searchStatus.textContent = 'No match — clear to restore';
+                else if (n === 0) searchStatus.textContent = 'No match - clear to restore';
                 else if (n === 1 && isolatedCluster) searchStatus.textContent = 'Showing ' + isolatedCluster.name + ' only';
                 else searchStatus.textContent = 'Showing ' + n + ' matches';
             }
@@ -1585,7 +1585,7 @@
                 const def = currentFigure();
                 document.getElementById('kpi-group').textContent = def.hasGrouping
                     ? groupings[activeIndex].label
-                    : (def.kpiValueFn ? def.kpiValueFn() : (def.kpiValue || '—'));
+                    : (def.kpiValueFn ? def.kpiValueFn() : (def.kpiValue || '–'));
                 document.getElementById('kpi-n').textContent = String(uniqueClusterCount());
                 updateKpis(lastCluster);
 
@@ -1627,19 +1627,19 @@
                     name: cd[0],
                     mass: cd[1],
                     color: cd[2],
-                    group: seriesName || '—',
+                    group: seriesName || '–',
                     url: cd[cd.length - 1]
                 };
             }
 
             function formatMass(mass) {
-                if (mass == null || isNaN(mass)) return '—';
+                if (mass == null || isNaN(mass)) return '–';
                 return Number(mass).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' M☉';
             }
 
             function updateKpis(cluster) {
                 document.getElementById('kpi-cluster').textContent = cluster ? cluster.name : 'Hover a cluster';
-                document.getElementById('kpi-mass').textContent = cluster ? formatMass(cluster.mass) : '—';
+                document.getElementById('kpi-mass').textContent = cluster ? formatMass(cluster.mass) : '–';
             }
 
             function renderInspector(cluster) {
@@ -1660,12 +1660,12 @@
                     tile('Mass', escapeHtml(formatMass(cluster.mass)), !d) +
                     (d ? tile('r<sub>c</sub> / r<sub>h,m</sub>', (d.rc / d.rh).toPrecision(3)) : '') +
                     (d ? tile('t<sub>rh</sub>', d.trh.toPrecision(3) + ' Gyr') : '') +
-                    (d ? tile('t / t<sub>rh</sub>', (ageGyr / d.trh).toPrecision(3) + ' <span style="color:var(--color-gray-400)">@ ' + ageGyr + ' Gyr</span>') : '') +
+                    (d ? tile('t / t<sub>rh</sub>', (ageGyr / d.trh).toPrecision(3) + ' <span style="color:var(--color-gray-500)">@ ' + ageGyr + ' Gyr</span>') : '') +
                     (d && VALUES[cluster.name] ? tile('Concentration c', VALUES[cluster.name].conc.toPrecision(3)) : '') +
                     (d && VALUES[cluster.name] ? tile('v<sub>esc</sub>', VALUES[cluster.name].vesc.toPrecision(3) + ' km s<sup>\u22121</sup>') : '') +
                     (d && VALUES[cluster.name] ? tile('BH likelihood', VALUES[cluster.name].bhl == null ? 'n/a' : VALUES[cluster.name].bhl.toFixed(2)) : '') +
-                    (d && VALUES[cluster.name] ? tile('BH candidate', VALUES[cluster.name].bhc == null ? 'n/a' : VALUES[cluster.name].bhc.toFixed(2) + ' <span style="color:var(--color-gray-400)">binned</span>') : '') +
-                    (d && VALUES[cluster.name] ? tile('[Fe/H]', VALUES[cluster.name].feh == null ? 'n/a' : VALUES[cluster.name].feh.toFixed(2) + ' <span style="color:var(--color-gray-400)">binned</span>', true) : '') +
+                    (d && VALUES[cluster.name] ? tile('BH candidate', VALUES[cluster.name].bhc == null ? 'n/a' : VALUES[cluster.name].bhc.toFixed(2) + ' <span style="color:var(--color-gray-500)">binned</span>') : '') +
+                    (d && VALUES[cluster.name] ? tile('[Fe/H]', VALUES[cluster.name].feh == null ? 'n/a' : VALUES[cluster.name].feh.toFixed(2) + ' <span style="color:var(--color-gray-500)">binned</span>', true) : '') +
                     '</div>' +
                     (url
                         ? '<a class="btn btn-primary baumgardt-link" href="' + escapeAttr(url) + '" target="_blank" rel="noopener noreferrer">' +

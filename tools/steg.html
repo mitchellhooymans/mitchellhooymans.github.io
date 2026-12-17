@@ -91,7 +91,7 @@
       padding: var(--space-3);
       border-radius: var(--radius-md);
       background: transparent;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       font-weight: 600;
       cursor: pointer;
       border: none;
@@ -153,7 +153,7 @@
     }
     
     .dropzone-text {
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       font-weight: 500;
       margin-bottom: var(--space-2);
     }
@@ -229,7 +229,7 @@
       padding: var(--space-2) 0;
       border: none;
       background: transparent;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
       font-size: 0.85rem;
       font-weight: 500;
       cursor: pointer;
@@ -275,7 +275,7 @@
     .settings-label {
       display: flex;
       justify-content: space-between;
-      color: var(--color-gray-300);
+      color: var(--color-gray-500);
       font-size: 0.9rem;
       margin-bottom: var(--space-2);
       font-weight: 500;
@@ -352,7 +352,7 @@
       display: flex;
       justify-content: space-between;
       font-size: 0.8rem;
-      color: var(--color-gray-400);
+      color: var(--color-gray-500);
     }
 
     .action-btn {
@@ -511,7 +511,7 @@
           
           <!-- Card 1: Cover Image -->
           <div class="steg-card">
-            <div class="steg-card-label">01 — Cover Image</div>
+            <div class="steg-card-label">01 - Cover Image</div>
             <div class="dropzone" id="cover-dropzone">
               <input type="file" id="cover-input" class="hidden-input" accept="image/png, image/jpeg, image/webp">
               <div class="dropzone-content" id="cover-dropzone-content">
@@ -543,7 +543,7 @@
 
           <!-- Card 2: Payload -->
           <div class="steg-card" id="payload-card" style="opacity: 0.5; pointer-events: none;">
-            <div class="steg-card-label">02 — Hidden Payload</div>
+            <div class="steg-card-label">02 - Hidden Payload</div>
             
             <div class="segmented-control">
               <button class="segment-btn active" onclick="setPayloadType('text')">Text</button>
@@ -575,7 +575,7 @@
 
           <!-- Card 3: Settings -->
           <div class="steg-card" id="settings-card" style="opacity: 0.5; pointer-events: none;">
-            <div class="steg-card-label">03 — Settings & Security</div>
+            <div class="steg-card-label">03 - Settings & Security</div>
             
             <div class="settings-row">
               <div class="settings-label">
@@ -605,7 +605,7 @@
 
           <!-- Card 4: Action & Result -->
           <div class="steg-card" id="action-card" style="opacity: 0.5; pointer-events: none;">
-            <div class="steg-card-label">04 — Generate</div>
+            <div class="steg-card-label">04 - Generate</div>
             
             <button id="btn-encode" class="action-btn">
               <i class="fas fa-lock"></i> Generate Encoded Image
@@ -616,7 +616,7 @@
               <hr style="border: 0; border-top: 1px dashed rgba(255, 255, 255, 0.2); margin-top: 0;">
               <h3 style="color: #34d399; font-size: 1.1rem; margin-bottom: 8px;"><i class="fas fa-check-circle"></i> Successfully Encoded!</h3>
               <img id="encode-result-img" class="result-image" alt="Encoded Result">
-              <p style="font-size: 0.85rem; color: var(--color-gray-300); text-align: center; margin-bottom: var(--space-3);">
+              <p style="font-size: 0.85rem; color: var(--color-gray-500); text-align: center; margin-bottom: var(--space-3);">
                 Your payload is securely embedded. Download the PNG below to retain data losslessly.
               </p>
               <a id="download-encoded" class="btn-download" style="margin-top: auto;" download="stego_encoded.png">
@@ -635,7 +635,7 @@
           
           <!-- Card 1: Encoded Image -->
           <div class="steg-card">
-            <div class="steg-card-label">01 — Encoded Image</div>
+            <div class="steg-card-label">01 - Encoded Image</div>
             <div class="dropzone" id="dec-dropzone">
               <input type="file" id="dec-input" class="hidden-input" accept="image/png, image/bmp">
               <div class="dropzone-content" id="dec-dropzone-content">
@@ -655,7 +655,7 @@
 
           <!-- Card 2: Decryption -->
           <div class="steg-card" id="dec-action-card" style="opacity: 0.5; pointer-events: none;">
-            <div class="steg-card-label">02 — Decryption & Extraction</div>
+            <div class="steg-card-label">02 - Decryption & Extraction</div>
             
             <div class="settings-row">
               <div class="settings-label">
@@ -674,7 +674,7 @@
 
           <!-- Card 3: Result -->
           <div class="steg-card card-full" id="decode-result-container" style="display: none;">
-            <div class="steg-card-label">03 — Extracted Data</div>
+            <div class="steg-card-label">03 - Extracted Data</div>
             
             <div class="result-panel" id="decode-result-panel" style="display: flex;">
               <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: var(--space-3); margin-bottom: var(--space-3);">
@@ -688,7 +688,7 @@
               </div>
 
               <div id="dec-download-area" style="display: none; align-items: center; justify-content: center; flex-direction: column; margin-top: var(--space-4);">
-                <p id="dec-filename" style="color: var(--color-gray-400); font-size: 0.85rem; margin-bottom: var(--space-3);"></p>
+                <p id="dec-filename" style="color: var(--color-gray-500); font-size: 0.85rem; margin-bottom: var(--space-3);"></p>
                 <a id="download-extracted" class="btn-download">
                   <i class="fas fa-download"></i> Download Extracted File
                 </a>
@@ -1291,7 +1291,7 @@
               aud.style.width = '100%';
               renderArea.appendChild(aud);
             } else {
-              renderArea.innerHTML = '<i class="fas fa-file-archive" style="font-size: 3rem; margin-bottom: 16px; color: var(--color-gray-400);"></i><p style="color: var(--color-gray-300);">Binary file extracted.</p>';
+              renderArea.innerHTML = '<i class="fas fa-file-archive" style="font-size: 3rem; margin-bottom: 16px; color: var(--color-gray-500);"></i><p style="color: var(--color-gray-500);">Binary file extracted.</p>';
             }
 
             // Setup download

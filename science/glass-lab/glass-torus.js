@@ -1,4 +1,4 @@
-/* GLASS Lab — View 2: SKIRTOR Torus Explorer (3D cutaway + SED + 9.7 um silicate zoom) */
+/* GLASS Lab - View 2: SKIRTOR Torus Explorer (3D cutaway + SED + 9.7 um silicate zoom) */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — Fast 60 FPS Interactive 3D Milky Way Viewer (Canvas2D perspective) */
+/* Globular Cluster Lab - Fast 60 FPS Interactive 3D Milky Way Viewer (Canvas2D perspective) */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;

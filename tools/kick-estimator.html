@@ -108,7 +108,7 @@
             font-size: 0.8rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            color: var(--color-gray-400);
+            color: var(--color-gray-500);
             margin-bottom: var(--space-3);
         }
 
@@ -227,7 +227,7 @@
 
         .helper-text {
             font-size: 0.75rem;
-            color: var(--color-gray-400);
+            color: var(--color-gray-500);
             margin-top: var(--space-1);
         }
     </style>
@@ -554,7 +554,7 @@
                 }
             }];
 
-            // Fixed axes — shapes update only
+            // Fixed axes - shapes update only
             const updatedLayout = { ...layout, shapes: shapes };
 
             Plotly.react('plot', [traceNS, traceRetention, traceBH], updatedLayout, config);

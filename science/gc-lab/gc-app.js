@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — Router, Landing Hub, Shareable Snapshots, CSV Overlay, Notes & Lazy Loaders */
+/* Globular Cluster Lab - Router, Landing Hub, Shareable Snapshots, CSV Overlay, Notes & Lazy Loaders */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;
@@ -14,18 +14,18 @@
     const VALID_TABS = new Set(['home', ...TAB_ORDER]);
     const TAB_TITLES = {
         home: 'Globular Cluster Lab | Science Lab',
-        explore: 'Explore — Globular Cluster Lab',
-        orbits: 'Orbits — Globular Cluster Lab',
-        dist: 'Distributions — Globular Cluster Lab',
-        corr: 'Correlations — Globular Cluster Lab',
-        bh: 'BH Diagnostics — Globular Cluster Lab',
-        gallery: 'Cluster Gallery & Dossier — Globular Cluster Lab',
-        progenitors: 'Age–Metallicity & Progenitors — Globular Cluster Lab',
-        tidal: 'Tidal & Dissolution Lab — Globular Cluster Lab',
-        compare: 'Comparison Studio — Globular Cluster Lab',
-        sky: 'All-Sky Galactic Map — Globular Cluster Lab',
-        mw3d: '3D Milky Way Viewer — Globular Cluster Lab',
-        pca: 'PCA & Clustering Sandbox — Globular Cluster Lab'
+        explore: 'Explore - Globular Cluster Lab',
+        orbits: 'Orbits - Globular Cluster Lab',
+        dist: 'Distributions - Globular Cluster Lab',
+        corr: 'Correlations - Globular Cluster Lab',
+        bh: 'BH Diagnostics - Globular Cluster Lab',
+        gallery: 'Cluster Gallery & Dossier - Globular Cluster Lab',
+        progenitors: 'Age–Metallicity & Progenitors - Globular Cluster Lab',
+        tidal: 'Tidal & Dissolution Lab - Globular Cluster Lab',
+        compare: 'Comparison Studio - Globular Cluster Lab',
+        sky: 'All-Sky Galactic Map - Globular Cluster Lab',
+        mw3d: '3D Milky Way Viewer - Globular Cluster Lab',
+        pca: 'PCA & Clustering Sandbox - Globular Cluster Lab'
     };
 
     const heroEl = document.querySelector('.dash-hero');

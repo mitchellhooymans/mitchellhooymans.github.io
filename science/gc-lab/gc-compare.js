@@ -1,4 +1,4 @@
-/* Globular Cluster Lab — Cluster Comparison Studio (up to 7 clusters) */
+/* Globular Cluster Lab - Cluster Comparison Studio (up to 7 clusters) */
 (function (G) {
     'use strict';
     if (!G || !G.ready) return;
