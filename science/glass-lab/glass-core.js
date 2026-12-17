@@ -156,7 +156,7 @@
     // Exact GLASS composite synthesis: S = int(F_gal dλ) / int(F_agn dλ), F_comp = F_gal + alpha * S * F_agn
     function createComposite(galF, agnF, alpha, normKey = 'full') {
         const win = NORM_WINDOWS[normKey] || null;
-        let iGal = 0, iAgn = 0;
+        let iGal = 0, iAgn = 0, lamLo = Infinity, lamHi = -Infinity;
         for (let i = 0; i < NWL - 1; i++) {
             const l0 = WL[i], l1 = WL[i + 1];
             const g0 = galF[i], g1 = galF[i + 1];
@@ -170,6 +170,8 @@
             }
             const dl = hi - lo;
             if (dl <= 0) continue;
+            if (lo < lamLo) lamLo = lo;
+            if (hi > lamHi) lamHi = hi;
             const t0 = (lo - l0) / (l1 - l0), t1 = (hi - l0) / (l1 - l0);
             const gv0 = g0 + t0 * (g1 - g0), gv1 = g0 + t1 * (g1 - g0);
             const av0 = a0 + t0 * (a1 - a0), av1 = a0 + t1 * (a1 - a0);
@@ -190,7 +192,7 @@
             comp[i] = c;
             frac[i] = c > 0 ? as / c : 0;
         }
-        return { comp, agnScaled, frac, S };
+        return { comp, agnScaled, frac, S, lamLo, lamHi };
     }
 
     // Photon-counting f_nu integral matching specphot.SED.calc_flux_nu
@@ -299,8 +301,27 @@
 
     // ---- Canvas2D & UI helpers ----
     let exportDpr = 0;
+    const SUP_MAP = { '-': '−', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+    const toSup = s => String(s).replace(/[-0-9]/g, c => SUP_MAP[c] || c);
+    const fmtPow10 = n => n === 0 ? '1' : `10${toSup(n)}`;
+    const fmtUm = um => {
+        if (um >= 10) return String(Math.round(um));
+        if (um >= 1) return um.toFixed(1).replace(/\.0$/, '');
+        return um.toFixed(2).replace(/0$/, '');
+    };
     const isDark = () => shell.getAttribute('data-plot-theme') !== 'light';
     const cssVar = name => getComputedStyle(shell).getPropertyValue(name).trim();
+
+    function haloText(g, txt, x, y, fill, strokeW = 3.2) {
+        g.save();
+        g.lineJoin = 'round';
+        g.lineWidth = strokeW;
+        g.strokeStyle = isDark() ? 'rgba(4, 7, 16, 0.9)' : 'rgba(255, 255, 255, 0.94)';
+        g.strokeText(txt, x, y);
+        g.fillStyle = fill;
+        g.fillText(txt, x, y);
+        g.restore();
+    }
 
     function setup(cv) {
         const d = exportDpr || window.devicePixelRatio || 1;
@@ -474,7 +495,7 @@
         createComposite, calcFluxNu, calcColours,
         classifyUVJ, inLacy, inDonley, silicateStrength, convertUnit,
         buildPythonSnippet,
-        isDark, cssVar, setup, scaler, linTicks, atCanvas,
+        isDark, cssVar, toSup, fmtPow10, fmtUm, haloText, setup, scaler, linTicks, atCanvas,
         showTip, hideTip, attachWheelZoom, openExportMenu, parseCsvOverlay,
         drawAll() {}, switchTab() {}, syncControls() {},
     };

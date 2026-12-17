@@ -80,6 +80,7 @@
         state.norm = 'full';
         state.unit = 'lfl';
         state.frame = 'rest';
+        if (G.clearMixerZoom) G.clearMixerZoom();
         drawAll();
     };
 
@@ -92,7 +93,7 @@
         parseCsvOverlay(f, ov => {
             state.overlay = ov;
             if ($('mixCsvClear')) $('mixCsvClear').style.display = 'inline-flex';
-            if ($('mixCsvLegend')) $('mixCsvLegend').style.display = 'inline';
+            if ($('mixCsvLegend')) $('mixCsvLegend').style.display = 'inline-flex';
             if ($('mixCsvName')) $('mixCsvName').textContent = ov.name;
             switchTab('mixer');
         });
@@ -102,6 +103,7 @@
     document.addEventListener('keydown', e => {
         const tag = (e.target?.tagName || '').toUpperCase();
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+        if (e.key === 'Escape' && state.activeTab === 'mixer' && G.clearMixerZoom) { G.clearMixerZoom(); drawAll(); }
         if (e.key >= '1' && e.key <= '4') switchTab(TABS[+e.key - 1]);
     });
 

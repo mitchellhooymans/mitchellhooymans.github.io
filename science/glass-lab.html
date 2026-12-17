@@ -67,7 +67,7 @@
                         <span class="gl-ctx-item"><em>z</em><b id="ctxZ">0.00</b></span>
                         <span class="gl-ctx-item"><em>UVJ</em><b id="ctxUvj">–</b></span>
                     </div>
-                    <span class="gl-muted">Shared live state across all 4 apps · drag &amp; drop a 2-col CSV SED to overlay</span>
+                    <span class="gl-muted">Shared live state across all 4 apps · keys 1–4 switch views · drop any 2-col CSV SED to overlay</span>
                 </div>
 
                 <!-- ==================== VIEW 0: HUB ==================== -->
@@ -75,7 +75,12 @@
                     <div class="gl-hub-head">
                         <a href="index.html" class="gl-muted" style="text-decoration:none;display:inline-flex;align-items:center;gap:0.35rem"><i class="fas fa-arrow-left" aria-hidden="true"></i> Science Lab</a>
                         <h1>GLASS SED Lab</h1>
-                        <p>Interactive browser workbench for <strong>Galaxy Light &amp; AGN Spectral Synthesis</strong>. Mix real Brown et al. (2014) host galaxies with SKIRTOR clumpy-torus AGN models, tilt from Type 1 to Type 2, and track synthetic UVJ, IRAC Lacy/Donley, and <em>ugr</em> selection across redshift.</p>
+                        <p>Interactive browser workbench for <strong>Galaxy Light &amp; AGN Spectral Synthesis</strong>. Mix empirical Brown et al. (2014) host galaxies with radiative-transfer SKIRTOR torus models, tilt from Type 1 to Type 2, and measure how AGN light shifts synthetic UVJ, IRAC Lacy/Donley, and <em>ugr</em> colours across redshift.</p>
+                        <div class="gl-eq-bar">
+                            <span>Synthesis model</span>
+                            F<sub>comp</sub>(λ) = F<sub>gal</sub>(λ) + α · S · F<sub>AGN</sub>(λ)
+                            <span>where S = ∫<sub>Λ</sub> F<sub>gal</sub> dλ / ∫<sub>Λ</sub> F<sub>AGN</sub> dλ</span>
+                        </div>
                         <div class="gl-hub-meta">
                             <span><b>129</b> GALSEDATLAS hosts</span>
                             <span>·</span>
@@ -174,7 +179,7 @@
                             <div class="gl-card-head">
                                 <div>
                                     <h2 class="gl-card-title">Composite SED Synthesis</h2>
-                                    <span class="gl-card-sub">F<sub>comp</sub>(λ) = F<sub>gal</sub>(λ) + α · S · F<sub>AGN</sub>(λ) · click plot or Ctrl+scroll to zoom · double-click to reset</span>
+                                    <span class="gl-card-sub">Drag box to zoom · click or Ctrl + scroll to zoom wavelength · double-click to reset · hover for readout</span>
                                 </div>
                                 <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap">
                                     <div class="gl-seg" id="mixUnitSeg">
@@ -195,7 +200,7 @@
                                 <span class="gl-ctrl"><label><input type="checkbox" id="mixShowUGR"> ugr</label></span>
                                 <span class="gl-ctrl"><label><input type="checkbox" id="mixShowIRAC" checked> IRAC 3.6–8.0 μm</label></span>
                                 <span class="gl-ctrl"><label><input type="checkbox" id="mixShowLines" checked> Spectral features</label></span>
-                                <span class="gl-ctrl">Norm Λ
+                                <span class="gl-ctrl">Norm. window Λ
                                     <select id="mixNorm">
                                         <option value="full" selected>Full overlap (default)</option>
                                         <option value="cigale">0.2–160 μm (CIGALE)</option>
@@ -209,14 +214,15 @@
                                 </label>
                                 <button type="button" class="gl-btn gl-btn-sm" id="mixCsvClear" style="display:none">× Clear CSV</button>
                             </div>
-                            <canvas id="mixSedCanvas" height="410"></canvas>
-                            <canvas id="mixFracCanvas" height="125" style="margin-top:0.5rem"></canvas>
-                            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.5rem;font-size:0.75rem;color:var(--text-muted)">
-                                <span><span style="color:#38bdf8">━━</span> Composite</span>
-                                <span><span style="color:#34d399">━━</span> Host galaxy (F<sub>gal</sub>)</span>
-                                <span><span style="color:#f59e0b">╌╌</span> Scaled AGN (α·S·F<sub>AGN</sub>)</span>
-                                <span id="mixCsvLegend" style="display:none"><span style="color:#fb7185">•••</span> <span id="mixCsvName">Overlay</span></span>
+                            <div class="gl-legend-row">
+                                <span class="gl-leg-item"><span class="gl-leg-swatch" style="background:#38bdf8"></span> Composite (F<sub>comp</sub>)</span>
+                                <span class="gl-leg-item"><span class="gl-leg-swatch" style="background:#34d399"></span> Host galaxy (F<sub>gal</sub>)</span>
+                                <span class="gl-leg-item"><span class="gl-leg-swatch dash" style="border-color:#f59e0b"></span> Scaled AGN (α·S·F<sub>AGN</sub>)</span>
+                                <span class="gl-leg-item" id="mixNormLeg" style="display:none"><span class="gl-leg-dot" style="background:rgba(56,189,248,0.35);border-radius:2px"></span> Normalisation window Λ</span>
+                                <span class="gl-leg-item" id="mixCsvLegend" style="display:none"><span class="gl-leg-dot" style="background:#fb7185"></span> <span id="mixCsvName">Overlay</span></span>
                             </div>
+                            <canvas id="mixSedCanvas" height="415"></canvas>
+                            <canvas id="mixFracCanvas" height="128" style="margin-top:0.5rem"></canvas>
                         </div>
 
                         <aside style="display:flex;flex-direction:column;gap:0.9rem">
@@ -257,7 +263,8 @@
                             </div>
 
                             <div class="gl-card">
-                                <h3 class="gl-card-title" style="margin-bottom:0.6rem">Synthetic Photometry</h3>
+                                <h3 class="gl-card-title">Synthetic Photometry</h3>
+                                <span class="gl-card-sub" style="margin-bottom:0.6rem">Photon-counting f<sub>ν</sub> integrals matching <code>specphot</code></span>
                                 <dl class="gl-stats-grid" id="mixPhotStats"></dl>
                             </div>
 
@@ -270,6 +277,27 @@
                             </div>
                         </aside>
                     </div>
+                    <details class="gl-guide">
+                        <summary>How to read this &amp; GLASS mixing equations</summary>
+                        <div class="gl-guide-body">
+                            <div>
+                                <h4>Normalisation &amp; weight α</h4>
+                                <p>Before mixing, GLASS computes <code>S = ∫ F_gal dλ / ∫ F_AGN dλ</code> over the shared window Λ so both templates have equal integrated flux. At <code>α = 0</code> the composite is a pure host galaxy; at <code>α = 1</code> the AGN contributes as much integrated flux as the host, so the AGN share of total light is <code>f_AGN = α / (1 + α) = 50%</code>.</p>
+                            </div>
+                            <div>
+                                <h4>Normalisation window Λ</h4>
+                                <p>Restricting Λ changes how α is anchored. Choose <code>0.2–160 μm</code> to mirror CIGALE's <code>fracAGN</code> definition, <code>0.1–1.0 μm</code> for UV–optical weighting, or <code>3–30 μm</code> for mid-IR weighting. A shaded vertical band marks Λ whenever it is narrower than full overlap.</p>
+                            </div>
+                            <div>
+                                <h4>Flux units &amp; frame</h4>
+                                <p><code>λFλ</code> highlights where bolometric energy peaks per decade of wavelength (best for seeing the UV bump, 1.6 μm stellar peak, and dust torus together). <code>Fλ</code> and <code>Fν</code> show flux density per unit wavelength/frequency. Curves are displayed normalised to the composite peak.</p>
+                            </div>
+                            <div>
+                                <h4>Redshift &amp; overlays</h4>
+                                <p>In <strong>Observed</strong> frame, wavelengths stretch by <code>(1 + z)</code> and flux densities dim by <code>(1 + z)</code> while passbands stay fixed at observed wavelengths. Drop any 2-column CSV/TXT/DAT file (Å or μm; flux in F<sub>λ</sub>) — it is automatically scaled to match the composite in the overlap region.</p>
+                            </div>
+                        </div>
+                    </details>
                 </div>
 
                 <!-- ==================== VIEW 2: SKIRTOR TORUS ==================== -->
@@ -280,7 +308,7 @@
                                 <div class="gl-card-head">
                                     <div>
                                         <h2 class="gl-card-title">3D Clumpy Torus Cutaway</h2>
-                                        <span class="gl-card-sub" id="torTypeLabel">i = 0° · Type 1 (unobscured)</span>
+                                        <span class="gl-card-sub" id="torTypeLabel">i = 0° · Type 1 (unobscured) · drag to rotate</span>
                                     </div>
                                 </div>
                                 <canvas id="torus3dCanvas" height="290"></canvas>
@@ -300,10 +328,10 @@
                                     <input type="range" id="torOa" min="20" max="60" step="10" value="40">
                                 </div>
                                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:0.65rem">
-                                    <label class="gl-ctrl" style="flex-direction:column;align-items:stretch">Radial p
+                                    <label class="gl-ctrl" style="flex-direction:column;align-items:stretch" title="Radial dust-density power-law exponent ρ ∝ r^(-p)">Radial gradient p
                                         <select id="torP"><option value="0">0</option><option value="0.5" selected>0.5</option><option value="1">1</option><option value="1.5">1.5</option></select>
                                     </label>
-                                    <label class="gl-ctrl" style="flex-direction:column;align-items:stretch">Angular q
+                                    <label class="gl-ctrl" style="flex-direction:column;align-items:stretch" title="Polar dust-density gradient exponent ρ ∝ e^(-q|cos θ|)">Angular gradient q
                                         <select id="torQ"><option value="0" selected>0</option><option value="0.5">0.5</option><option value="1">1</option><option value="1.5">1.5</option></select>
                                     </label>
                                 </div>
@@ -333,30 +361,62 @@
                                         <span class="gl-card-sub" id="torSilLabel">S<sub>9.7</sub> = ln(F<sub>9.7</sub> / F<sub>cont</sub>)</span>
                                     </div>
                                 </div>
-                                <canvas id="torSilCanvas" height="200"></canvas>
+                                <canvas id="torSilCanvas" height="215"></canvas>
                             </div>
                         </div>
                     </div>
+                    <details class="gl-guide">
+                        <summary>Understanding SKIRTOR parameters &amp; the 9.7 μm silicate feature</summary>
+                        <div class="gl-guide-body">
+                            <div>
+                                <h4>Unified AGN model &amp; inclination i</h4>
+                                <p>SKIRTOR (Stalevski et al. 2012, 2016) models the dusty torus as a two-phase clumpy medium around a central accretion disk (fixed outer-to-inner radius ratio <code>R = 20</code> and clump mass fraction <code>M_cl = 0.97</code>). Viewing down the polar funnel (<code>i &lt; 90° − oa</code>) yields an unobscured <strong>Type 1</strong> spectrum; viewing through the torus (<code>i &gt; 90° − oa</code>) yields an obscured <strong>Type 2</strong> spectrum.</p>
+                            </div>
+                            <div>
+                                <h4>Optical depth τ<sub>9.7</sub> &amp; opening angle oa</h4>
+                                <p><code>τ_9.7</code> sets the average edge-on optical depth at 9.7 μm (higher values extinguish more UV/optical light and deepen mid-IR absorption). <code>oa</code> is the half-opening angle of the dusty torus measured from the equatorial plane — larger <code>oa</code> means a geometrically thicker torus and a narrower polar funnel.</p>
+                            </div>
+                            <div>
+                                <h4>9.7 μm silicate strength S<sub>9.7</sub></h4>
+                                <p>Defined as <code>S_9.7 = ln(F_9.7 / F_cont)</code>, where the dashed continuum <code>F_cont</code> interpolates in log–log space between 7.0 and 14.0 μm. Face-on views see hot illuminated silicate grains in <strong>emission</strong> (<code>S_9.7 &gt; 0</code>, blue shading); edge-on views see cold foreground dust in <strong>absorption</strong> (<code>S_9.7 &lt; 0</code>, coral shading).</p>
+                            </div>
+                            <div>
+                                <h4>Density gradients p &amp; q</h4>
+                                <p><code>p</code> controls how steeply dust density falls off with radius (<code>r<sup>−p</sup></code>), while <code>q</code> concentrates dust toward the equatorial plane (<code>e<sup>−q|cos θ|</sup></code>). To keep the browser bundle lightweight, <code>p</code> and <code>q</code> variations are bundled at the canonical <code>τ = 7, oa = 40°</code>.</p>
+                            </div>
+                        </div>
+                    </details>
                 </div>
 
                 <!-- ==================== VIEW 3: COLOUR WEDGES ==================== -->
                 <div class="gl-view" id="view-colors">
                     <div class="gl-card" style="margin-bottom:0.9rem">
                         <div class="gl-toolbar" style="border:0;padding:0;margin:0">
-                            <div class="gl-ctrl"><span>α</span><input type="range" id="colAlpha" min="0" max="1" step="0.02" value="0.30" style="width:110px"><b class="gl-mono" id="colAlphaVal">0.30</b></div>
-                            <div class="gl-ctrl"><span>z</span><input type="range" id="colZ" min="0" max="4" step="0.05" value="0.00" style="width:110px"><b class="gl-mono" id="colZVal">0.00</b></div>
+                            <span class="gl-ctrl">Host <select id="colGalSel" style="max-width:155px"></select></span>
+                            <div class="gl-ctrl"><span>α</span><input type="range" id="colAlpha" min="0" max="1" step="0.02" value="0.30" style="width:98px"><b class="gl-mono" id="colAlphaVal">0.30</b></div>
+                            <div class="gl-ctrl"><span>z</span><input type="range" id="colZ" min="0" max="4" step="0.05" value="0.00" style="width:98px"><b class="gl-mono" id="colZVal">0.00</b></div>
+                            <div class="gl-ctrl" id="colIncWrap"><span>i</span><input type="range" id="colInc" min="0" max="90" step="10" value="0" style="width:82px"><b class="gl-mono" id="colIncVal">0°</b></div>
                             <span class="gl-ctrl"><label><input type="checkbox" id="colShowEns" checked> 129-galaxy ensemble</label></span>
-                            <span class="gl-ctrl"><label><input type="checkbox" id="colShowVec"> Shift vectors (α=0→α)</label></span>
-                            <span class="gl-ctrl"><label><input type="checkbox" id="colShowAlphaTrack" checked> α = 0→1 track</label></span>
-                            <span class="gl-ctrl"><label><input type="checkbox" id="colShowZTrack"> z = 0→4 track</label></span>
+                            <span class="gl-ctrl"><label><input type="checkbox" id="colShowVec"> Shift vectors (α = 0 → α)</label></span>
+                            <span class="gl-ctrl"><label><input type="checkbox" id="colShowAlphaTrack" checked> α = 0 → 1 track</label></span>
+                            <span class="gl-ctrl"><label><input type="checkbox" id="colShowZTrack"> z = 0 → 4 track</label></span>
+                        </div>
+                        <div class="gl-legend-row" style="margin:0.55rem 0 0;padding-top:0.5rem;border-top:1px solid var(--border)">
+                            <span class="gl-leg-item"><span class="gl-leg-dot" style="background:#fb7185"></span> Quiescent</span>
+                            <span class="gl-leg-item"><span class="gl-leg-dot" style="background:#38bdf8"></span> Star-forming</span>
+                            <span class="gl-leg-item"><span class="gl-leg-dot" style="background:#f59e0b"></span> Dusty</span>
+                            <span class="gl-leg-item"><span class="gl-leg-dot" style="background:#fff;box-shadow:0 0 0 2px #38bdf8"></span> Active composite</span>
+                            <span class="gl-leg-item"><span class="gl-leg-swatch" style="background:#f59e0b"></span> α = 0 → 1 (green → coral)</span>
+                            <span class="gl-leg-item"><span class="gl-leg-swatch dash" style="border-color:#a78bfa"></span> z = 0 → 4</span>
+                            <span class="gl-muted" style="margin-left:auto;font-size:0.74rem">Click any galaxy dot to select · click an α dot to set weight</span>
                         </div>
                     </div>
 
                     <div class="gl-metrics-strip" id="colMetrics">
-                        <div class="gl-metric-box"><small>Quiescent pushed out (UVJ)</small><strong id="metQOut">–</strong></div>
-                        <div class="gl-metric-box"><small>Inside Lacy (2004) wedge</small><strong id="metLacy">–</strong></div>
-                        <div class="gl-metric-box"><small>Inside Donley (2012) wedge</small><strong id="metDonley">–</strong></div>
-                        <div class="gl-metric-box"><small>Active host classification</small><strong id="metActive">–</strong></div>
+                        <div class="gl-metric-box"><small>Quiescent pushed out (UVJ)</small><strong id="metQOut">–</strong><span class="sub">Misclassified as SF or Dusty by AGN</span></div>
+                        <div class="gl-metric-box"><small>Inside Lacy (2004) wedge</small><strong id="metLacy">–</strong><span class="sub">Recovered by broad IRAC selection</span></div>
+                        <div class="gl-metric-box"><small>Inside Donley (2012) wedge</small><strong id="metDonley">–</strong><span class="sub">Stricter high-purity IRAC box</span></div>
+                        <div class="gl-metric-box"><small>Active host classification</small><strong id="metActive">–</strong><span class="sub" id="metActiveSub">UVJ · IRAC wedge status</span></div>
                     </div>
 
                     <div class="gl-colors-grid">
@@ -376,12 +436,33 @@
                         </div>
                         <div class="gl-card">
                             <div class="gl-card-head">
-                                <div><h2 class="gl-card-title">Optical ugr</h2><span class="gl-card-sub">u−g vs g−r (AB) at current z</span></div>
+                                <div><h2 class="gl-card-title">Optical ugr</h2><span class="gl-card-sub" id="colUgrSub">u − g vs g − r (observed AB)</span></div>
                                 <button type="button" class="gl-btn gl-btn-sm" id="colExpUGR">Export ▾</button>
                             </div>
                             <canvas id="colUgrCanvas" height="350"></canvas>
                         </div>
                     </div>
+                    <details class="gl-guide">
+                        <summary>How to read the colour–colour selection diagrams</summary>
+                        <div class="gl-guide-body">
+                            <div>
+                                <h4>Rest-frame UVJ</h4>
+                                <p>Separates quiescent galaxies (upper-left box: <code>U − V &gt; 1.3</code>, <code>V − J &lt; 1.6</code>, above the diagonal) from unobscured star-forming (<code>V − J ≤ 1.2</code>) and dusty star-forming galaxies (<code>V − J &gt; 1.2</code>). A blue Type 1 AGN pulls quiescent hosts downward out of the box, mimicking star formation; UVJ is always computed in the rest frame.</p>
+                            </div>
+                            <div>
+                                <h4>IRAC Lacy (2004) &amp; Donley (2012)</h4>
+                                <p>Uses photon-counting <strong>f<sub>ν</sub></strong> flux ratios (<code>log₁₀(f₅.₈/f₃.₆)</code> vs <code>log₁₀(f₈.₀/f₄.₅)</code>) — matching <code>specphot</code> and Spitzer calibration (using f<sub>λ</sub> would shift both axes by ~0.4–0.5 dex). Lacy captures most AGN-dominated SEDs with higher star-forming contamination; Donley selects a stricter, higher-purity power-law core.</p>
+                            </div>
+                            <div>
+                                <h4>Optical ugr</h4>
+                                <p>Computed in the observed frame at your current redshift <code>z</code>. As <code>z</code> increases, the 4000 Å break and Lyman break sweep across <code>u</code>, <code>g</code>, and <code>r</code>. Above <code>z ≈ 2.6</code>, the <code>u</code> band moves blueward of the 900 Å template edge so templates drop out of the panel.</p>
+                            </div>
+                            <div>
+                                <h4>Tracks &amp; ensemble shifts</h4>
+                                <p>Dot colours always indicate each galaxy's <em>intrinsic</em> (<code>α = 0</code>) UVJ class so you can visually spot when a red quiescent galaxy crosses into the blue star-forming region as <code>α</code> increases. Turn on <strong>Shift vectors</strong> to trace every galaxy's displacement simultaneously.</p>
+                            </div>
+                        </div>
+                    </details>
                 </div>
 
                 <!-- ==================== VIEW 4: SED ATLAS ==================== -->
@@ -394,7 +475,8 @@
                             </div>
                             <button type="button" class="gl-btn gl-btn-sm" id="atlasCmpClear">× Clear comparison</button>
                         </div>
-                        <canvas id="atlasCmpCanvas" height="250"></canvas>
+                        <div class="gl-cmp-list" id="atlasCmpList"></div>
+                        <canvas id="atlasCmpCanvas" height="255"></canvas>
                     </div>
 
                     <div class="gl-card">
@@ -414,11 +496,34 @@
                                     <option value="1">Star-forming</option>
                                     <option value="2">Dusty</option>
                                 </select>
-                                <input type="text" id="atlasSearch" placeholder="Filter by name…" style="width:165px">
+                                <select id="atlasSort">
+                                    <option value="name" selected>Sort: Name (A–Z)</option>
+                                    <option value="uv_desc">Sort: U − V (reddest)</option>
+                                    <option value="uv_asc">Sort: U − V (bluest)</option>
+                                    <option value="vj_desc">Sort: V − J (dustiest)</option>
+                                </select>
+                                <input type="text" id="atlasSearch" placeholder="Filter by name…" style="width:160px">
                             </div>
                         </div>
                         <div class="gl-atlas-grid" id="atlasGrid"></div>
                     </div>
+                    <details class="gl-guide">
+                        <summary>About the Brown+14 &amp; Brown+19 empirical atlases</summary>
+                        <div class="gl-guide-body">
+                            <div>
+                                <h4>GALSEDATLAS (Brown et al. 2014)</h4>
+                                <p>129 nearby galaxy SEDs spanning ellipticals, lenticulars, spirals, starbursts, LIRGs, and blue compact dwarfs, spanning UV through mid/far-IR. Click any galaxy to set it as the active host in the SED Mixer.</p>
+                            </div>
+                            <div>
+                                <h4>AGNSEDATLAS (Brown et al. 2019)</h4>
+                                <p>113 empirical rest-frame AGN, Seyfert, and quasar templates (plus host-mixed Seyfert templates). Click any AGN to switch the Mixer from SKIRTOR to that empirical template.</p>
+                            </div>
+                            <div>
+                                <h4>Sparkline scale</h4>
+                                <p>Each card displays rest-frame <code>λFλ</code> from <code>0.12</code> to <code>120 μm</code> over a 3-decade dynamic range normalised to its own peak, coloured by intrinsic UVJ class. Shift-click up to 5 cards to overlay them together.</p>
+                            </div>
+                        </div>
+                    </details>
                 </div>
 
                 <p class="gl-muted" style="margin-top:1.4rem;font-size:0.74rem;line-height:1.45">
