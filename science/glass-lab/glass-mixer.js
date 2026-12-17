@@ -7,7 +7,7 @@
         UVJ_LABELS, UVJ_COLORS,
         $, num, clamp, fmt, fmtPow10, fmtUm, haloText,
         getGalFlux, getActiveAgnFlux, getActiveAgnLabel,
-        createComposite, calcColours, classifyUVJ, inLacy, inDonley, convertUnit,
+        createComposite, calcColours, classifyUVJ, inLacy, inDonley, inDonleyStrict, convertUnit,
         buildPythonSnippet, isDark, cssVar, setup, scaler, atCanvas,
         showTip, hideTip, attachWheelZoom, openExportMenu, parseCsvOverlay
     } = G;
@@ -50,30 +50,34 @@
         const zp1 = state.frame === 'obs' ? (1 + state.z) : 1;
         const unit = state.unit;
 
+        const x0 = xZoom ? xZoom[0] : (0.10 * Math.min(zp1, 2.5));
+        const x1 = xZoom ? xZoom[1] : (48 * Math.min(zp1, 2.5));
+        const [dy0, dy1] = defaultYBounds(unit);
+        const ly0 = yZoom ? yZoom[0] : dy0;
+        const ly1 = yZoom ? yZoom[1] : dy1;
+
         const wlUm = new Float64Array(NWL);
         const yComp = new Float64Array(NWL);
         const yGal = new Float64Array(NWL);
         const yAgn = new Float64Array(NWL);
-        let yMax = -1e9;
+        let yMaxView = -1e9, yMaxAll = -1e9;
         for (let i = 0; i < NWL; i++) {
             const lamA = WL[i] * zp1;
-            wlUm[i] = lamA / 1e4;
+            const lum = lamA / 1e4;
+            wlUm[i] = lum;
             const vc = convertUnit(lamA, comp[i] / zp1, unit);
             const vg = convertUnit(lamA, galF[i] / zp1, unit);
             const va = convertUnit(lamA, agnScaled[i] / zp1, unit);
             yComp[i] = vc; yGal[i] = vg; yAgn[i] = va;
             if (num(vc) && vc > 0) {
                 const lv = Math.log10(vc);
-                if (lv > yMax) yMax = lv;
+                if (lv > yMaxAll) yMaxAll = lv;
+                if (lum >= x0 && lum <= x1 && lv > yMaxView) yMaxView = lv;
             }
         }
-        if (!isFinite(yMax)) return;
+        const yMax = yMaxView > -1e8 ? yMaxView : yMaxAll;
+        if (!isFinite(yMax) || yMax <= -1e8) return;
         const ref = Math.pow(10, yMax);
-        const x0 = xZoom ? xZoom[0] : (0.10 * Math.min(zp1, 2.5));
-        const x1 = xZoom ? xZoom[1] : (220 * Math.min(zp1, 2.5));
-        const [dy0, dy1] = defaultYBounds(unit);
-        const ly0 = yZoom ? yZoom[0] : dy0;
-        const ly1 = yZoom ? yZoom[1] : dy1;
 
         const sx = scaler(x0, x1, m.l, m.l + plotW, true);
         const sy = scaler(ly0, ly1, m.t + plotH, m.t, false);
@@ -83,12 +87,12 @@
         g.fillStyle = dark ? 'rgba(4, 7, 16, 0.78)' : '#f8fafc';
         g.fillRect(m.l, m.t, plotW, plotH);
 
-        // Shaded normalisation window Λ when narrower than full overlap
+        // Shaded normalisation window Λ using actual integrated overlap [lamLo, lamHi]
         const win = NORM_WINDOWS[state.norm];
         if ($('mixNormLeg')) $('mixNormLeg').style.display = win ? 'inline-flex' : 'none';
-        if (win) {
-            const wx0 = Math.max(m.l, sx((win[0] * zp1) / 1e4));
-            const wx1 = Math.min(m.l + plotW, sx((win[1] * zp1) / 1e4));
+        if (win && isFinite(lamLo) && isFinite(lamHi)) {
+            const wx0 = Math.max(m.l, sx((lamLo * zp1) / 1e4));
+            const wx1 = Math.min(m.l + plotW, sx((lamHi * zp1) / 1e4));
             if (wx1 > wx0) {
                 g.fillStyle = dark ? 'rgba(56, 189, 248, 0.065)' : 'rgba(2, 132, 199, 0.06)';
                 g.fillRect(wx0, m.t, wx1 - wx0, plotH);
@@ -264,7 +268,7 @@
         g.fillStyle = cssVar('--text-dim'); g.font = '500 11px Inter, sans-serif'; g.textAlign = 'center';
         g.fillText(`${state.frame === 'obs' ? `Observed (z = ${state.z.toFixed(2)})` : 'Rest-frame'} wavelength [μm]`, m.l + plotW / 2, H - 6);
         g.save(); g.translate(14, m.t + plotH / 2); g.rotate(-Math.PI / 2);
-        const yLbl = unit === 'lfl' ? 'Normalised λFλ (peak = 1)' : (unit === 'fnu' ? 'Normalised Fν (peak = 1)' : 'Normalised Fλ (peak = 1)');
+        const yLbl = unit === 'lfl' ? 'Normalised λFλ (in-view peak = 1)' : (unit === 'fnu' ? 'Normalised Fν (in-view peak = 1)' : 'Normalised Fλ (in-view peak = 1)');
         g.fillText(yLbl, 0, 0); g.restore();
 
         if ($('mixResetZoom')) $('mixResetZoom').style.display = (xZoom || yZoom) ? 'inline-flex' : 'none';
@@ -328,7 +332,13 @@
         const c = calcColours(comp, state.z);
         const cls = classifyUVJ(c.vj, c.uv);
         const lacy = inLacy(c.xIrac, c.yIrac);
-        const donley = inDonley(c.xIrac, c.yIrac);
+        const donleyBox = inDonley(c.xIrac, c.yIrac);
+        const donleyStrict = inDonleyStrict(c);
+        const donleyHtml = donleyStrict
+            ? '<span style="color:#fb7185">Inside wedge</span>'
+            : (donleyBox
+                ? '<span style="color:#fbbf24" title="Falls inside 2D Donley polygon but fails monotonic flux f4.5 > f3.6, f5.8 > f4.5, f8.0 > f5.8 (Donley+12 Eq. 2)">Box only (non-mono.)</span>'
+                : 'Outside');
         const fAgnInt = state.alpha / (1 + state.alpha);
         const winStr = (isFinite(lamLo) && isFinite(lamHi)) ? `${fmtUm(lamLo / 1e4)}–${fmtUm(lamHi / 1e4)} μm` : '–';
         const sStr = S > 0 ? ((S >= 0.01 && S < 1000) ? S.toFixed(2) : S.toExponential(2)) : '–';
@@ -337,10 +347,10 @@
             ['Scale S / Window Λ', `${sStr} · ${winStr}`],
             ['UVJ class (rest)', `<span style="color:${UVJ_COLORS[cls]}">${UVJ_LABELS[cls]}</span>`],
             ['U − V  /  V − J', `${fmt(c.uv, 2)} / ${fmt(c.vj, 2)}`],
-            [`u − g  (z = ${state.z.toFixed(2)})`, fmt(c.ug, 2)],
-            [`g − r  (z = ${state.z.toFixed(2)})`, fmt(c.gr, 2)],
+            [`u − g  /  g − r`, `${fmt(c.ug, 2)} / ${fmt(c.gr, 2)}`],
+            ['IRAC log(5.8/3.6) / (8/4.5)', `${fmt(c.xIrac, 2)} / ${fmt(c.yIrac, 2)}`],
             ['Lacy (2004)', lacy ? '<span style="color:#f59e0b">Inside wedge</span>' : 'Outside'],
-            ['Donley (2012)', donley ? '<span style="color:#fb7185">Inside wedge</span>' : 'Outside'],
+            ['Donley (2012)', donleyHtml],
         ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
         const code = $('mixCodeBox');

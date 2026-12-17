@@ -203,7 +203,7 @@
                                 <span class="gl-ctrl">Norm. window Λ
                                     <select id="mixNorm">
                                         <option value="full" selected>Full overlap (default)</option>
-                                        <option value="cigale">0.2–160 μm (CIGALE)</option>
+                                        <option value="cigale">0.2 μm–overlap (~34 μm)</option>
                                         <option value="opt">0.1–1.0 μm (UV–Opt)</option>
                                         <option value="mir">3.0–30 μm (Mid-IR)</option>
                                     </select>
@@ -286,15 +286,15 @@
                             </div>
                             <div>
                                 <h4>Normalisation window Λ</h4>
-                                <p>Restricting Λ changes how α is anchored. Choose <code>0.2–160 μm</code> to mirror CIGALE's <code>fracAGN</code> definition, <code>0.1–1.0 μm</code> for UV–optical weighting, or <code>3–30 μm</code> for mid-IR weighting. A shaded vertical band marks Λ whenever it is narrower than full overlap.</p>
+                                <p>Restricting Λ changes how α is anchored. Brown+14 hosts end at <code>33–35 μm</code>, so <code>0.2 μm–overlap</code> (<code>norm_range=(2000, None)</code>) excludes the off-screen EUV (which holds ~45% of SKIRTOR <code>i = 0°</code> flux below 0.1 μm in <code>Full overlap</code>) without extending into CIGALE's uncovered <code>35–160 μm</code> far-IR dust peak. A shaded band marks the actual integrated range whenever Λ is narrower than full overlap.</p>
                             </div>
                             <div>
                                 <h4>Flux units &amp; frame</h4>
-                                <p><code>λFλ</code> highlights where bolometric energy peaks per decade of wavelength (best for seeing the UV bump, 1.6 μm stellar peak, and dust torus together). <code>Fλ</code> and <code>Fν</code> show flux density per unit wavelength/frequency. Curves are displayed normalised to the composite peak.</p>
+                                <p><code>λFλ</code> highlights where bolometric energy peaks per decade of wavelength (best for seeing the UV bump, 1.6 μm stellar peak, and dust torus together). <code>Fλ</code> and <code>Fν</code> show flux density per unit wavelength/frequency. Curves are displayed normalised to the <strong>in-view</strong> composite peak.</p>
                             </div>
                             <div>
                                 <h4>Redshift &amp; overlays</h4>
-                                <p>In <strong>Observed</strong> frame, wavelengths stretch by <code>(1 + z)</code> and flux densities dim by <code>(1 + z)</code> while passbands stay fixed at observed wavelengths. Drop any 2-column CSV/TXT/DAT file (Å or μm; flux in F<sub>λ</sub>) - it is automatically scaled to match the composite in the overlap region.</p>
+                                <p>In <strong>Observed</strong> frame, wavelengths stretch by <code>(1 + z)</code> and <code>Fλ</code> scales by <code>(1 + z)⁻¹</code> (<code>λFλ</code> is invariant and <code>Fν</code> scales by <code>(1 + z)</code> with no distance dimming; any constant factor cancels on the peak-normalised axis). Observed-frame <code>ugr</code> and <code>IRAC</code> stay fixed in Observed view (shifting by <code>(1 + z)⁻¹</code> in Rest view), while rest-frame <code>UVJ</code> shifts with the galaxy. Drop any 2-column CSV/TXT/DAT file (Å or μm; flux in F<sub>λ</sub>) to compare against the composite.</p>
                             </div>
                         </div>
                     </details>

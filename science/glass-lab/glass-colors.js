@@ -6,7 +6,7 @@
         GALS, state, UVJ_LABELS, UVJ_COLORS,
         $, num, fmt, haloText,
         getGalFlux, getActiveAgnFlux, createComposite, calcColours,
-        classifyUVJ, inLacy, inDonley,
+        classifyUVJ, inLacy, inDonley, inDonleyStrict,
         isDark, cssVar, setup, scaler, linTicks, atCanvas, showTip, hideTip, openExportMenu
     } = G;
 
@@ -182,7 +182,7 @@
             if (num(p.c.xIrac) && num(p.c.yIrac)) {
                 nValidIrac++;
                 if (inLacy(p.c.xIrac, p.c.yIrac)) nLacy++;
-                if (inDonley(p.c.xIrac, p.c.yIrac)) nDonley++;
+                if (inDonleyStrict(p.c)) nDonley++;
             }
         }
         if ($('metQOut')) $('metQOut').textContent = nQ0 ? `${nQOut}/${nQ0} (${Math.round(100 * nQOut / nQ0)}%)` : '–';
@@ -190,7 +190,10 @@
         if ($('metDonley')) $('metDonley').textContent = nValidIrac ? `${nDonley}/${nValidIrac} (${Math.round(100 * nDonley / nValidIrac)}%)` : '–';
         if ($('metActive')) {
             const cls = classifyUVJ(activeC.vj, activeC.uv);
-            const flags = [UVJ_LABELS[cls], inDonley(activeC.xIrac, activeC.yIrac) ? 'Donley' : inLacy(activeC.xIrac, activeC.yIrac) ? 'Lacy' : null].filter(Boolean);
+            const iracTag = inDonleyStrict(activeC) ? 'Donley'
+                : (inDonley(activeC.xIrac, activeC.yIrac) ? 'Donley box'
+                : (inLacy(activeC.xIrac, activeC.yIrac) ? 'Lacy' : null));
+            const flags = [UVJ_LABELS[cls], iracTag].filter(Boolean);
             $('metActive').textContent = flags.join(' · ');
         }
         if ($('metActiveSub')) $('metActiveSub').textContent = `${GALS[state.galIdx].name} at α = ${state.alpha.toFixed(2)}, z = ${state.z.toFixed(2)}`;

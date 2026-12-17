@@ -129,7 +129,7 @@
 
     const NORM_WINDOWS = {
         full: null,
-        cigale: [2000, 1600000], // 0.2 - 160 um
+        cigale: [2000, null],    // 0.2 um to reddest overlap edge (~33-35 um for Brown+14)
         opt: [1000, 10000],      // 0.1 - 1.0 um
         mir: [30000, 300000],    // 3.0 - 30 um
     };
@@ -170,9 +170,10 @@
             if (!num(g0) || !num(g1) || !num(a0) || !num(a1)) continue;
             let lo = l0, hi = l1;
             if (win) {
-                if (hi <= win[0] || lo >= win[1]) continue;
-                lo = Math.max(lo, win[0]);
-                hi = Math.min(hi, win[1]);
+                if (win[0] != null && hi <= win[0]) continue;
+                if (win[1] != null && lo >= win[1]) continue;
+                if (win[0] != null) lo = Math.max(lo, win[0]);
+                if (win[1] != null) hi = Math.min(hi, win[1]);
             }
             const dl = hi - lo;
             if (dl <= 0) continue;
@@ -236,8 +237,11 @@
         const f80 = calcFluxNu(restFlux, '8.0', z);
         const xIrac = (f36 > 0 && f58 > 0) ? Math.log10(f58 / f36) : NaN;
         const yIrac = (f45 > 0 && f80 > 0) ? Math.log10(f80 / f45) : NaN;
+        const iracMono = (f36 > 0 && f45 > 0 && f58 > 0 && f80 > 0)
+            ? (f45 > f36 && f58 > f45 && f80 > f58)
+            : false;
 
-        return { uv, vj, ug, gr, xIrac, yIrac };
+        return { uv, vj, ug, gr, xIrac, yIrac, iracMono };
     }
 
     function classifyUVJ(vj, uv) {
@@ -249,16 +253,21 @@
     const UVJ_LABELS = { 0: 'Quiescent', 1: 'Star-forming', 2: 'Dusty', '-1': '–' };
     const UVJ_COLORS = { 0: '#fb7185', 1: '#38bdf8', 2: '#f59e0b', '-1': '#64748b' };
 
-    // Lacy et al. (2004, 2007) IRAC wedge (x = log10(f5.8/f3.6), y = log10(f8.0/f4.5))
+    // Lacy et al. (2004, 2007) IRAC wedge (x = log10(f5.8/f36), y = log10(f8.0/f4.5))
     function inLacy(x, y) {
         if (!num(x) || !num(y)) return false;
-        return x > -0.1 && y > -0.2 && y <= 0.8 * x + 0.5;
+        return x > -0.1 && y > -0.2 && y < 0.8 * x + 0.5;
     }
 
-    // Donley et al. (2012) stricter IRAC power-law wedge
+    // Donley et al. (2012) stricter IRAC power-law wedge (2D colour polygon)
     function inDonley(x, y) {
         if (!num(x) || !num(y)) return false;
         return x >= 0.08 && y >= 0.15 && y >= 1.21 * x - 0.27 && y <= 1.21 * x + 0.27;
+    }
+
+    // Full Donley et al. (2012) Eq. 2 including monotonic power-law flux criterion
+    function inDonleyStrict(c) {
+        return !!(c && c.iracMono && inDonley(c.xIrac, c.yIrac));
     }
 
     // 9.7 um silicate feature strength S_9.7 = ln(F_9.7 / F_cont) (continuum linear in log-log between 7.0 & 14.0 um)
@@ -281,7 +290,9 @@
 
     function buildPythonSnippet() {
         const gal = GALS[state.galIdx];
-        const normStr = state.norm === 'full' ? '' : `, norm_range=(${NORM_WINDOWS[state.norm][0]}, ${NORM_WINDOWS[state.norm][1]})`;
+        const win = NORM_WINDOWS[state.norm];
+        const pyEdge = v => (v == null ? 'None' : String(v));
+        const normStr = !win ? '' : `, norm_range=(${pyEdge(win[0])}, ${pyEdge(win[1])})`;
         let agnLine = '';
         if (state.agnSrc === 'brown') {
             const agn = AGNS[state.agnIdx];
@@ -499,7 +510,7 @@
         getGalFlux, getAgnFlux, getSkirtorFlux, hasSkirtor, getSkirtorDecomp,
         getActiveAgnFlux, getActiveAgnLabel, interpFlux,
         createComposite, calcFluxNu, calcColours,
-        classifyUVJ, inLacy, inDonley, silicateStrength, convertUnit,
+        classifyUVJ, inLacy, inDonley, inDonleyStrict, silicateStrength, convertUnit,
         buildPythonSnippet,
         isDark, cssVar, toSup, fmtPow10, fmtUm, haloText, setup, scaler, linTicks, atCanvas,
         showTip, hideTip, attachWheelZoom, openExportMenu, parseCsvOverlay,
