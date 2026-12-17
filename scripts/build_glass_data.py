@@ -94,7 +94,7 @@ def read_skirtor_all(path):
             if len(parts) < 5:
                 continue
             x = float(parts[0]) * 1e4  # micron -> A
-            fac = 1e7 / x
+            fac = 1e3 / x  # 1 W/m^2 = 1e3 erg/s/cm^2; lambda*F_lambda -> F_lambda per Angstrom
             wl.append(x)
             tot.append(float(parts[1]) * fac)
             dir_.append(float(parts[2]) * fac)
