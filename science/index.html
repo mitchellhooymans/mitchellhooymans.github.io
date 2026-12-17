@@ -28,23 +28,74 @@
     <script src="../js/lab-gate.js"></script>
     <style>
         .lab-hero {
-            min-height: 42vh;
-            padding-top: 120px;
+            min-height: 0;
+            padding-top: 118px;
+            padding-bottom: var(--space-8);
             position: relative;
             overflow: hidden;
         }
 
+        .lab-hero-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            max-width: 1120px;
+        }
+
         .lab-hero .page-hero-content {
             text-align: left;
-            max-width: 720px;
+            max-width: 640px;
             margin: 0;
         }
 
-        .lab-note {
-            margin-top: var(--space-5);
-            font-size: 0.85rem;
+        .lab-session {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.48rem 0.85rem;
+            background: rgba(9, 13, 24, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            font-size: 0.82rem;
+            color: #cbd5e1;
+        }
+
+        .lab-session-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+            flex-shrink: 0;
+        }
+
+        .lab-session-user {
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .lab-session-sep {
+            color: #475569;
+        }
+
+        .lab-session-out {
+            appearance: none;
+            background: none;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 500;
             color: #94a3b8;
-            font-family: var(--font-mono);
+            transition: color 0.15s ease;
+        }
+
+        .lab-session-out:hover {
+            color: #fb7185;
         }
 
         .lab-grid {
@@ -131,10 +182,10 @@
 
         .lab-card-icon {
             flex-shrink: 0;
-            width: 112px;
-            height: 64px;
-            margin: -4px -4px 0 0;
-            opacity: 0.92;
+            width: 128px;
+            height: 76px;
+            margin: -6px -6px 0 0;
+            opacity: 0.94;
             transform-origin: top right;
             transition: transform 0.24s ease, opacity 0.24s ease;
         }
@@ -226,23 +277,19 @@
 
     <section class="lab-hero">
         <div class="container" style="position: relative; z-index: 1;">
-            <div class="page-hero-content">
-                <span class="category-badge astrophysics" style="margin-bottom: var(--space-4);">
-                    <i class="fas fa-flask"></i> Unlisted
-                </span>
-                <h1 class="animate-fade-in-up delay-100">Science Lab</h1>
-                <p class="hero-subtitle animate-fade-in-up delay-200" style="margin: 0;">
-                    Working research dashboards and mini-investigations. Not linked from the public site.
-                </p>
-                <p class="lab-note animate-fade-in-up delay-200">
-                    mitchellhooymans@mitchellhooymans.com:~# open science
-                </p>
-                <p class="lab-note" style="margin-top: var(--space-3);">
-                    <button type="button" class="back-link" data-lab-logout
-                        style="background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit;">
-                        Sign out
-                    </button>
-                </p>
+            <div class="lab-hero-row">
+                <div class="page-hero-content">
+                    <h1 class="animate-fade-in-up delay-100" style="margin-bottom: var(--space-3);">Science Lab</h1>
+                    <p class="hero-subtitle animate-fade-in-up delay-200" style="margin: 0;">
+                        Working research dashboards and interactive astrophysics tools. Not linked from the public site.
+                    </p>
+                </div>
+                <div class="lab-session animate-fade-in-up delay-200" id="labSession">
+                    <span class="lab-session-dot" aria-hidden="true"></span>
+                    <span>Signed in as <span class="lab-session-user" id="labSessionUser">Mitchell Hooymans</span></span>
+                    <span class="lab-session-sep" aria-hidden="true">·</span>
+                    <button type="button" class="lab-session-out" data-lab-logout>Sign out</button>
+                </div>
             </div>
         </div>
     </section>
@@ -256,43 +303,89 @@
                             <h3 class="lab-card-title">Milky Way Globular Cluster Lab</h3>
                             <div class="lab-card-sub">Cluster dynamics, orbits &amp; structure</div>
                         </div>
-                        <svg class="lab-card-icon" viewBox="0 0 112 64" fill="none" aria-hidden="true">
+                        <svg class="lab-card-icon" viewBox="0 0 120 72" fill="none" aria-hidden="true">
                             <defs>
-                                <radialGradient id="gcCoreGlow" cx="50%" cy="50%" r="50%">
-                                    <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.85"/>
-                                    <stop offset="32%" stop-color="#38bdf8" stop-opacity="0.32"/>
-                                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                                <radialGradient id="gcHalo" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95"/>
+                                    <stop offset="16%" stop-color="#e0f2fe" stop-opacity="0.62"/>
+                                    <stop offset="38%" stop-color="#38bdf8" stop-opacity="0.22"/>
+                                    <stop offset="68%" stop-color="#818cf8" stop-opacity="0.06"/>
+                                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                                </radialGradient>
+                                <radialGradient id="gcCore" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+                                    <stop offset="45%" stop-color="#fef3c7" stop-opacity="0.88"/>
+                                    <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
                                 </radialGradient>
                             </defs>
-                            <circle cx="62" cy="32" r="28" fill="url(#gcCoreGlow)"/>
-                            <circle cx="62" cy="32" r="24" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="2.5 2.5"/>
-                            <circle cx="62" cy="32" r="13.5" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1"/>
-                            <circle cx="62" cy="32" r="5.5" fill="#f8fafc" fill-opacity="0.92"/>
-                            <circle cx="62" cy="32" r="2.6" fill="#ffffff"/>
-                            <circle cx="57" cy="29" r="1.5" fill="#bae6fd"/>
-                            <circle cx="67" cy="28" r="1.4" fill="#fde68a"/>
-                            <circle cx="66" cy="36" r="1.5" fill="#e0f2fe"/>
-                            <circle cx="58" cy="37" r="1.3" fill="#fda4af"/>
-                            <circle cx="62" cy="24" r="1.4" fill="#ffffff"/>
-                            <circle cx="53" cy="32" r="1.4" fill="#7dd3fc"/>
-                            <circle cx="71" cy="32" r="1.3" fill="#ffffff"/>
-                            <circle cx="61" cy="41" r="1.2" fill="#bae6fd"/>
-                            <circle cx="51" cy="23" r="1.2" fill="#e2e8f0" fill-opacity="0.85"/>
-                            <circle cx="73" cy="22" r="1.3" fill="#38bdf8" fill-opacity="0.9"/>
-                            <circle cx="75" cy="41" r="1.2" fill="#fcd34d" fill-opacity="0.85"/>
-                            <circle cx="49" cy="42" r="1.1" fill="#a78bfa" fill-opacity="0.85"/>
-                            <circle cx="44" cy="29" r="1.0" fill="#cbd5e1" fill-opacity="0.65"/>
-                            <circle cx="80" cy="28" r="1.1" fill="#cbd5e1" fill-opacity="0.7"/>
-                            <circle cx="64" cy="14" r="1.1" fill="#7dd3fc" fill-opacity="0.75"/>
-                            <circle cx="60" cy="50" r="1.0" fill="#e2e8f0" fill-opacity="0.65"/>
-                            <circle cx="40" cy="18" r="0.9" fill="#94a3b8" fill-opacity="0.55"/>
-                            <circle cx="86" cy="17" r="1.0" fill="#fde68a" fill-opacity="0.6"/>
-                            <circle cx="87" cy="46" r="0.9" fill="#94a3b8" fill-opacity="0.55"/>
-                            <circle cx="38" cy="47" r="0.9" fill="#38bdf8" fill-opacity="0.5"/>
-                            <circle cx="30" cy="33" r="0.85" fill="#cbd5e1" fill-opacity="0.4"/>
-                            <circle cx="95" cy="33" r="0.9" fill="#cbd5e1" fill-opacity="0.45"/>
-                            <circle cx="52" cy="12" r="0.85" fill="#cbd5e1" fill-opacity="0.45"/>
-                            <circle cx="74" cy="52" r="0.85" fill="#fda4af" fill-opacity="0.5"/>
+                            <!-- Soft unresolved cluster glow -->
+                            <circle cx="66" cy="36" r="34" fill="url(#gcHalo)"/>
+                            <!-- Subtle half-light & outer aperture ticks -->
+                            <circle cx="66" cy="36" r="27" stroke="#7dd3fc" stroke-opacity="0.16" stroke-width="0.9" stroke-dasharray="1.5 3.5"/>
+                            <circle cx="66" cy="36" r="14" stroke="#bae6fd" stroke-opacity="0.26" stroke-width="0.8"/>
+                            <!-- Subtle 4-point reticle ticks -->
+                            <path d="M66 4 V8 M66 64 V68 M34 36 H38 M94 36 H98" stroke="#7dd3fc" stroke-opacity="0.28" stroke-width="0.9" stroke-linecap="round"/>
+                            <!-- Bright unresolved core -->
+                            <circle cx="66" cy="36" r="8.5" fill="url(#gcCore)"/>
+                            <circle cx="66" cy="36" r="2.6" fill="#ffffff"/>
+                            <!-- Dense inner core stars -->
+                            <circle cx="63.2" cy="33.8" r="1.35" fill="#ffffff"/>
+                            <circle cx="68.8" cy="34.1" r="1.25" fill="#fef08a"/>
+                            <circle cx="67.5" cy="38.9" r="1.4" fill="#e0f2fe"/>
+                            <circle cx="63.4" cy="38.6" r="1.15" fill="#fed7aa"/>
+                            <circle cx="66.1" cy="31.0" r="1.2" fill="#ffffff"/>
+                            <circle cx="60.4" cy="36.2" r="1.25" fill="#bae6fd"/>
+                            <circle cx="71.6" cy="36.3" r="1.2" fill="#ffffff"/>
+                            <circle cx="65.7" cy="41.4" r="1.1" fill="#fde68a"/>
+                            <circle cx="61.5" cy="31.6" r="0.95" fill="#ffffff"/>
+                            <circle cx="70.8" cy="31.8" r="1.05" fill="#7dd3fc"/>
+                            <circle cx="70.4" cy="40.9" r="0.95" fill="#ffffff"/>
+                            <circle cx="61.8" cy="40.8" r="0.9" fill="#bae6fd"/>
+                            <!-- Mid-cluster resolved giants & horizontal branch -->
+                            <circle cx="57.2" cy="30.2" r="1.15" fill="#fde68a" fill-opacity="0.92"/>
+                            <circle cx="74.8" cy="29.4" r="1.2" fill="#7dd3fc" fill-opacity="0.92"/>
+                            <circle cx="75.9" cy="42.1" r="1.1" fill="#ffffff" fill-opacity="0.9"/>
+                            <circle cx="56.4" cy="42.5" r="1.15" fill="#bae6fd" fill-opacity="0.88"/>
+                            <circle cx="64.0" cy="26.2" r="1.0" fill="#e0f2fe" fill-opacity="0.9"/>
+                            <circle cx="69.5" cy="25.8" r="1.15" fill="#fed7aa" fill-opacity="0.88"/>
+                            <circle cx="62.2" cy="46.2" r="0.95" fill="#ffffff" fill-opacity="0.85"/>
+                            <circle cx="70.6" cy="46.6" r="1.2" fill="#fcd34d" fill-opacity="0.9"/>
+                            <circle cx="54.0" cy="36.4" r="1.0" fill="#ffffff" fill-opacity="0.86"/>
+                            <circle cx="78.2" cy="35.1" r="1.05" fill="#e0f2fe" fill-opacity="0.88"/>
+                            <circle cx="59.2" cy="25.4" r="0.85" fill="#cbd5e1" fill-opacity="0.8"/>
+                            <circle cx="73.5" cy="37.8" r="0.9" fill="#fda4af" fill-opacity="0.85"/>
+                            <circle cx="58.6" cy="38.2" r="0.85" fill="#ffffff" fill-opacity="0.82"/>
+                            <circle cx="67.8" cy="43.8" r="0.8" fill="#bae6fd" fill-opacity="0.82"/>
+                            <circle cx="66.5" cy="21.4" r="0.95" fill="#ffffff" fill-opacity="0.78"/>
+                            <circle cx="52.4" cy="26.8" r="0.9" fill="#7dd3fc" fill-opacity="0.78"/>
+                            <circle cx="79.8" cy="26.2" r="0.85" fill="#fde68a" fill-opacity="0.8"/>
+                            <circle cx="80.5" cy="44.8" r="0.9" fill="#cbd5e1" fill-opacity="0.75"/>
+                            <circle cx="51.6" cy="45.6" r="0.95" fill="#fed7aa" fill-opacity="0.78"/>
+                            <circle cx="66.8" cy="51.2" r="0.85" fill="#e0f2fe" fill-opacity="0.75"/>
+                            <!-- Outer halo stars -->
+                            <circle cx="48.2" cy="32.5" r="0.85" fill="#cbd5e1" fill-opacity="0.65"/>
+                            <circle cx="84.2" cy="31.8" r="0.9" fill="#ffffff" fill-opacity="0.68"/>
+                            <circle cx="83.6" cy="39.8" r="0.75" fill="#bae6fd" fill-opacity="0.62"/>
+                            <circle cx="47.8" cy="40.4" r="0.8" fill="#fde68a" fill-opacity="0.62"/>
+                            <circle cx="57.4" cy="18.2" r="0.85" fill="#7dd3fc" fill-opacity="0.65"/>
+                            <circle cx="75.2" cy="17.6" r="0.8" fill="#ffffff" fill-opacity="0.65"/>
+                            <circle cx="56.8" cy="53.6" r="0.8" fill="#cbd5e1" fill-opacity="0.6"/>
+                            <circle cx="76.0" cy="54.2" r="0.85" fill="#a78bfa" fill-opacity="0.68"/>
+                            <circle cx="44.0" cy="21.5" r="0.75" fill="#e2e8f0" fill-opacity="0.52"/>
+                            <circle cx="89.2" cy="21.0" r="0.85" fill="#fed7aa" fill-opacity="0.58"/>
+                            <circle cx="90.4" cy="50.6" r="0.75" fill="#cbd5e1" fill-opacity="0.5"/>
+                            <circle cx="42.6" cy="51.4" r="0.8" fill="#7dd3fc" fill-opacity="0.52"/>
+                            <circle cx="40.2" cy="35.8" r="0.75" fill="#cbd5e1" fill-opacity="0.48"/>
+                            <circle cx="92.8" cy="36.2" r="0.8" fill="#e2e8f0" fill-opacity="0.5"/>
+                            <circle cx="62.4" cy="12.4" r="0.75" fill="#cbd5e1" fill-opacity="0.48"/>
+                            <circle cx="71.2" cy="59.4" r="0.75" fill="#cbd5e1" fill-opacity="0.46"/>
+                            <circle cx="31.5" cy="25.0" r="0.7" fill="#94a3b8" fill-opacity="0.38"/>
+                            <circle cx="101.5" cy="27.5" r="0.75" fill="#94a3b8" fill-opacity="0.4"/>
+                            <circle cx="29.0" cy="46.2" r="0.65" fill="#94a3b8" fill-opacity="0.35"/>
+                            <circle cx="103.0" cy="44.5" r="0.7" fill="#fde68a" fill-opacity="0.4"/>
+                            <!-- Single bright foreground/giant star with tiny diffraction cross -->
+                            <path d="M81 20 V24 M79 22 H83" stroke="#e0f2fe" stroke-opacity="0.8" stroke-width="0.7" stroke-linecap="round"/>
+                            <circle cx="81" cy="22" r="1.2" fill="#ffffff"/>
                         </svg>
                     </div>
                     <p class="lab-card-desc">
@@ -323,23 +416,40 @@
                             <h3 class="lab-card-title">AGN &amp; Galaxy SED Lab</h3>
                             <div class="lab-card-sub">Spectral synthesis &amp; dusty torus models</div>
                         </div>
-                        <svg class="lab-card-icon" viewBox="0 0 112 64" fill="none" aria-hidden="true">
+                        <svg class="lab-card-icon" viewBox="0 0 120 72" fill="none" aria-hidden="true">
                             <defs>
-                                <linearGradient id="sedFill" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/>
-                                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                                <linearGradient id="sedArea" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
+                                    <stop offset="65%" stop-color="#f59e0b" stop-opacity="0.06"/>
+                                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                                </linearGradient>
+                                <linearGradient id="sedStroke" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#7dd3fc"/>
+                                    <stop offset="48%" stop-color="#38bdf8"/>
+                                    <stop offset="100%" stop-color="#fbbf24"/>
                                 </linearGradient>
                             </defs>
-                            <path d="M12 54 H104 M12 54 V10" stroke="#94a3b8" stroke-opacity="0.3" stroke-width="1"/>
-                            <rect x="31" y="42" width="11" height="12" fill="#38bdf8" fill-opacity="0.16"/>
-                            <rect x="44" y="44" width="10" height="10" fill="#34d399" fill-opacity="0.16"/>
-                            <rect x="66" y="41" width="15" height="13" fill="#fb7185" fill-opacity="0.16"/>
-                            <path d="M16 49 C26 46 31 28 44 29 C56 30 64 42 78 39 C88 37 94 26 101 34" stroke="#34d399" stroke-width="1.35" stroke-opacity="0.82"/>
-                            <path d="M16 20 C28 24 38 34 52 33 C66 32 72 22 84 24 C92 26 97 39 101 47" stroke="#f59e0b" stroke-width="1.35" stroke-dasharray="3 2" stroke-opacity="0.88"/>
-                            <path d="M16 17 C27 20 34 19 46 19 C59 19 69 16 83 18 C92 19 97 22 101 30 L101 54 L16 54 Z" fill="url(#sedFill)"/>
-                            <path d="M16 17 C27 20 34 19 46 19 C59 19 69 16 83 18 C92 19 97 22 101 30" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
-                            <line x1="76" y1="12" x2="76" y2="54" stroke="#fb7185" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="2 2"/>
-                            <circle cx="76" cy="17.2" r="2.2" fill="#fb7185"/>
+                            <!-- Subtle plot frame & grid -->
+                            <path d="M14 26 H110 M14 42 H110 M40 12 V58 M68 12 V58 M94 12 V58" stroke="#94a3b8" stroke-opacity="0.1" stroke-width="0.8"/>
+                            <path d="M14 58 H110 M14 58 V12" stroke="#94a3b8" stroke-opacity="0.34" stroke-width="1"/>
+                            <path d="M14 26 H11 M14 42 H11 M40 58 V61 M68 58 V61 M94 58 V61" stroke="#94a3b8" stroke-opacity="0.34" stroke-width="0.9"/>
+                            <!-- Passband transmission curves (U V J + IRAC) -->
+                            <path d="M27 58 C29 48 33 48 35 58 Z" fill="#818cf8" fill-opacity="0.26"/>
+                            <path d="M36 58 C38 49 42 49 44 58 Z" fill="#34d399" fill-opacity="0.24"/>
+                            <path d="M47 58 C50 50 55 50 58 58 Z" fill="#f59e0b" fill-opacity="0.22"/>
+                            <path d="M63 58 C65 49 69 49 71 58 Z" fill="#fb923c" fill-opacity="0.24"/>
+                            <path d="M72 58 C74 50 78 50 80 58 Z" fill="#f472b6" fill-opacity="0.24"/>
+                            <!-- 9.7 um silicate feature hairline -->
+                            <line x1="82" y1="13" x2="82" y2="58" stroke="#fb7185" stroke-opacity="0.4" stroke-width="0.9" stroke-dasharray="2 2.2"/>
+                            <!-- Host galaxy (4000 A break, 1.6 um peak, PAH 6.2/7.7/11.3, FIR dust peak) -->
+                            <path d="M16 56 L26 54 L31 45 L36 39 C41 31 47 28 53 31 C58 34 62 43 66 47 L71 42 L74 47 L77 39 L80 48 L85 43 L88 47 C93 43 97 31 102 30 C105 29.5 108 35 110 42" stroke="#34d399" stroke-width="1.25" stroke-opacity="0.78" stroke-linejoin="round"/>
+                            <!-- SKIRTOR AGN torus (UV big blue bump, 1 um dip, hot mid-IR torus + 9.7 um bump, FIR drop) -->
+                            <path d="M16 24 C22 19 29 22 36 29 C42 35 47 37 52 34 C60 28 69 22 77 21 L82 18.5 L87 22 C93 26 98 38 104 49 L110 56" stroke="#f59e0b" stroke-width="1.25" stroke-dasharray="3 2" stroke-opacity="0.88" stroke-linejoin="round"/>
+                            <!-- Composite SED envelope + soft area fill -->
+                            <path d="M16 23.5 C22 18.5 29 21.5 36 27 C42 26.5 47 25 53 26.5 C60 25.5 68 20.5 76 19.2 L82 16.8 L87.5 19.8 C93 22 98 25.5 102.5 27 C106 28 108 33.5 110 40.5 L110 58 L16 58 Z" fill="url(#sedArea)"/>
+                            <path d="M16 23.5 C22 18.5 29 21.5 36 27 C42 26.5 47 25 53 26.5 C60 25.5 68 20.5 76 19.2 L82 16.8 L87.5 19.8 C93 22 98 25.5 102.5 27 C106 28 108 33.5 110 40.5" stroke="url(#sedStroke)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Highlighted 9.7 um peak dot -->
+                            <circle cx="82" cy="16.8" r="2.2" fill="#fb7185" stroke="#090d18" stroke-width="0.9"/>
                         </svg>
                     </div>
                     <p class="lab-card-desc">
@@ -370,6 +480,18 @@
     <script src="../js/animations.js"></script>
     <script>
         new Footer().init('../');
+        (function () {
+            function syncSession() {
+                const box = document.getElementById('labSession');
+                const userEl = document.getElementById('labSessionUser');
+                if (!box || !userEl || typeof LabAuth === 'undefined') return;
+                const u = LabAuth.username();
+                box.style.display = u ? 'inline-flex' : 'none';
+                if (u) userEl.textContent = u === 'mitchellhooymans' ? 'Mitchell Hooymans' : u;
+            }
+            syncSession();
+            document.addEventListener('lab-auth:granted', syncSession);
+        })();
     </script>
 </body>
 
