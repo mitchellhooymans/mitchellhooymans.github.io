@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
+    <title>GLASS — AGN &amp; Galaxy SED Lab | Mitchell Hooymans</title>
+    <meta name="description" content="Interactive browser workbench for GLASS: Galaxy Light & AGN Spectral Synthesis (SKIRTOR torus + Brown GALSEDATLAS/AGNSEDATLAS).">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="glass-lab/glass-lab.css">
+    <link rel="shortcut icon" href="../images/favicon/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script src="../js/stars.js"></script>
+    <script src="../js/lab-auth.js"></script>
+    <script src="../js/lab-gate.js"></script>
+</head>
+
+<body>
+    <div class="global-nebula">
+        <div class="nebula-glow"></div>
+        <div class="nebula-glow"></div>
+    </div>
+
+    <div id="navbar-placeholder"></div>
+    <script src="../js/navbar.js"></script>
+
+    <section class="gl-hero">
+        <div class="container">
+            <div class="gl-shell is-home" id="glShell">
+
+                <!-- Sub-app Top Navigation Bar -->
+                <div class="gl-topbar">
+                    <div style="display:flex;align-items:center;gap:0.65rem">
+                        <a href="#home" class="gl-btn gl-btn-sm" id="glBackHome"><i class="fas fa-th-large" aria-hidden="true"></i> GLASS Hub</a>
+                        <div class="gl-tabs" role="tablist">
+                            <button type="button" class="gl-tab-btn" data-tab="mixer" role="tab">SED Mixer</button>
+                            <button type="button" class="gl-tab-btn" data-tab="torus" role="tab">SKIRTOR Torus</button>
+                            <button type="button" class="gl-tab-btn" data-tab="colors" role="tab">Colour Wedges</button>
+                            <button type="button" class="gl-tab-btn" data-tab="atlas" role="tab">SED Atlas</button>
+                        </div>
+                        <select class="gl-mobile-select" id="glMobileTab" aria-label="Select GLASS app">
+                            <option value="mixer">SED Mixer</option>
+                            <option value="torus">SKIRTOR Torus</option>
+                            <option value="colors">Colour Wedges</option>
+                            <option value="atlas">SED Atlas</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.45rem">
+                        <button type="button" class="gl-btn gl-btn-sm" id="glCopyPyTop" title="Copy GLASS Python snippet"><i class="fas fa-code" aria-hidden="true"></i> Copy Python</button>
+                        <button type="button" class="gl-btn gl-btn-sm" id="glResetBtn" title="Reset defaults">Reset</button>
+                    </div>
+                </div>
+
+                <!-- Live Shared State Strip -->
+                <div class="gl-ctx">
+                    <div class="gl-ctx-items">
+                        <span class="gl-ctx-item"><em>Host</em><b id="ctxGal">–</b></span>
+                        <span class="gl-ctx-item"><em>AGN</em><b id="ctxAgn">–</b></span>
+                        <span class="gl-ctx-item"><em>α</em><b id="ctxAlpha">0.30</b></span>
+                        <span class="gl-ctx-item"><em>z</em><b id="ctxZ">0.00</b></span>
+                        <span class="gl-ctx-item"><em>UVJ</em><b id="ctxUvj">–</b></span>
+                    </div>
+                    <span class="gl-muted">Shared live state across all 4 apps · drag &amp; drop a 2-col CSV SED to overlay</span>
+                </div>
+
+                <!-- ==================== VIEW 0: HUB ==================== -->
+                <div class="gl-view active" id="view-home">
+                    <div class="gl-hub-head">
+                        <a href="index.html" class="gl-muted" style="text-decoration:none;display:inline-flex;align-items:center;gap:0.35rem"><i class="fas fa-arrow-left" aria-hidden="true"></i> Science Lab</a>
+                        <h1>GLASS SED Lab</h1>
+                        <p>Interactive browser workbench for <strong>Galaxy Light &amp; AGN Spectral Synthesis</strong>. Mix real Brown et al. (2014) host galaxies with SKIRTOR clumpy-torus AGN models, tilt from Type 1 to Type 2, and track synthetic UVJ, IRAC Lacy/Donley, and <em>ugr</em> selection across redshift.</p>
+                        <div class="gl-hub-meta">
+                            <span><b>129</b> GALSEDATLAS hosts</span>
+                            <span>·</span>
+                            <span><b>113</b> AGNSEDATLAS empirical AGNs</span>
+                            <span>·</span>
+                            <span><b>310</b> SKIRTOR torus models</span>
+                            <span>·</span>
+                            <span><b>10</b> SVO passbands</span>
+                        </div>
+                    </div>
+
+                    <div class="gl-hub-grid">
+                        <a href="#mixer" class="gl-hub-card" data-open-tab="mixer">
+                            <div class="gl-hub-card-top">
+                                <div class="gl-hub-head-text">
+                                    <h2 class="gl-hub-title">Composite SED Mixer</h2>
+                                    <div class="gl-hub-sub">Host + AGN synthesis &amp; flux fraction</div>
+                                </div>
+                                <svg class="gl-hub-motif" viewBox="0 0 110 48" preserveAspectRatio="xMaxYMin meet" fill="none" aria-hidden="true">
+                                    <path d="M8 38 C22 36 28 18 42 19 C56 20 68 30 82 28 C92 26 98 20 104 26" stroke="#34d399" stroke-width="1.35" stroke-opacity="0.78"/>
+                                    <path d="M8 14 C22 18 34 26 48 25 C64 24 72 16 84 18 C94 20 100 32 104 38" stroke="#f59e0b" stroke-width="1.35" stroke-dasharray="3 2" stroke-opacity="0.82"/>
+                                    <path d="M8 11 C22 14 30 13 44 13 C58 13 70 11 84 12 C94 14 100 18 104 24" stroke="#38bdf8" stroke-width="1.9"/>
+                                    <rect x="34" y="8" width="12" height="34" fill="#38bdf8" fill-opacity="0.1"/>
+                                    <rect x="68" y="8" width="14" height="34" fill="#fb7185" fill-opacity="0.1"/>
+                                </svg>
+                            </div>
+                            <p class="gl-hub-desc">Combine any of 129 Brown+14 hosts with SKIRTOR or Brown+19 AGNs using GLASS's exact integral normalisation. Scrub α and z, inspect λF<sub>λ</sub> / F<sub>λ</sub> / F<sub>ν</sub>, overlay filter curves, drag in CSV spectra, and copy the matching Python snippet.</p>
+                            <span class="gl-hub-cta">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </a>
+
+                        <a href="#torus" class="gl-hub-card" data-open-tab="torus">
+                            <div class="gl-hub-card-top">
+                                <div class="gl-hub-head-text">
+                                    <h2 class="gl-hub-title">SKIRTOR Torus Explorer</h2>
+                                    <div class="gl-hub-sub">3D clumpy torus &amp; 9.7 μm silicate</div>
+                                </div>
+                                <svg class="gl-hub-motif" viewBox="0 0 110 48" preserveAspectRatio="xMaxYMin meet" fill="none" aria-hidden="true">
+                                    <ellipse cx="58" cy="24" rx="34" ry="14" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="1.4"/>
+                                    <ellipse cx="58" cy="24" rx="18" ry="7.5" fill="#040711" stroke="#fbbf24" stroke-width="1.15" stroke-dasharray="2.5 2"/>
+                                    <ellipse cx="58" cy="24" rx="8" ry="3.2" stroke="#38bdf8" stroke-width="1.4"/>
+                                    <circle cx="58" cy="24" r="2.6" fill="#ffffff"/>
+                                    <path d="M58 24 L92 10" stroke="#fb7185" stroke-width="1.3" stroke-dasharray="2.5 2"/>
+                                    <circle cx="93" cy="9.5" r="2.2" fill="#fb7185"/>
+                                </svg>
+                            </div>
+                            <p class="gl-hub-desc">Explore 310 radiative-transfer torus models across inclination i (0° Type 1 → 90° Type 2), optical depth τ<sub>9.7</sub>, opening angle, and p/q gradients. Watch the 9.7 μm silicate feature flip from emission to absorption beside a live 3D cutaway.</p>
+                            <span class="gl-hub-cta">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </a>
+
+                        <a href="#colors" class="gl-hub-card" data-open-tab="colors">
+                            <div class="gl-hub-card-top">
+                                <div class="gl-hub-head-text">
+                                    <h2 class="gl-hub-title">Colour Wedges &amp; Tracks</h2>
+                                    <div class="gl-hub-sub">UVJ, IRAC Lacy/Donley &amp; ugr</div>
+                                </div>
+                                <svg class="gl-hub-motif" viewBox="0 0 110 48" preserveAspectRatio="xMaxYMin meet" fill="none" aria-hidden="true">
+                                    <path d="M22 40 L22 10 L76 10 L76 26 L48 40 Z" fill="#fb7185" fill-opacity="0.12" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="3 2"/>
+                                    <path d="M30 34 Q46 28 62 18 T88 12" stroke="#38bdf8" stroke-width="1.6"/>
+                                    <circle cx="30" cy="34" r="2.6" fill="#34d399"/>
+                                    <circle cx="54" cy="23" r="2.1" fill="#38bdf8"/>
+                                    <circle cx="72" cy="15" r="2.1" fill="#38bdf8"/>
+                                    <circle cx="88" cy="12" r="3" fill="#f59e0b"/>
+                                </svg>
+                            </div>
+                            <p class="gl-hub-desc">Track how AGN light pushes galaxies across the rest-frame UVJ quiescent box, Spitzer IRAC Lacy (2004) &amp; Donley (2012) wedges, and optical ugr plane — with α = 0→1 trajectories, z = 0→4 tracks, and live 129-galaxy completeness stats.</p>
+                            <span class="gl-hub-cta">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </a>
+
+                        <a href="#atlas" class="gl-hub-card" data-open-tab="atlas">
+                            <div class="gl-hub-card-top">
+                                <div class="gl-hub-head-text">
+                                    <h2 class="gl-hub-title">SED Atlas &amp; Compare</h2>
+                                    <div class="gl-hub-sub">242 empirical Brown+14/19 templates</div>
+                                </div>
+                                <svg class="gl-hub-motif" viewBox="0 0 110 48" preserveAspectRatio="xMaxYMin meet" fill="none" aria-hidden="true">
+                                    <rect x="14" y="8" width="38" height="14" rx="3" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1"/>
+                                    <path d="M18 18 Q26 11 34 15 T48 12" stroke="#34d399" stroke-width="1.3"/>
+                                    <rect x="58" y="8" width="38" height="14" rx="3" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1"/>
+                                    <path d="M62 12 Q70 19 78 16 T92 18" stroke="#f59e0b" stroke-width="1.3"/>
+                                    <rect x="14" y="26" width="38" height="14" rx="3" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1"/>
+                                    <path d="M18 36 Q28 29 36 33 T48 31" stroke="#38bdf8" stroke-width="1.3"/>
+                                    <rect x="58" y="26" width="38" height="14" rx="3" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1"/>
+                                    <path d="M62 34 Q72 28 80 30 T92 36" stroke="#fb7185" stroke-width="1.3"/>
+                                </svg>
+                            </div>
+                            <p class="gl-hub-desc">Browse and search all 129 GALSEDATLAS galaxies and 113 AGNSEDATLAS templates with inline λF<sub>λ</sub> sparklines and UVJ classifications. Click any object to send it to the Mixer, or compare up to 5 spectra overlaid.</p>
+                            <span class="gl-hub-cta">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- ==================== VIEW 1: SED MIXER ==================== -->
+                <div class="gl-view" id="view-mixer">
+                    <div class="gl-mixer-grid">
+                        <div class="gl-card">
+                            <div class="gl-card-head">
+                                <div>
+                                    <h2 class="gl-card-title">Composite SED Synthesis</h2>
+                                    <span class="gl-card-sub">F<sub>comp</sub>(λ) = F<sub>gal</sub>(λ) + α · S · F<sub>AGN</sub>(λ) · click plot or Ctrl+scroll to zoom · double-click to reset</span>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap">
+                                    <div class="gl-seg" id="mixUnitSeg">
+                                        <button type="button" data-unit="lfl" class="active">λF<sub>λ</sub></button>
+                                        <button type="button" data-unit="fl">F<sub>λ</sub></button>
+                                        <button type="button" data-unit="fnu">F<sub>ν</sub></button>
+                                    </div>
+                                    <div class="gl-seg" id="mixFrameSeg">
+                                        <button type="button" data-frame="rest" class="active">Rest</button>
+                                        <button type="button" data-frame="obs">Observed</button>
+                                    </div>
+                                    <button type="button" class="gl-btn gl-btn-sm" id="mixResetZoom" style="display:none">Reset zoom</button>
+                                    <button type="button" class="gl-btn gl-btn-sm" id="mixExportBtn">Export ▾</button>
+                                </div>
+                            </div>
+                            <div class="gl-toolbar">
+                                <span class="gl-ctrl"><label><input type="checkbox" id="mixShowUVJ" checked> UVJ</label></span>
+                                <span class="gl-ctrl"><label><input type="checkbox" id="mixShowUGR"> ugr</label></span>
+                                <span class="gl-ctrl"><label><input type="checkbox" id="mixShowIRAC" checked> IRAC 3.6–8.0 μm</label></span>
+                                <span class="gl-ctrl"><label><input type="checkbox" id="mixShowLines" checked> Spectral features</label></span>
+                                <span class="gl-ctrl">Norm Λ
+                                    <select id="mixNorm">
+                                        <option value="full" selected>Full overlap (default)</option>
+                                        <option value="cigale">0.2–160 μm (CIGALE)</option>
+                                        <option value="opt">0.1–1.0 μm (UV–Opt)</option>
+                                        <option value="mir">3.0–30 μm (Mid-IR)</option>
+                                    </select>
+                                </span>
+                                <label class="gl-btn gl-btn-sm" style="margin-left:auto;cursor:pointer">
+                                    <i class="fas fa-upload" aria-hidden="true"></i> Overlay CSV
+                                    <input type="file" id="mixCsvFile" accept=".csv,.txt,.dat" style="display:none">
+                                </label>
+                                <button type="button" class="gl-btn gl-btn-sm" id="mixCsvClear" style="display:none">× Clear CSV</button>
+                            </div>
+                            <canvas id="mixSedCanvas" height="410"></canvas>
+                            <canvas id="mixFracCanvas" height="125" style="margin-top:0.5rem"></canvas>
+                            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.5rem;font-size:0.75rem;color:var(--text-muted)">
+                                <span><span style="color:#38bdf8">━━</span> Composite</span>
+                                <span><span style="color:#34d399">━━</span> Host galaxy (F<sub>gal</sub>)</span>
+                                <span><span style="color:#f59e0b">╌╌</span> Scaled AGN (α·S·F<sub>AGN</sub>)</span>
+                                <span id="mixCsvLegend" style="display:none"><span style="color:#fb7185">•••</span> <span id="mixCsvName">Overlay</span></span>
+                            </div>
+                        </div>
+
+                        <aside style="display:flex;flex-direction:column;gap:0.9rem">
+                            <div class="gl-card">
+                                <h3 class="gl-card-title" style="margin-bottom:0.65rem">Mixing Controls</h3>
+                                <div class="gl-slider-row">
+                                    <label class="gl-slider-top" for="mixGalSel">Host galaxy (Brown+14)</label>
+                                    <select id="mixGalSel" style="width:100%"></select>
+                                </div>
+                                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:0.75rem" id="mixGalPresets">
+                                    <button type="button" class="gl-btn gl-btn-sm" data-preset="NGC_0584">Elliptical</button>
+                                    <button type="button" class="gl-btn gl-btn-sm" data-preset="NGC_3190">Spiral</button>
+                                    <button type="button" class="gl-btn gl-btn-sm" data-preset="NGC_1614">Starburst</button>
+                                    <button type="button" class="gl-btn gl-btn-sm" data-preset="NGC_6240">LIRG/Merger</button>
+                                </div>
+                                <div class="gl-slider-row">
+                                    <label class="gl-slider-top" for="mixAgnSrc">AGN model source</label>
+                                    <div style="display:flex;gap:0.4rem">
+                                        <select id="mixAgnSrc" style="width:110px">
+                                            <option value="skirtor" selected>SKIRTOR</option>
+                                            <option value="brown">Brown+19</option>
+                                        </select>
+                                        <select id="mixAgnSel" style="flex:1;min-width:0"></select>
+                                    </div>
+                                </div>
+                                <div class="gl-slider-row">
+                                    <div class="gl-slider-top"><span>AGN weight α</span><b id="mixAlphaVal">0.30</b></div>
+                                    <input type="range" id="mixAlpha" min="0" max="1" step="0.01" value="0.30">
+                                </div>
+                                <div class="gl-slider-row">
+                                    <div class="gl-slider-top"><span>Redshift z</span><b id="mixZVal">0.00</b></div>
+                                    <input type="range" id="mixZ" min="0" max="4" step="0.02" value="0.00">
+                                </div>
+                                <div class="gl-slider-row" id="mixIncRow" style="margin-bottom:0">
+                                    <div class="gl-slider-top"><span>SKIRTOR inclination i</span><b id="mixIncVal">0° (Type 1)</b></div>
+                                    <input type="range" id="mixInc" min="0" max="90" step="10" value="0">
+                                </div>
+                            </div>
+
+                            <div class="gl-card">
+                                <h3 class="gl-card-title" style="margin-bottom:0.6rem">Synthetic Photometry</h3>
+                                <dl class="gl-stats-grid" id="mixPhotStats"></dl>
+                            </div>
+
+                            <div class="gl-card">
+                                <div style="display:flex;align-items:center;justify-content:space-between">
+                                    <h3 class="gl-card-title">GLASS Python</h3>
+                                    <button type="button" class="gl-btn gl-btn-sm" id="mixCopyPy"><i class="fas fa-copy" aria-hidden="true"></i> Copy</button>
+                                </div>
+                                <pre class="gl-code-box" id="mixCodeBox"></pre>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <!-- ==================== VIEW 2: SKIRTOR TORUS ==================== -->
+                <div class="gl-view" id="view-torus">
+                    <div class="gl-torus-grid">
+                        <div style="display:flex;flex-direction:column;gap:0.9rem">
+                            <div class="gl-card">
+                                <div class="gl-card-head">
+                                    <div>
+                                        <h2 class="gl-card-title">3D Clumpy Torus Cutaway</h2>
+                                        <span class="gl-card-sub" id="torTypeLabel">i = 0° · Type 1 (unobscured)</span>
+                                    </div>
+                                </div>
+                                <canvas id="torus3dCanvas" height="290"></canvas>
+                            </div>
+                            <div class="gl-card">
+                                <h3 class="gl-card-title" style="margin-bottom:0.65rem">SKIRTOR Parameters</h3>
+                                <div class="gl-slider-row">
+                                    <div class="gl-slider-top"><span>Inclination i</span><b id="torIncVal">0°</b></div>
+                                    <input type="range" id="torInc" min="0" max="90" step="10" value="0">
+                                </div>
+                                <div class="gl-slider-row">
+                                    <div class="gl-slider-top"><span>Optical depth τ<sub>9.7</sub></span><b id="torTauVal">7</b></div>
+                                    <input type="range" id="torTau" min="3" max="11" step="2" value="7">
+                                </div>
+                                <div class="gl-slider-row">
+                                    <div class="gl-slider-top"><span>Opening angle oa</span><b id="torOaVal">40°</b></div>
+                                    <input type="range" id="torOa" min="20" max="60" step="10" value="40">
+                                </div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:0.65rem">
+                                    <label class="gl-ctrl" style="flex-direction:column;align-items:stretch">Radial p
+                                        <select id="torP"><option value="0">0</option><option value="0.5" selected>0.5</option><option value="1">1</option><option value="1.5">1.5</option></select>
+                                    </label>
+                                    <label class="gl-ctrl" style="flex-direction:column;align-items:stretch">Angular q
+                                        <select id="torQ"><option value="0" selected>0</option><option value="0.5">0.5</option><option value="1">1</option><option value="1.5">1.5</option></select>
+                                    </label>
+                                </div>
+                                <div style="display:flex;flex-direction:column;gap:0.4rem;font-size:0.78rem;color:var(--text-dim)">
+                                    <label><input type="checkbox" id="torShowFan" checked> Show all inclinations (0°–90° fan)</label>
+                                    <label><input type="checkbox" id="torShowComp" checked> Show components (at default τ=7, oa=40°)</label>
+                                </div>
+                                <p class="gl-muted" id="torNote" style="margin:0.6rem 0 0;font-size:0.72rem"></p>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;flex-direction:column;gap:0.9rem">
+                            <div class="gl-card">
+                                <div class="gl-card-head">
+                                    <div>
+                                        <h2 class="gl-card-title">SKIRTOR AGN SED (λF<sub>λ</sub>)</h2>
+                                        <span class="gl-card-sub">Stalevski et al. (2012, 2016) · R = 20 · M<sub>cl</sub> = 0.97</span>
+                                    </div>
+                                    <button type="button" class="gl-btn gl-btn-sm" id="torExportBtn">Export ▾</button>
+                                </div>
+                                <canvas id="torSedCanvas" height="330"></canvas>
+                            </div>
+                            <div class="gl-card">
+                                <div class="gl-card-head">
+                                    <div>
+                                        <h2 class="gl-card-title">9.7 μm Silicate Feature Zoom (5–20 μm)</h2>
+                                        <span class="gl-card-sub" id="torSilLabel">S<sub>9.7</sub> = ln(F<sub>9.7</sub> / F<sub>cont</sub>)</span>
+                                    </div>
+                                </div>
+                                <canvas id="torSilCanvas" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== VIEW 3: COLOUR WEDGES ==================== -->
+                <div class="gl-view" id="view-colors">
+                    <div class="gl-card" style="margin-bottom:0.9rem">
+                        <div class="gl-toolbar" style="border:0;padding:0;margin:0">
+                            <div class="gl-ctrl"><span>α</span><input type="range" id="colAlpha" min="0" max="1" step="0.02" value="0.30" style="width:110px"><b class="gl-mono" id="colAlphaVal">0.30</b></div>
+                            <div class="gl-ctrl"><span>z</span><input type="range" id="colZ" min="0" max="4" step="0.05" value="0.00" style="width:110px"><b class="gl-mono" id="colZVal">0.00</b></div>
+                            <span class="gl-ctrl"><label><input type="checkbox" id="colShowEns" checked> 129-galaxy ensemble</label></span>
+                            <span class="gl-ctrl"><label><input type="checkbox" id="colShowVec"> Shift vectors (α=0→α)</label></span>
+                            <span class="gl-ctrl"><label><input type="checkbox" id="colShowAlphaTrack" checked> α = 0→1 track</label></span>
+                            <span class="gl-ctrl"><label><input type="checkbox" id="colShowZTrack"> z = 0→4 track</label></span>
+                        </div>
+                    </div>
+
+                    <div class="gl-metrics-strip" id="colMetrics">
+                        <div class="gl-metric-box"><small>Quiescent pushed out (UVJ)</small><strong id="metQOut">–</strong></div>
+                        <div class="gl-metric-box"><small>Inside Lacy (2004) wedge</small><strong id="metLacy">–</strong></div>
+                        <div class="gl-metric-box"><small>Inside Donley (2012) wedge</small><strong id="metDonley">–</strong></div>
+                        <div class="gl-metric-box"><small>Active host classification</small><strong id="metActive">–</strong></div>
+                    </div>
+
+                    <div class="gl-colors-grid">
+                        <div class="gl-card">
+                            <div class="gl-card-head">
+                                <div><h2 class="gl-card-title">Rest-frame UVJ</h2><span class="gl-card-sub">U−V vs V−J (AB) · GLASS quiescent box</span></div>
+                                <button type="button" class="gl-btn gl-btn-sm" id="colExpUVJ">Export ▾</button>
+                            </div>
+                            <canvas id="colUvjCanvas" height="350"></canvas>
+                        </div>
+                        <div class="gl-card">
+                            <div class="gl-card-head">
+                                <div><h2 class="gl-card-title">IRAC Lacy &amp; Donley</h2><span class="gl-card-sub">f<sub>ν</sub> flux ratios at current z</span></div>
+                                <button type="button" class="gl-btn gl-btn-sm" id="colExpIRAC">Export ▾</button>
+                            </div>
+                            <canvas id="colIracCanvas" height="350"></canvas>
+                        </div>
+                        <div class="gl-card">
+                            <div class="gl-card-head">
+                                <div><h2 class="gl-card-title">Optical ugr</h2><span class="gl-card-sub">u−g vs g−r (AB) at current z</span></div>
+                                <button type="button" class="gl-btn gl-btn-sm" id="colExpUGR">Export ▾</button>
+                            </div>
+                            <canvas id="colUgrCanvas" height="350"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== VIEW 4: SED ATLAS ==================== -->
+                <div class="gl-view" id="view-atlas">
+                    <div class="gl-card" id="atlasCmpCard" style="display:none;margin-bottom:0.9rem">
+                        <div class="gl-card-head">
+                            <div>
+                                <h2 class="gl-card-title">Template Comparison (normalised λF<sub>λ</sub>)</h2>
+                                <span class="gl-card-sub">Shift-click cards below to add/remove up to 5 templates</span>
+                            </div>
+                            <button type="button" class="gl-btn gl-btn-sm" id="atlasCmpClear">× Clear comparison</button>
+                        </div>
+                        <canvas id="atlasCmpCanvas" height="250"></canvas>
+                    </div>
+
+                    <div class="gl-card">
+                        <div class="gl-card-head">
+                            <div>
+                                <h2 class="gl-card-title">Empirical SED Atlas</h2>
+                                <span class="gl-card-sub" id="atlasCount">Click any template to load in the Mixer · Shift-click to compare</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap">
+                                <div class="gl-seg" id="atlasLibSeg">
+                                    <button type="button" data-lib="gal" class="active">Galaxies (129)</button>
+                                    <button type="button" data-lib="agn">AGNs (113)</button>
+                                </div>
+                                <select id="atlasClsFilter">
+                                    <option value="all" selected>All UVJ classes</option>
+                                    <option value="0">Quiescent</option>
+                                    <option value="1">Star-forming</option>
+                                    <option value="2">Dusty</option>
+                                </select>
+                                <input type="text" id="atlasSearch" placeholder="Filter by name…" style="width:165px">
+                            </div>
+                        </div>
+                        <div class="gl-atlas-grid" id="atlasGrid"></div>
+                    </div>
+                </div>
+
+                <p class="gl-muted" style="margin-top:1.4rem;font-size:0.74rem;line-height:1.45">
+                    Data &amp; models bundled from <strong>GLASS</strong> (Hooymans 2026): GALSEDATLAS (Brown et al. 2014, ApJS 212, 18), AGNSEDATLAS (Brown et al. 2019, MNRAS 489, 3351), SKIRTOR (Stalevski et al. 2012, MNRAS 420, 2756; 2016, MNRAS 458, 2288), and SVO Filter Profile Service passbands.
+                </p>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="gl-tip" id="glTip"></div>
+
+    <div id="footer-placeholder"></div>
+    <script src="../js/footer.js"></script>
+    <script src="../js/back-to-top.js"></script>
+    <script src="../js/animations.js"></script>
+    <script>new Footer().init('../');</script>
+
+    <script src="glass-data.js"></script>
+    <script src="glass-lab/glass-core.js"></script>
+    <script src="glass-lab/glass-mixer.js"></script>
+    <script src="glass-lab/glass-torus.js"></script>
+    <script src="glass-lab/glass-colors.js"></script>
+    <script src="glass-lab/glass-atlas.js"></script>
+    <script src="glass-lab/glass-app.js"></script>
+</body>
+
+</html>

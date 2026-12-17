@@ -118,7 +118,7 @@
 
     <section class="section" style="padding-top: 0;">
         <div class="container">
-            <div class="grid" style="max-width: 640px;">
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); max-width: 1120px; gap: 1.4rem;">
                 <div class="card reveal">
                     <div class="card-body">
                         <h3 class="card-title">Milky Way Globular Cluster Lab</h3>
@@ -142,6 +142,31 @@
                         <a href="gc-explorer.html" class="btn btn-primary sim-btn">
                             <i class="fas fa-atom"></i>
                             Open Globular Cluster Lab
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card reveal">
+                    <div class="card-body">
+                        <h3 class="card-title">GLASS — AGN &amp; Galaxy SED Lab</h3>
+                        <div class="lab-card-meta">
+                            <span class="category-badge astrophysics">AGN &amp; SEDs</span>
+                            <span class="category-badge utility">Spectral Synthesis</span>
+                        </div>
+                        <p class="card-text">
+                            Interactive browser workbench for Galaxy Light &amp; AGN Spectral Synthesis.
+                            Mix 129 Brown+14 hosts with 310 SKIRTOR torus models or 113 Brown+19 AGNs,
+                            explore the 9.7 μm silicate feature, and track UVJ &amp; IRAC selection wedges.
+                        </p>
+                        <div class="lab-quick-links" aria-label="Direct GLASS sub-app links">
+                            <a href="glass-lab.html#mixer" class="lab-quick-link"><i class="fas fa-sliders-h" aria-hidden="true"></i> SED Mixer</a>
+                            <a href="glass-lab.html#torus" class="lab-quick-link"><i class="fas fa-compact-disc" aria-hidden="true"></i> SKIRTOR Torus</a>
+                            <a href="glass-lab.html#colors" class="lab-quick-link"><i class="fas fa-chart-line" aria-hidden="true"></i> Colour Wedges</a>
+                            <a href="glass-lab.html#atlas" class="lab-quick-link"><i class="fas fa-images" aria-hidden="true"></i> SED Atlas</a>
+                        </div>
+                        <a href="glass-lab.html" class="btn btn-primary sim-btn">
+                            <i class="fas fa-wave-square"></i>
+                            Open GLASS SED Lab
                         </a>
                     </div>
                 </div>

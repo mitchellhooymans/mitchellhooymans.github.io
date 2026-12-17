@@ -1,0 +1,428 @@
+/* ==========================================================================
+   GLASS — Galaxy Light & AGN Spectral Synthesis Lab
+   Matches mitchellhooymans.github.io dark cosmic theme & GC Lab readability.
+   ========================================================================== */
+.gl-hero { min-height: 0; padding-top: 96px; padding-bottom: 2.5rem; position: relative; }
+.gl-shell {
+    --bg-card: rgba(9, 13, 24, 0.86);
+    --bg-input: rgba(15, 23, 42, 0.72);
+    --border: rgba(148, 163, 184, 0.18);
+    --border-strong: rgba(148, 163, 184, 0.34);
+    --text: #f8fafc;
+    --text-dim: #cbd5e1;
+    --text-muted: #94a3b8;
+    --grid: rgba(148, 163, 184, 0.13);
+    --accent: #38bdf8;
+    --amber: #f59e0b;
+    --coral: #fb7185;
+    --emerald: #34d399;
+    --violet: #a78bfa;
+    --sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--text);
+    position: relative;
+    z-index: 1;
+}
+.gl-shell[data-plot-theme="light"] {
+    --bg-card: #ffffff;
+    --bg-input: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --text-dim: #334155;
+    --text-muted: #475569;
+    --grid: rgba(15, 23, 42, 0.1);
+}
+.gl-shell canvas { display: block; width: 100%; border-radius: 10px; }
+.gl-muted { color: var(--text-muted); font-size: 0.82rem; }
+.gl-mono { font-family: var(--mono); }
+
+/* ---- Topbar (visible on sub-apps) ---- */
+.gl-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.75rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    backdrop-filter: blur(12px);
+}
+.gl-shell.is-home .gl-topbar,
+.gl-shell.is-home .gl-ctx { display: none; }
+.gl-tabs { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+.gl-tab-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-dim);
+    font: 500 0.84rem var(--sans);
+    padding: 0.42rem 0.82rem;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.gl-tab-btn:hover { background: rgba(148, 163, 184, 0.12); color: var(--text); }
+.gl-tab-btn.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #fff; }
+.gl-mobile-select { display: none; }
+
+/* ---- Shared live context strip ---- */
+.gl-ctx {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1.1rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0.95rem;
+    margin-bottom: 0.95rem;
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+}
+.gl-ctx-items { display: flex; align-items: center; gap: 0.95rem; flex-wrap: wrap; }
+.gl-ctx-item b { color: var(--text); font-weight: 600; font-family: var(--mono); }
+.gl-ctx-item em { font-style: normal; color: var(--text-muted); margin-right: 0.3rem; }
+
+/* ---- Views ---- */
+.gl-view { display: none; }
+.gl-view.active { display: block; }
+
+/* ---- Landing Hub ---- */
+.gl-hub-head {
+    max-width: 780px;
+    margin-bottom: 1.6rem;
+}
+.gl-hub-head h1 {
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: clamp(2rem, 4vw, 2.85rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    margin: 0.35rem 0 0.6rem;
+    color: var(--text);
+}
+.gl-hub-head p {
+    color: var(--text-dim);
+    font-size: 0.98rem;
+    line-height: 1.55;
+    margin: 0 0 0.8rem;
+}
+.gl-hub-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    font: 400 0.78rem var(--mono);
+    color: var(--text-muted);
+}
+.gl-hub-meta b { color: var(--text); }
+.gl-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.05rem;
+}
+.gl-hub-card {
+    --card-accent: #38bdf8;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 1.4rem 1.45rem 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    text-decoration: none;
+    color: var(--text);
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.gl-hub-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--card-accent), transparent 72%);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+.gl-hub-card:hover, .gl-hub-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--card-accent);
+    box-shadow: 0 24px 50px -22px rgba(0, 0, 0, 0.7);
+    outline: none;
+}
+.gl-hub-card:hover::before { opacity: 1; }
+.gl-hub-card[data-open-tab="mixer"]  { --card-accent: #38bdf8; }
+.gl-hub-card[data-open-tab="torus"]  { --card-accent: #f59e0b; }
+.gl-hub-card[data-open-tab="colors"] { --card-accent: #fb7185; }
+.gl-hub-card[data-open-tab="atlas"]  { --card-accent: #a78bfa; }
+
+.gl-hub-card-top {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding-right: 118px;
+    min-height: 48px;
+}
+.gl-hub-head-text { min-width: 0; }
+.gl-hub-title {
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 0.2rem;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+}
+.gl-hub-sub {
+    font-style: italic;
+    font-size: 0.84rem;
+    color: var(--card-accent);
+}
+.gl-hub-motif {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 108px;
+    height: 48px;
+    color: var(--card-accent);
+    opacity: 0.9;
+    pointer-events: none;
+    transform-origin: top right;
+    transition: opacity 0.2s, transform 0.2s;
+}
+.gl-hub-card:hover .gl-hub-motif { opacity: 1; transform: scale(1.04); }
+.gl-hub-desc { margin: 0; color: var(--text-dim); font-size: 0.9rem; line-height: 1.5; flex: 1; }
+.gl-hub-cta { font-size: 0.84rem; font-weight: 600; color: var(--card-accent); display: inline-flex; align-items: center; gap: 0.4rem; }
+.gl-hub-card:hover .gl-hub-cta i { transform: translateX(3px); }
+.gl-hub-cta i { transition: transform 0.18s; }
+
+/* ---- Cards & Controls ---- */
+.gl-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.05rem 1.2rem;
+    backdrop-filter: blur(12px);
+}
+.gl-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+}
+.gl-card-title {
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: 1.08rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--text);
+}
+.gl-card-sub { display: block; font-size: 0.78rem; color: var(--text-muted); margin-top: 0.14rem; }
+
+.gl-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem 0.8rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.7rem;
+    margin-bottom: 0.7rem;
+    border-bottom: 1px solid var(--border);
+}
+.gl-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+}
+.gl-shell select, .gl-shell input[type="text"], .gl-shell input[type="number"] {
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    color: var(--text);
+    font: 400 0.8rem var(--sans);
+    padding: 0.34rem 0.55rem;
+    outline: none;
+}
+.gl-shell select:focus, .gl-shell input:focus { border-color: var(--accent); }
+.gl-shell option, .gl-shell optgroup { background: #0f172a; color: #f8fafc; }
+.gl-shell input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+
+.gl-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font: 500 0.78rem var(--sans);
+    padding: 0.36rem 0.7rem;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+}
+.gl-btn:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+.gl-btn.is-accent { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.18); color: #fff; }
+.gl-btn-sm { padding: 0.28rem 0.56rem; font-size: 0.75rem; }
+
+.gl-seg {
+    display: inline-flex;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 2px;
+}
+.gl-seg button {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: var(--text-dim);
+    font: 500 0.74rem var(--sans);
+    padding: 0.24rem 0.6rem;
+    border-radius: 999px;
+    cursor: pointer;
+}
+.gl-seg button.active { background: rgba(56, 189, 248, 0.24); color: #fff; }
+
+/* ---- Grids for Sub-Apps ---- */
+.gl-mixer-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.65fr); gap: 1rem; align-items: start; }
+.gl-torus-grid { display: grid; grid-template-columns: minmax(300px, 0.78fr) minmax(0, 1.42fr); gap: 1rem; align-items: start; }
+.gl-colors-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.gl-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem 0.75rem; margin: 0; }
+.gl-stats-grid dt { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.08rem; }
+.gl-stats-grid dd { margin: 0; font: 500 0.84rem var(--mono); color: var(--text); }
+
+.gl-slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    margin-bottom: 0.65rem;
+}
+.gl-slider-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+}
+.gl-slider-top b { font-family: var(--mono); color: var(--text); font-weight: 600; }
+
+.gl-metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.95rem;
+}
+.gl-metric-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.65rem 0.85rem;
+}
+.gl-metric-box small { display: block; font-size: 0.72rem; color: var(--text-muted); }
+.gl-metric-box strong { display: block; font: 600 1.08rem var(--mono); color: var(--text); margin-top: 0.14rem; }
+
+/* ---- Atlas grid ---- */
+.gl-atlas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 0.75rem;
+}
+.gl-atlas-card {
+    appearance: none;
+    text-align: left;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.65rem 0.75rem;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    transition: border-color 0.15s, transform 0.15s;
+}
+.gl-atlas-card:hover { border-color: var(--violet); transform: translateY(-2px); }
+.gl-atlas-card.is-sel { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35); }
+.gl-atlas-card.is-cmp { border-color: var(--coral); }
+.gl-atlas-name { font: 600 0.84rem var(--font-heading, 'Space Grotesk', sans-serif); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gl-atlas-meta { display: flex; justify-content: space-between; font: 400 0.72rem var(--mono); color: var(--text-muted); }
+.gl-atlas-spark { width: 100%; height: 42px; display: block; }
+
+/* ---- Tooltip, zoom hint & export menu ---- */
+.gl-tip {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    display: none;
+    background: rgba(6, 10, 20, 0.94);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.76rem;
+    color: var(--text);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    max-width: 260px;
+}
+.gl-tip-title { font-weight: 600; margin-bottom: 0.28rem; color: #fff; }
+.gl-tip-row { display: flex; justify-content: space-between; gap: 0.9rem; font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); }
+.gl-tip-row b { color: var(--text); font-weight: 500; }
+
+.gl-zoom-active { outline: 1px solid rgba(56, 189, 248, 0.38); outline-offset: 2px; }
+.gl-zoom-hint {
+    position: fixed; z-index: 9998; pointer-events: none;
+    padding: 0.3rem 0.65rem; border-radius: 999px;
+    background: rgba(9, 13, 24, 0.92); border: 1px solid var(--border-strong);
+    color: #e2e8f0; font: 500 0.73rem var(--sans);
+    opacity: 0; transform: translateY(4px); transition: opacity 0.18s, transform 0.18s;
+}
+.gl-zoom-hint.is-visible { opacity: 1; transform: translateY(0); }
+
+.gl-export-menu {
+    position: fixed; z-index: 10000;
+    background: rgba(9, 13, 24, 0.96);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 0.3rem;
+    display: flex; flex-direction: column; gap: 0.15rem;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+}
+.gl-export-menu button {
+    appearance: none; background: transparent; border: 0; color: var(--text);
+    font: 500 0.78rem var(--sans); text-align: left;
+    padding: 0.4rem 0.7rem; border-radius: 6px; cursor: pointer; white-space: nowrap;
+}
+.gl-export-menu button:hover { background: rgba(56, 189, 248, 0.18); }
+
+.gl-code-box {
+    background: rgba(4, 7, 15, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.65rem 0.75rem;
+    font: 400 0.72rem/1.45 var(--mono);
+    color: #cbd5e1;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 0.5rem 0 0;
+}
+
+@media (max-width: 1120px) {
+    .gl-mixer-grid, .gl-torus-grid { grid-template-columns: 1fr; }
+    .gl-colors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gl-metrics-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+    .gl-hub-grid, .gl-colors-grid { grid-template-columns: 1fr; }
+    .gl-tabs { display: none; }
+    .gl-mobile-select { display: inline-block; }
+}
